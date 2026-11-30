@@ -29,6 +29,7 @@
     <aside class="card">
       <div class="sidebar-title">ゲームカタログ</div>
       <ul class="menu-list" id="game-catalog-list">
+        <li class="menu-item" data-game="arcade">🕹️ アーケード (EmulatorJS)</li>
         <li class="menu-item active" data-game="tetris">🧱 テトリス</li>
         <li class="menu-item" data-game="mario">🍄 スーパーマリオ</li>
         <li class="menu-item" data-game="pacman">👾 パックマン</li>
@@ -206,6 +207,14 @@
           hint: '操作方法：矢印キー・WASD または ドラッグ移動（自動連射） / Bキー 必殺ボム',
           type: 'external',
           src: './raiden.html'
+        },
+        arcade: {
+          icon: '🕹️',
+          title: '🕹️ アーケードエミュレータ (EmulatorJS)',
+          shortTitle: 'アーケードエミュレータ (KOF / MAME)',
+          hint: '操作方法：キーボード / ゲームパッド / スマホ仮想スティック対応（画面下部メニューでコイン投入・セーブ可能）',
+          type: 'external',
+          src: './arcade.html'
         }
       };
 
