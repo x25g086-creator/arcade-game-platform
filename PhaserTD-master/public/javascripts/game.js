@@ -21,16 +21,16 @@ let level = 0;
 let towerCounter = 0;
 
 function preload() {
-	game.load.tilemap('map', '/maps/TowerDefenseMap.json', null, Phaser.Tilemap.TILED_JSON);
-	game.load.image('tiles1', '/maps/LPC_Terrain/terrain.png');
-	game.load.image('tiles2', '/maps/Atlas2/build_atlas.png');
-	game.load.image('tiles3', '/maps/Atlas2/obj_misk_atlas.png')
-	game.load.image('tower', '/sprites/Tower-32.png');
-	game.load.image('bullet', '/sprites/bullet4.png');
+	game.load.tilemap('map', './maps/TowerDefenseMap.json', null, Phaser.Tilemap.TILED_JSON);
+	game.load.image('tiles1', './maps/LPC_Terrain/terrain.png');
+	game.load.image('tiles2', './maps/Atlas2/build_atlas.png');
+	game.load.image('tiles3', './maps/Atlas2/obj_misk_atlas.png')
+	game.load.image('tower', './sprites/Tower-32.png');
+	game.load.image('bullet', './sprites/bullet4.png');
 
-	game.load.spritesheet('panda', '/sprites/panda.png', 32,32, 3);
+	game.load.spritesheet('panda', './sprites/panda.png', 32,32, 3);
 
-	game.load.image('button', '/sprites/button.png');
+	game.load.image('button', './sprites/button.png');
 
 	game.stage.scale.pageAlignHorizontally = true;
 	game.stage.scale.pageAlignVeritcally = true;
