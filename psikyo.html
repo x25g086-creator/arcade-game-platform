@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Psikyo Strike: Mirage Wing - 彩京風・幻影の翼</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: #060911;
+    color: #f8fafc;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #arcade-shell {
+    position: relative;
+    width: 900px;
+    max-width: 100vw;
+    height: 520px;
+    background: #0a0f1c;
+    border: 2px solid #38bdf8;
+    border-radius: 12px;
+    box-shadow: 0 0 40px rgba(56, 189, 248, 0.25), 0 24px 60px rgba(0,0,0,0.9);
+    display: flex;
+    overflow: hidden;
+  }
+  /* 左侧战况仪表盘 */
+  .side-panel {
+    width: 210px;
+    background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+    border-right: 1px solid #1e293b;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .side-panel.right {
+    border-right: none;
+    border-left: 1px solid #1e293b;
+  }
+  .arcade-logo {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #38bdf8;
+    text-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 10px;
+  }
+  .stat-box {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-top: 10px;
+  }
+  .stat-label { font-size: 10px; color: #94a3b8; letter-spacing: 1px; font-weight: 700; }
+  .stat-val { font-size: 18px; font-weight: 900; color: #fbbf24; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .bar-bg {
+    width: 100%;
+    height: 10px;
+    background: #1e293b;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 6px;
+    border: 1px solid #334155;
+  }
+  .bar-fill { height: 100%; width: 0%; transition: width 0.08s; }
+  #charge-fill { background: linear-gradient(90deg, #38bdf8, #f43f5e); }
+  #power-fill { background: linear-gradient(90deg, #f59e0b, #fde047); }
+
+  /* 中间纵版街机核心屏幕 (480x520) */
+  #stage-wrap {
+    position: relative;
+    width: 480px;
+    height: 520px;
+    background: #071324;
+    overflow: hidden;
+  }
+  canvas { display: block; width: 480px; height: 520px; }
+
+  #overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(15, 23, 42, 0.92), rgba(4, 7, 15, 0.98));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    z-index: 20;
+  }
+  #overlay h1 {
+    font-size: 26px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #38bdf8, #fbbf24, #f43f5e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .sub { font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
+  .ship-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 16px;
+  }
+  .ship-card {
+    background: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ship-card:hover { border-color: #64748b; }
+  .ship-card.active { border-color: #fbbf24; background: #262318; box-shadow: 0 0 15px rgba(251, 191, 36, 0.3); }
+  .ship-icon { font-size: 24px; }
+  .ship-name { font-size: 13px; font-weight: 800; color: #f8fafc; }
+  .ship-desc { font-size: 11px; color: #94a3b8; }
+  #launch-btn {
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    color: #fff;
+    border: 2px solid #fbbf24;
+    padding: 11px 32px;
+    font-size: 15px;
+    font-weight: 900;
+    border-radius: 8px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.55);
+  }
+  #launch-btn:hover { filter: brightness(1.15); }
+  .key-hint { font-size: 11px; color: #cbd5e1; line-height: 1.7; }
+  .key-badge {
+    display: inline-block;
+    background: #1e293b;
+    border: 1px solid #475569;
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: #fbbf24;
+    font-weight: 800;
+    font-size: 10px;
+  }
+</style>
+</head>
+<body>
+<div id="arcade-shell">
+  <!-- 左侧战况 -->
+  <div class="side-panel">
+    <div>
+      <div class="arcade-logo">✈️ PSIKYO STRIKE<br><span style="font-size:11px;color:#fbbf24;">武装飛鳥・幻影の翼</span></div>
+      <div class="stat-box">
+        <div class="stat-label">HIGH SCORE / 得点</div>
+        <div class="stat-val" id="score-txt">0000000</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">STAGE / 戦域</div>
+        <div class="stat-val" id="stage-txt" style="color:#38bdf8;">STAGE 1 - SKY</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">CHAIN / 連撃倍率</div>
+        <div class="stat-val" id="chain-txt" style="color:#f43f5e;">x1.0 (GRAZE: 0)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">POWER LEVEL / 火力</div>
+        <div class="bar-bg"><div class="bar-fill" id="power-fill" style="width:25%"></div></div>
+      </div>
+    </div>
+
+    <div class="stat-box" style="margin-top:0;">
+      <div class="stat-label">PLAYER / 残機＆ボム</div>
+      <div style="font-size:16px;margin-top:4px;" id="lives-txt">❤️❤️❤️</div>
+      <div style="font-size:16px;margin-top:4px;" id="bombs-txt">💣💣💣</div>
+    </div>
+  </div>
+
+  <!-- 中央街机纵版屏幕 -->
+  <div id="stage-wrap">
+    <canvas id="cv" width="480" height="520"></canvas>
+
+    <div id="overlay">
+      <h1>✈️ 武装飛鳥：幻影の翼</h1>
+      <div class="sub">PSIKYO STYLE VERTICAL BULLET-HELL ARCADE</div>
+      <div class="ship-grid">
+        <div class="ship-card active" data-ship="valkyrie">
+          <div class="ship-icon">🔥</div>
+          <div>
+            <div class="ship-name">紅蓮戦姫・ヴァルキリー</div>
+            <div class="ship-desc">広角扇形ショット / 溜め撃ち：追尾フェニックス</div>
+          </div>
+        </div>
+        <div class="ship-card" data-ship="striker">
+          <div class="ship-icon">⚡</div>
+          <div>
+            <div class="ship-name">蒼雷重装・ストライカー</div>
+            <div class="ship-desc">高火力貫通レーザー / 溜め撃ち：超電磁レールガン</div>
+          </div>
+        </div>
+        <div class="ship-card" data-ship="kunoichi">
+          <div class="ship-icon">🌸</div>
+          <div>
+            <div class="ship-name">幻影忍姫・クノイチ</div>
+            <div class="ship-desc">超高速苦無連射 / 溜め撃ち：分身桜花乱舞</div>
+          </div>
+        </div>
+      </div>
+      <button id="launch-btn">▶ INSERT COIN / 出撃</button>
+    </div>
+  </div>
+
+  <!-- 右侧蓄力与操作说明 -->
+  <div class="side-panel right">
+    <div>
+      <div class="arcade-logo" style="color:#f43f5e;">⚡ TACTICAL HUD</div>
+      <div class="stat-box">
+        <div class="stat-label">CHARGE SHOT / 溜め撃ち</div>
+        <div class="bar-bg"><div class="bar-fill" id="charge-fill"></div></div>
+        <div id="charge-status" style="font-size:11px;color:#38bdf8;margin-top:5px;font-weight:700;">Z長押しでチャージ</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">BOSS ARMOR / ボス耐久</div>
+        <div class="bar-bg"><div class="bar-fill" id="boss-fill" style="background:#ef4444;"></div></div>
+        <div id="boss-name" style="font-size:11px;color:#94a3b8;margin-top:5px;">未遭遇</div>
+      </div>
+    </div>
+
+    <div class="stat-box">
+      <div class="stat-label" style="margin-bottom:6px;">CONTROLS / 操作方法</div>
+      <div class="key-hint">
+        <span class="key-badge">↑↓←→</span> / <span class="key-badge">WASD</span> 移動<br>
+        <span class="key-badge">Z</span> / <span class="key-badge">J</span> ショット (自動連射)<br>
+        <span class="key-badge">Z長押し→離す</span> 超必殺溜め撃ち<br>
+        <span class="key-badge">X</span> / <span class="key-badge">Space</span> 緊急ボム(弾消し)<br>
+        <span class="key-badge">Shift</span> 低速精密移動(当たり判定表示)
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+const SHIPS = {
+  valkyrie: { name: '紅蓮戦姫', color: '#f43f5e', core: '#fde047', speed: 270, slow: 135 },
+  striker:  { name: '蒼雷重装', color: '#38bdf8', core: '#a5f3fc', speed: 245, slow: 120 },
+  kunoichi: { name: '幻影忍姫', color: '#e879f9', core: '#fbcfe8', speed: 305, slow: 150 }
+};
+
+let selectedShip = 'valkyrie';
+document.querySelectorAll('.ship-card').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('.ship-card').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    selectedShip = c.dataset.ship;
+  });
+});
+
+let keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  if ((e.code === 'KeyX' || e.code === 'Space') && state.running) triggerBomb();
+});
+window.addEventListener('keyup', e => {
+  keys[e.code] = false;
+  if ((e.code === 'KeyZ' || e.code === 'KeyJ') && state.running) releaseCharge();
+});
+
+let state = {
+  running: false, score: 0, stage: 1, timer: 0,
+  chain: 1.0, chainTimer: 0, graze: 0,
+  player: {
+    x: 240, y: 440, tilt: 0, lives: 3, bombs: 3, power: 1,
+    invuln: 0, shootCd: 0, charge: 0, bombFlash: 0
+  },
+  bullets: [], eBullets: [], enemies: [], items: [], particles: [], texts: [], clouds: [],
+  boss: null, shake: 0, bgScroll: 0
+};
+
+// 初始化多层视差云海
+for (let i = 0; i < 18; i++) {
+  state.clouds.push({
+    x: Math.random() * 480,
+    y: Math.random() * 520,
+    r: 35 + Math.random() * 65,
+    spd: 45 + Math.random() * 75,
+    alpha: 0.06 + Math.random() * 0.1
+  });
+}
+
+document.getElementById('launch-btn').addEventListener('click', () => {
+  document.getElementById('overlay').style.display = 'none';
+  startGame();
+});
+
+function startGame() {
+  state.running = true;
+  state.score = 0; state.stage = 1; state.timer = 0;
+  state.chain = 1.0; state.chainTimer = 0; state.graze = 0;
+  Object.assign(state.player, {
+    x: 240, y: 440, tilt: 0, lives: 3, bombs: 3, power: 1,
+    invuln: 2.0, shootCd: 0, charge: 0, bombFlash: 0
+  });
+  state.bullets = []; state.eBullets = []; state.enemies = [];
+  state.items = []; state.particles = []; state.texts = [];
+  state.boss = null;
+  updateHUD();
+}
+
+function updateHUD() {
+  const p = state.player;
+  document.getElementById('score-txt').textContent = String(Math.floor(state.score)).padStart(7, '0');
+  const stageNames = ['SKY FORTRESS', 'OCEAN FLEET', 'ORBITAL CORE', 'ABYSS CITADEL'];
+  document.getElementById('stage-txt').textContent = `STAGE ${state.stage} - ${stageNames[(state.stage - 1) % 4]}`;
+  document.getElementById('chain-txt').textContent = `x${state.chain.toFixed(1)} (GRAZE: ${state.graze})`;
+  document.getElementById('power-fill').style.width = `${(p.power / 4) * 100}%`;
+  document.getElementById('lives-txt').textContent = '❤️'.repeat(Math.max(0, p.lives)) || '💀';
+  document.getElementById('bombs-txt').textContent = '💣'.repeat(Math.max(0, p.bombs)) || 'EMPTY';
+
+  document.getElementById('charge-fill').style.width = `${Math.min(100, p.charge * 100)}%`;
+  const cStat = document.getElementById('charge-status');
+  if (p.charge >= 1) {
+    cStat.textContent = '🔥 MAX CHARGE! 離して発射!';
+    cStat.style.color = '#fbbf24';
+  } else {
+    cStat.textContent = 'Z長押しでチャージ';
+    cStat.style.color = '#38bdf8';
+  }
+
+  if (state.boss) {
+    document.getElementById('boss-fill').style.width = `${Math.max(0, (state.boss.hp / state.boss.maxHp) * 100)}%`;
+    document.getElementById('boss-name').textContent = `${state.boss.name} (PHASE ${state.boss.phase})`;
+  } else {
+    document.getElementById('boss-fill').style.width = '0%';
+    document.getElementById('boss-name').textContent = '警戒エリア進行中';
+  }
+}
+
+function addText(x, y, txt, color = '#fbbf24') {
+  state.texts.push({ x, y, txt, color, life: 0.85 });
+}
+
+function addParticles(x, y, color, n = 12, spd = 160) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = (0.2 + Math.random() * 0.8) * spd;
+    state.particles.push({
+      x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+      color, r: 2 + Math.random() * 3.5, life: 0.28 + Math.random() * 0.25
+    });
+  }
+}
+
+function firePlayerShot() {
+  const p = state.player;
+  const pw = p.power;
+  if (selectedShip === 'valkyrie') {
+    const angles = pw === 1 ? [0] : pw === 2 ? [-0.07, 0.07] : pw === 3 ? [-0.13, 0, 0.13] : [-0.2, -0.07, 0.07, 0.2];
+    angles.forEach(a => {
+      state.bullets.push({ x: p.x, y: p.y - 16, vx: Math.sin(a) * 620, vy: -Math.cos(a) * 620, dmg: 14, color: '#fb7185', r: 4 });
+    });
+  } else if (selectedShip === 'striker') {
+    state.bullets.push({ x: p.x, y: p.y - 18, vx: 0, vy: -760, dmg: 22 + pw * 6, color: '#38bdf8', r: 5 + pw });
+    if (pw >= 2) {
+      state.bullets.push({ x: p.x - 14, y: p.y - 10, vx: 0, vy: -680, dmg: 10, color: '#7dd3fc', r: 3 });
+      state.bullets.push({ x: p.x + 14, y: p.y - 10, vx: 0, vy: -680, dmg: 10, color: '#7dd3fc', r: 3 });
+    }
+  } else {
+    const spread = pw + 1;
+    for (let i = 0; i < spread; i++) {
+      const a = (i - (spread - 1) / 2) * 0.09;
+      state.bullets.push({ x: p.x, y: p.y - 14, vx: Math.sin(a) * 680, vy: -Math.cos(a) * 680, dmg: 12, color: '#e879f9', r: 3.5 });
+    }
+  }
+}
+
+function releaseCharge() {
+  const p = state.player;
+  if (p.charge < 0.95) { p.charge = 0; return; }
+  p.charge = 0;
+  state.shake = 0.22;
+  addParticles(p.x, p.y - 12, '#fde047', 22, 180);
+  addText(p.x, p.y - 30, '⚡ CHARGE BLAST!', '#fde047');
+
+  for (let i = -3; i <= 3; i++) {
+    state.bullets.push({
+      x: p.x + i * 12, y: p.y - 20,
+      vx: i * 35, vy: -640,
+      dmg: 68, color: '#fde047', r: 9, piercing: true
+    });
+  }
+}
+
+function triggerBomb() {
+  const p = state.player;
+  if (p.bombs <= 0 || p.bombFlash > 0) return;
+  p.bombs--;
+  p.invuln = 2.6;
+  p.bombFlash = 0.65;
+  state.shake = 0.45;
+
+  // 彩京标志性弹幕全消转化金币分！
+  state.eBullets.forEach(b => {
+    addParticles(b.x, b.y, '#fbbf24', 3, 60);
+    state.score += 50 * state.chain;
+  });
+  state.eBullets = [];
+
+  state.enemies.forEach(e => { e.hp -= 220; });
+  if (state.boss) state.boss.hp -= 320;
+  addText(p.x, p.y - 40, '🔥 SPECIAL BOMB!!', '#f43f5e');
+  updateHUD();
+}
+
+// 彩京标志性高速自机狙发射器
+function fireAimedBullet(x, y, spd, spread = 0, color = '#fb7185') {
+  const base = Math.atan2(state.player.y - y, state.player.x - x) + spread;
+  state.eBullets.push({
+    x, y, vx: Math.cos(base) * spd, vy: Math.sin(base) * spd,
+    r: 4.5, color, grazed: false
+  });
+}
+
+function spawnWaveEnemies() {
+  const t = state.timer;
+  if (state.boss) return;
+
+  // 阶段性敌机编队
+  if (Math.floor(t * 10) % 16 === 0 && state.enemies.length < 9) {
+    const kind = Math.random();
+    if (kind < 0.55) {
+      // 高速突击无人机（发自机狙）
+      const side = Math.random() < 0.5 ? 70 : 410;
+      for (let i = 0; i < 3; i++) {
+        state.enemies.push({
+          type: 'fighter', x: side + (Math.random() * 40 - 20), y: -25 - i * 38,
+          vx: (240 - side) * 0.35, vy: 155 + state.stage * 15,
+          hp: 34 + state.stage * 12, maxHp: 34 + state.stage * 12, r: 15,
+          cd: 0.7 + i * 0.25, flash: 0, score: 300
+        });
+      }
+    } else {
+      // 重型浮空炮台
+      state.enemies.push({
+        type: 'gunship', x: 90 + Math.random() * 300, y: -35,
+        vx: 0, vy: 62,
+        hp: 150 + state.stage * 45, maxHp: 150 + state.stage * 45, r: 24,
+        cd: 1.0, flash: 0, score: 1200
+      });
+    }
+  }
+
+  // 每关 26 秒触发变形巨型 Boss 战
+  if (t > 26) {
+    const maxHp = 1600 + state.stage * 650;
+    state.boss = {
+      name: `重装戦艦・ヴァルハラ Mk.${state.stage}`,
+      x: 240, y: -70, targetY: 115,
+      hp: maxHp, maxHp, phase: 1, timer: 0, cd: 1.2, flash: 0
+    };
+    addText(240, 220, '⚠️ WARNING! GIANT BOSS APPROACHING!', '#ef4444');
+    updateHUD();
+  }
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (state.running) update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function update(dt) {
+  state.timer += dt;
+  state.bgScroll += 110 * dt;
+  if (state.shake > 0) state.shake -= dt;
+  if (state.chainTimer > 0) {
+    state.chainTimer -= dt;
+    if (state.chainTimer <= 0) state.chain = 1.0;
+  }
+
+  const p = state.player;
+  const spec = SHIPS[selectedShip];
+  if (p.invuln > 0) p.invuln -= dt;
+  if (p.bombFlash > 0) p.bombFlash -= dt;
+
+  // 玩家移动与机翼倾斜
+  const slow = keys['ShiftLeft'] || keys['ShiftRight'];
+  const spd = slow ? spec.slow : spec.speed;
+  let mx = 0, my = 0;
+  if (keys['ArrowLeft'] || keys['KeyA']) mx -= 1;
+  if (keys['ArrowRight'] || keys['KeyD']) mx += 1;
+  if (keys['ArrowUp'] || keys['KeyW']) my -= 1;
+  if (keys['ArrowDown'] || keys['KeyS']) my += 1;
+
+  if (mx !== 0 && my !== 0) { mx *= 0.707; my *= 0.707; }
+  p.x = Math.max(22, Math.min(458, p.x + mx * spd * dt));
+  p.y = Math.max(30, Math.min(495, p.y + my * spd * dt));
+  p.tilt += (mx - p.tilt) * 12 * dt;
+
+  // 射击与蓄力
+  const firing = keys['KeyZ'] || keys['KeyJ'];
+  if (firing) {
+    p.charge = Math.min(1.0, p.charge + 0.85 * dt);
+  }
+  p.shootCd -= dt;
+  if (p.shootCd <= 0) {
+    p.shootCd = 0.11;
+    firePlayerShot();
+  }
+
+  // 云层滚动
+  state.clouds.forEach(c => {
+    c.y += c.spd * dt;
+    if (c.y - c.r > 520) { c.y = -c.r; c.x = Math.random() * 480; }
+  });
+
+  spawnWaveEnemies();
+
+  // 更新玩家子弹
+  for (let i = state.bullets.length - 1; i >= 0; i--) {
+    const b = state.bullets[i];
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.y < -30 || b.x < -30 || b.x > 510) {
+      state.bullets.splice(i, 1);
+      continue;
+    }
+
+    let hit = false;
+    for (let j = state.enemies.length - 1; j >= 0; j--) {
+      const e = state.enemies[j];
+      if (Math.hypot(b.x - e.x, b.y - e.y) < b.r + e.r) {
+        e.hp -= b.dmg;
+        e.flash = 0.06;
+        addParticles(b.x, b.y, b.color, 3, 70);
+        hit = true;
+        if (e.hp <= 0) {
+          state.chain = Math.min(8.0, state.chain + 0.2);
+          state.chainTimer = 3.0;
+          state.score += e.score * state.chain;
+          addParticles(e.x, e.y, '#fbbf24', 18, 170);
+          // 掉落金条与火力升级 P
+          state.items.push({ kind: Math.random() < 0.22 ? 'power' : 'gold', x: e.x, y: e.y, vy: 95 });
+          state.enemies.splice(j, 1);
+        }
+        break;
+      }
+    }
+
+    if (!hit && state.boss && state.boss.y >= 80) {
+      const bs = state.boss;
+      if (Math.abs(b.x - bs.x) < 58 && Math.abs(b.y - bs.y) < 36) {
+        bs.hp -= b.dmg;
+        bs.flash = 0.05;
+        state.score += 15 * state.chain;
+        addParticles(b.x, b.y, '#fde047', 3, 80);
+        hit = true;
+      }
+    }
+
+    if (hit && !b.piercing) state.bullets.splice(i, 1);
+  }
+
+  // 更新敌机
+  for (let i = state.enemies.length - 1; i >= 0; i--) {
+    const e = state.enemies[i];
+    e.x += e.vx * dt; e.y += e.vy * dt;
+    if (e.flash > 0) e.flash -= dt;
+    e.cd -= dt;
+    if (e.cd <= 0 && e.y > 20 && e.y < 380) {
+      if (e.type === 'fighter') {
+        e.cd = 1.4;
+        fireAimedBullet(e.x, e.y + 10, 235 + state.stage * 20, 0, '#fb7185');
+      } else {
+        e.cd = 1.65;
+        for (let a = -0.32; a <= 0.32; a += 0.16) {
+          fireAimedBullet(e.x, e.y + 16, 195 + state.stage * 15, a, '#facc15');
+        }
+      }
+    }
+    if (e.y > 560) state.enemies.splice(i, 1);
+  }
+
+  // 更新变形 Boss
+  if (state.boss) {
+    const bs = state.boss;
+    if (bs.flash > 0) bs.flash -= dt;
+    if (bs.y < bs.targetY) {
+      bs.y += 65 * dt;
+    } else {
+      bs.timer += dt;
+      bs.x = 240 + Math.sin(bs.timer * 1.35) * 135;
+      bs.phase = bs.hp < bs.maxHp * 0.45 ? 2 : 1;
+      bs.cd -= dt;
+      if (bs.cd <= 0) {
+        if (bs.phase === 1) {
+          bs.cd = 0.85;
+          for (let a = -0.45; a <= 0.45; a += 0.15) {
+            fireAimedBullet(bs.x, bs.y + 24, 210 + state.stage * 15, a, '#38bdf8');
+          }
+        } else {
+          // 二阶段狂暴螺旋 + 高速自机狙
+          bs.cd = 0.34;
+          const rot = bs.timer * 4.2;
+          for (let k = 0; k < 4; k++) {
+            const ang = rot + (k * Math.PI) / 2;
+            state.eBullets.push({
+              x: bs.x, y: bs.y + 15,
+              vx: Math.cos(ang) * 195, vy: Math.sin(ang) * 195,
+              r: 4.5, color: '#f43f5e', grazed: false
+            });
+          }
+          if (Math.floor(bs.timer * 10) % 8 === 0) {
+            fireAimedBullet(bs.x, bs.y + 25, 275, 0, '#fde047');
+          }
+        }
+      }
+    }
+
+    if (bs.hp <= 0) {
+      state.shake = 0.75;
+      state.score += 15000 * state.stage;
+      addParticles(bs.x, bs.y, '#fbbf24', 55, 250);
+      addParticles(bs.x, bs.y, '#f43f5e', 40, 200);
+      state.eBullets = [];
+      state.boss = null;
+      state.stage++;
+      state.timer = 0;
+      p.bombs = Math.min(4, p.bombs + 1);
+      addText(240, 210, `🏆 STAGE CLEAR! NEXT STAGE ${state.stage}`, '#4ade80');
+    }
+  }
+
+  // 更新敌弹与擦弹/判定（彩京核心判定点极小：半径 3px）
+  for (let i = state.eBullets.length - 1; i >= 0; i--) {
+    const b = state.eBullets[i];
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.x < -20 || b.x > 500 || b.y < -20 || b.y > 540) {
+      state.eBullets.splice(i, 1);
+      continue;
+    }
+    const d = Math.hypot(b.x - p.x, b.y - p.y);
+    if (!b.grazed && d < 24 && d >= 6) {
+      b.grazed = true;
+      state.graze++;
+      state.score += 100 * state.chain;
+      p.charge = Math.min(1.0, p.charge + 0.04);
+      addParticles(p.x, p.y, '#fde047', 2, 50);
+    }
+    if (p.invuln <= 0 && d < b.r + 3) {
+      state.eBullets.splice(i, 1);
+      p.lives--;
+      p.invuln = 2.5;
+      p.power = Math.max(1, p.power - 1);
+      state.chain = 1.0;
+      state.shake = 0.45;
+      addParticles(p.x, p.y, '#ef4444', 32, 200);
+      if (p.lives <= 0) {
+        state.running = false;
+        const ov = document.getElementById('overlay');
+        ov.style.display = 'flex';
+        ov.querySelector('h1').textContent = '💥 GAME OVER';
+        ov.querySelector('.sub').textContent = `FINAL SCORE: ${Math.floor(state.score)} / REACHED STAGE ${state.stage}`;
+        document.getElementById('launch-btn').textContent = '🔄 CONTINUE / 再出撃';
+      }
+    }
+  }
+
+  // 拾取道具
+  for (let i = state.items.length - 1; i >= 0; i--) {
+    const it = state.items[i];
+    it.y += it.vy * dt;
+    if (Math.hypot(it.x - p.x, it.y - p.y) < 32) {
+      if (it.kind === 'power') {
+        if (p.power < 4) { p.power++; addText(p.x, p.y - 24, '🔥 POWER UP!', '#fbbf24'); }
+        else { state.score += 2000; addText(p.x, p.y - 24, 'MAX +2000!', '#fde047'); }
+      } else {
+        state.score += 500 * state.chain;
+        addText(it.x, it.y - 12, `+${Math.floor(500 * state.chain)}`, '#fbbf24');
+      }
+      state.items.splice(i, 1);
+    } else if (it.y > 540) {
+      state.items.splice(i, 1);
+    }
+  }
+
+  // 粒子与飘字
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const pt = state.particles[i];
+    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+    if (pt.life <= 0) state.particles.splice(i, 1);
+  }
+  for (let i = state.texts.length - 1; i >= 0; i--) {
+    const tx = state.texts[i];
+    tx.y -= 28 * dt; tx.life -= dt;
+    if (tx.life <= 0) state.texts.splice(i, 1);
+  }
+
+  updateHUD();
+}
+
+function draw() {
+  // 高空渐变海洋与浮空基地网格
+  const sky = ctx.createLinearGradient(0, 0, 0, 520);
+  sky.addColorStop(0, '#071936');
+  sky.addColorStop(1, '#0c2d57');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 480, 520);
+
+  ctx.save();
+  if (state.shake > 0) {
+    ctx.translate(Math.random() * 10 - 5, Math.random() * 10 - 5);
+  }
+
+  // 视差战术航线网格
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+  ctx.lineWidth = 1;
+  const off = state.bgScroll % 60;
+  for (let y = off - 60; y < 520; y += 60) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(480, y); ctx.stroke();
+  }
+  for (let x = 0; x <= 480; x += 60) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 520); ctx.stroke();
+  }
+
+  // 浮云
+  state.clouds.forEach(c => {
+    ctx.fillStyle = `rgba(224, 242, 254, ${c.alpha})`;
+    ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // 掉落金条与 P 道具
+  state.items.forEach(it => {
+    ctx.fillStyle = it.kind === 'power' ? '#ef4444' : '#fbbf24';
+    ctx.beginPath(); ctx.arc(it.x, it.y, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(it.kind === 'power' ? 'P' : 'G', it.x, it.y + 3.5);
+  });
+
+  // 玩家子弹
+  state.bullets.forEach(b => {
+    ctx.fillStyle = b.color;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // 敌机绘制
+  state.enemies.forEach(e => {
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    ctx.fillStyle = e.flash > 0 ? '#ffffff' : (e.type === 'fighter' ? '#64748b' : '#334155');
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (e.type === 'fighter') {
+      ctx.moveTo(0, 16); ctx.lineTo(-16, -12); ctx.lineTo(0, -6); ctx.lineTo(16, -12);
+    } else {
+      ctx.moveTo(0, 24); ctx.lineTo(-26, 0); ctx.lineTo(-16, -22); ctx.lineTo(16, -22); ctx.lineTo(26, 0);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // 巨型变形 Boss 绘制
+  if (state.boss) {
+    const bs = state.boss;
+    ctx.save();
+    ctx.translate(bs.x, bs.y);
+    // 装甲翼展
+    ctx.fillStyle = bs.flash > 0 ? '#ffffff' : (bs.phase === 2 ? '#7f1d1d' : '#1e293b');
+    ctx.strokeStyle = bs.phase === 2 ? '#f43f5e' : '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 38);
+    ctx.lineTo(-68, 10);
+    ctx.lineTo(-52, -32);
+    ctx.lineTo(52, -32);
+    ctx.lineTo(68, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 核心反应炉
+    ctx.fillStyle = bs.phase === 2 ? '#fde047' : '#38bdf8';
+    ctx.beginPath(); ctx.arc(0, 4, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // 玩家战机（带倾斜压坡与核心判定点）
+  const p = state.player;
+  const spec = SHIPS[selectedShip];
+  if (p.invuln <= 0 || Math.floor(performance.now() / 60) % 2 === 0) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(1 - Math.abs(p.tilt) * 0.25, 1);
+
+    // 引擎尾焰
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.moveTo(-6, 14); ctx.lineTo(0, 26 + Math.random() * 8); ctx.lineTo(6, 14);
+    ctx.fill();
+
+    // 机身主翼
+    ctx.fillStyle = spec.color;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -20);
+    ctx.lineTo(-22, 14);
+    ctx.lineTo(-6, 10);
+    ctx.lineTo(0, 16);
+    ctx.lineTo(6, 10);
+    ctx.lineTo(22, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 彩京标志性中心发光判定点（低速时高亮）
+    ctx.fillStyle = spec.core;
+    ctx.beginPath();
+    ctx.arc(0, 0, keys['ShiftLeft'] || keys['ShiftRight'] ? 4.5 : 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 敌方高亮度弹幕
+  state.eBullets.forEach(b => {
+    ctx.fillStyle = b.color;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.45, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // 粒子与得分飘字
+  state.particles.forEach(pt => {
+    ctx.globalAlpha = Math.max(0, pt.life * 2.5);
+    ctx.fillStyle = pt.color;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  state.texts.forEach(tx => {
+    ctx.fillStyle = tx.color;
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(tx.txt, tx.x, tx.y);
+  });
+
+  if (p.bombFlash > 0) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${p.bombFlash * 0.7})`;
+    ctx.fillRect(0, 0, 480, 520);
+  }
+
+  ctx.restore();
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
