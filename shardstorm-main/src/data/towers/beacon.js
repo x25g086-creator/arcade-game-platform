@@ -1,11 +1,4 @@
 // Command Beacon: support aura, no attack of its own. Pure data.
-// Prices follow docs/ECONOMY.md 2.4 for base b = 900:
-//   T1 360..1080, T2 720..2250, T3 1800..7200, T4 7200..27000, T5 36000..135000.
-//
-// stats.aura (docs/ARCHITECTURE.md 5.4): every tower whose center is inside `radius` gets the best
-// value of each field among the Beacons covering it (no stacking of the same field). Mining Rigs
-// and other Beacons are never buffed (they have nothing to buff), and the engine never lets a
-// Supply discount apply to a Rig or a Beacon (NO_DISCOUNT).
 
 const aura = (s) => s.aura;
 const grow = (s, r) => { s.aura.radius += r; };
@@ -15,11 +8,6 @@ function addBypass(s, list) {
   for (const x of list) if (b.indexOf(x) < 0) b.push(x);
 }
 
-// Phase Radar (path A tier 3+): strips Phantom from meteors inside the aura, permanently, so every
-// tower on the map can target them (and their children, unless a ship forces Phantom on them).
-// Omniscient Array also strips Phantom ships. Runs 5 times a second as a passive custom attack,
-// timed off the sim tick (saved) rather than a timer in tower.data (not saved), so a loaded
-// run strips on exactly the same ticks as an uninterrupted one.
 function radarUpdate(sim, t, a) {
   const au = t.stats.aura;
   if (!au) return;
@@ -44,11 +32,11 @@ function addRadar(s, ships) {
 
 const warCouncil = {
   id: 'warcouncil',
-  name: 'War Council',
+  name: '战争议会',
   icon: 'warcouncil',
   cooldown: 60,
   duration: 10,
-  desc: 'Every tower inside this Beacon\'s aura fires twice as fast for 10 s.',
+  desc: '信标光环内的所有防御塔攻击速度翻倍，持续 10 秒。',
   activate(sim, tower) {
     const r = tower.stats.aura ? tower.stats.aura.radius : 225;
     for (const t of sim.towersNear(tower.x, tower.y, r)) {
@@ -61,18 +49,18 @@ const warCouncil = {
 
 export default {
   id: 'beacon',
-  name: 'Command Beacon',
+  name: '指挥信标',
   hotkey: 'h',
   cost: 900,
   radius: 22,
-  blurb: 'Towers inside its aura shoot farther and faster.',
-  desc: 'Towers whose center is inside the 165 unit aura get 10% more range and attack 20% faster. Buffs from several Beacons do not stack: each tower keeps the best value of each buff.',
+  blurb: '光环范围内的防御塔射程更远、攻速更快。',
+  desc: '中心位于 165 单位光环内的防御塔获得 10% 射程与 20% 攻击速度加成。多个信标的同类增益不叠加，每座塔仅取最高值。',
   art: {
     sprite: 'tower_beacon', rotates: false, color: '#3b82f6', accent: '#7dd3fc', shape: 'circle', barrels: 0,
     variant(levels) { return levels[0] >= 3 ? 1 : levels[1] >= 3 ? 2 : levels[2] >= 3 ? 3 : 0; },
   },
   base: {
-    range: null,               // no attack; the aura ring shows the coverage
+    range: null,
     detection: false,
     targetModes: ['first', 'last', 'strong', 'close'],
     attacks: {},
@@ -85,32 +73,32 @@ export default {
   },
   paths: [
     {
-      name: 'Radar',
+      name: '雷达侦测',
       upgrades: [
-        { name: 'Long-Range Scan', cost: 360, desc: 'Towers inside the aura get 20% more range.',
+        { name: '远程扫描', cost: 360, desc: '光环内的防御塔获得 20% 射程加成。',
           apply(s) { atLeast(s, 'rangeMult', 1.2); } },
-        { name: 'Sensor Net', cost: 720, desc: 'Towers inside the aura gain detection and can target Phantom meteors.',
+        { name: '传感网络', cost: 720, desc: '光环内的防御塔获得反隐侦测能力，可以锁定幽灵隐形陨石。',
           apply(s) { aura(s).detection = true; } },
-        { name: 'Phase Radar', cost: 1800, desc: 'Radar pings strip Phantom from meteors inside a 230 unit aura so every tower can hit them, and towers inside get 25% more range.',
+        { name: '相位雷达', cost: 1800, desc: '雷达脉冲永久剥离 230 范围内陨石的隐形状态（让全图防御塔都能攻击），且光环内防御塔射程提升 25%。',
           apply(s) { grow(s, 65); atLeast(s, 'rangeMult', 1.25); addRadar(s, false); } },
-        { name: 'Target Painter', cost: 10000, desc: 'The aura grows to 260 units, towers inside get 25% more range, and their hits deal 1 more damage to ships.',
+        { name: '目标指示器', cost: 10000, desc: '光环扩大至 260 单位，范围内防御塔获得 25% 射程加成，且每次命中对战舰额外造成 1 点伤害。',
           apply(s) { grow(s, 30); atLeast(s, 'rangeMult', 1.25); atLeast(s, 'shipDamageAdd', 1); } },
-        { name: 'Omniscient Array', cost: 44000, desc: 'A 380 unit aura gives towers inside 40% more range and 5 more damage to ships, and strips Phantom from everything inside, Specter ships included.',
+        { name: '全知阵列', cost: 44000, desc: '380 单位超大光环为范围内防御塔提供 40% 射程与 +5 对战舰伤害，并永久剥离一切目标（含幽灵隐形舰）的隐形。',
           apply(s) { grow(s, 120); atLeast(s, 'rangeMult', 1.4); atLeast(s, 'shipDamageAdd', 5); aura(s).detection = true; addRadar(s, true); } },
       ],
     },
     {
-      name: 'Overclock',
+      name: '超频增幅',
       upgrades: [
-        { name: 'Overclock', cost: 400, desc: 'Towers inside the aura attack 30% faster.',
+        { name: '武器超频', cost: 400, desc: '光环内的防御塔攻击速度提升 30%。',
           apply(s) { atLeast(s, 'rateMult', 1.3); } },
-        { name: 'Coolant Loop', cost: 900, desc: 'Towers inside the aura attack 40% faster.',
+        { name: '冷却循环', cost: 900, desc: '光环内的防御塔攻击速度提升 40%。',
           apply(s) { atLeast(s, 'rateMult', 1.4); } },
-        { name: 'Harmonic Drive', cost: 2800, desc: 'Towers inside a wider 180 unit aura attack 45% faster and their shots pierce 1 more target (not Laser beams, lightning arcs or Rail slugs before Hull Breaker).',
+        { name: '谐波驱动', cost: 2800, desc: '光环扩大至 180 单位，范围内防御塔攻速提升 45%，且弹药穿透上限 +1（激光束、闪电链与未升至破舰者的磁轨炮除外）。',
           apply(s) { grow(s, 15); atLeast(s, 'rateMult', 1.45); atLeast(s, 'pierceAdd', 1); } },
-        { name: 'Battle Protocol', cost: 16500, desc: 'Towers inside the aura attack 50% faster, their shots pierce 2 more targets (same exceptions as Harmonic Drive) and deal 1 more damage per hit (20% more for continuous damage).',
+        { name: '战斗协议', cost: 16500, desc: '光环内防御塔攻速提升 50%，穿透上限 +2，且每次命中伤害 +1（持续类伤害提升 20%）。',
           apply(s) { atLeast(s, 'rateMult', 1.5); atLeast(s, 'pierceAdd', 2); atLeast(s, 'damageAdd', 1); } },
-        { name: 'War Council', cost: 50000, desc: 'Towers inside a 200 unit aura attack 65% faster, their shots pierce 3 more targets and deal 2 more damage (40% more for continuous damage), and War Council makes them fire twice as fast for 10 s.',
+        { name: '战争议会', cost: 50000, desc: '200 单位光环内防御塔攻速提升 65%、穿透 +3、伤害 +2（持续伤害 +40%）；解锁技能“战争议会”，使范围内防御塔攻速翻倍 10 秒。',
           apply(s) {
             grow(s, 20); atLeast(s, 'rateMult', 1.65); atLeast(s, 'pierceAdd', 3); atLeast(s, 'damageAdd', 2);
             s.abilities.push(warCouncil);
@@ -118,24 +106,23 @@ export default {
       ],
     },
     {
-      name: 'Supply',
+      name: '后勤补给',
       upgrades: [
-        { name: 'Supply Depot', cost: 360, desc: 'Towers bought or upgraded inside the aura cost 5% less (never Mining Rigs, Beacons or Commanders).',
+        { name: '补给站', cost: 360, desc: '光环内建造或升级防御塔费用降低 5%（采矿钻机、信标与指挥官除外）。',
           apply(s) { atLeast(s, 'discount', 0.05); } },
-        { name: 'Bulk Contracts', cost: 720, desc: 'Towers bought or upgraded inside the aura cost 10% less.',
+        { name: '批量采购', cost: 720, desc: '光环内建造或升级防御塔费用降低 10%。',
           apply(s) { atLeast(s, 'discount', 0.1); } },
-        { name: 'Logistics Hub', cost: 2400, desc: 'Towers bought or upgraded inside a wider 185 unit aura cost 15% less.',
+        { name: '物流枢纽', cost: 2400, desc: '光环扩大至 185 单位，范围内建造或升级防御塔费用降低 15%。',
           apply(s) { grow(s, 20); atLeast(s, 'discount', 0.15); } },
-        { name: 'Munitions Depot', cost: 8000, desc: 'Special ammunition lets every tower inside a 200 unit aura damage Iron and Magma meteors.',
+        { name: '特种军火库', cost: 8000, desc: '特殊配发弹药使 200 单位光环内的所有防御塔都能击伤精钢陨石与熔岩陨石。',
           apply(s) { grow(s, 15); addBypass(s, ['iron', 'magma']); } },
-        { name: 'Command Nexus', cost: 45000, desc: 'Towers inside a 260 unit aura ignore every meteor immunity, hit frozen targets, and gain an extra 10% range, 20% attack speed, 1 pierce and 1 damage (pierce skips Laser beams, lightning arcs and Rail slugs before Hull Breaker; continuous damage gets 20% more).',
+        { name: '指挥中枢', cost: 45000, desc: '260 单位光环内防御塔无视一切陨石免疫属性并可击伤冰冻目标，额外获得 10% 射程、20% 攻速、+1 穿透与 +1 伤害（持续伤害 +20%）。',
           apply(s) {
-            // Adds to whatever the aura already gives, so Radar and Overclock crosspaths still count.
             grow(s, 60);
             addBypass(s, ['iron', 'magma', 'comet', 'prism', 'geode', 'FROZEN']);
             const a = aura(s);
             a.rangeMult += 0.1; a.rateMult += 0.2; a.pierceAdd += 1; a.damageAdd += 1;
-            atLeast(s, 'discount', 0.15); // the discount stays capped at 15%
+            atLeast(s, 'discount', 0.15);
           } },
       ],
     },

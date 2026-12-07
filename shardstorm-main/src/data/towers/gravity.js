@@ -1,18 +1,4 @@
 // Gravity Well: a slowing field around the tower. Pure data.
-// Prices follow docs/ECONOMY.md 2.4 for base b = 400:
-//   T1 160..480, T2 320..1000, T3 800..3200, T4 3200..12000, T5 16000..60000.
-//
-// The base field is the engine's `field` kind (slow + optional expose). Path mechanics are
-// `custom` attacks built on the Sim helpers:
-//   crush  (Crusher)  ENERGY damage over time to a capped number of meteors inside the field,
-//                     plus the Event Horizon black hole.
-//   tide   (Undertow) pulls meteors (and at T4 ships) back along the channel. Pull is BOUNDED:
-//                     every enemy carries `gRew`, the distance gravity wells have already pulled
-//                     it back; pull fades as gRew approaches the well's cap and stops at the cap,
-//                     so no number of wells can stall a wave forever. Storm Titans are immune.
-//   mark   (Lens)     focusing beams that mark targets to take extra damage.
-// Per-wave state lives in tower.data._field_*, which the engine clears when a wave ends, so a
-// save (always taken in the build phase) never needs it.
 
 const field = (s) => s.attacks.field;
 
@@ -33,10 +19,6 @@ function normSrc(a) {
   if (!src._norm) src._norm = true;
   return src;
 }
-
-// ------------------------------------------------------------------------------------------
-// Crusher: capped damage over time, implosions (pulse attack), Event Horizon black hole
-// ------------------------------------------------------------------------------------------
 
 const CRUSH_TICK = 0.25;
 
@@ -68,7 +50,6 @@ function crushUpdate(sim, t, a, dt) {
   }
 }
 
-// Event Horizon ability: a black hole at the densest spot of the channel.
 const BH_RADIUS = 110;
 const BH_TIME = 3;
 const BH_SHIP_DPS = 2000;
@@ -95,7 +76,6 @@ function blackHoleTick(sim, t, d, dt) {
   const bh = d.bh;
   bh.t -= dt;
   bh.acc += dt;
-  // Pull meteors on the same lane toward the hole (both directions); ships drift in slowly.
   const pullR = BH_RADIUS * 2.2;
   const q = sim.grid.query(bh.x, bh.y, pullR, d.q);
   for (let i = 0; i < q.length; i++) {
@@ -131,11 +111,11 @@ function blackHoleTick(sim, t, d, dt) {
 
 const blackHole = {
   id: 'blackhole',
-  name: 'Black Hole',
+  name: '奇点黑洞',
   icon: 'blackhole',
   cooldown: 60,
   duration: BH_TIME,
-  desc: 'Opens a black hole on the densest spot of the channel for 3 s: it pulls meteors within 242 units on its channel into it and draws ships behind it forward (never Storm Titans), destroys every meteor within 110 units and deals 2,000 damage per second to ships (1,000 to Storm Titans).',
+  desc: '在航道敌人最密集处开启黑洞持续 3 秒：将同航道 242 范围内的陨石吸入并向前牵引后方战舰（风暴泰坦除外），瞬间吞噬 110 范围内的所有陨石，并对战舰每秒造成 2,000 点虚空伤害（对风暴泰坦每秒 1,000 点）。',
   activate(sim, tower) {
     const c = densestSpot(sim, BH_RADIUS);
     let x, y, lane, d;
@@ -166,11 +146,6 @@ function implode(s) {
   return s.attacks.implode;
 }
 
-// ------------------------------------------------------------------------------------------
-// Undertow: bounded pull and rewind surges
-// ------------------------------------------------------------------------------------------
-
-// Pull `e` back by up to `amount` without exceeding `cap` total gravity rewind for that enemy.
 function pullBack(e, amount, cap) {
   const rew = e.gRew || 0;
   if (rew >= cap || e.d <= 0) return 0;
@@ -204,7 +179,6 @@ function tideUpdate(sim, t, a, dt) {
     if (!(cap > 0)) continue;
     const pv = ship ? a.shipPull : a.pull;
     if (pv > 0) {
-      // Pull fades as the enemy's rewind budget runs out.
       const left = 1 - (e.gRew || 0) / cap;
       if (left > 0) pullBack(e, pv * dt * (0.25 + 0.75 * left), cap);
     }
@@ -224,10 +198,6 @@ function tide(s) {
   return s.attacks.tide;
 }
 
-// ------------------------------------------------------------------------------------------
-// Lens: marking beams
-// ------------------------------------------------------------------------------------------
-
 const MARK_TICK = 0.1;
 
 function markScore(sim, e, mode, t) {
@@ -243,7 +213,6 @@ function markUpdate(sim, t, a, dt) {
   let d = t.data._field_mark;
   if (!d) d = t.data._field_mark = { ids: [], acc: MARK_TICK, q: [], cand: [] };
   const byRange = a.range;
-  // Keep live targets that are still in the field.
   for (let k = d.ids.length - 1; k >= 0; k--) {
     const e = sim.getEnemy(d.ids[k]);
     let ok = !!e && !e.dead;
@@ -253,8 +222,6 @@ function markUpdate(sim, t, a, dt) {
   d.acc += dt;
   if (d.acc >= MARK_TICK) {
     d.acc -= MARK_TICK;
-    // Re-pick the best targets for the tower's targeting mode, so a ship entering the field
-    // takes a beam at once.
     const q = sim.grid.query(t.x, t.y, byRange, d.q);
     const cand = d.cand; cand.length = 0;
     for (let i = 0; i < q.length; i++) {
@@ -274,14 +241,11 @@ function markUpdate(sim, t, a, dt) {
         const e = sim.getEnemy(id);
         if (!e || e.dead) continue;
         sim.applyEffects(e, fx, src);
-        // The mark holds until just after the next re-pick (see lensTick). A weaker mark never
-        // extends a stronger one that is still live, so it cannot keep that bonus alive.
         if (!(e._gmT > now) || a.mult >= e._gmM) { e._gmM = a.mult; e._gmT = now + MARK_TICK * 1.5; }
       }
     }
   }
   if (!d.ids.length) return;
-  // Beam visuals (the renderer draws tower.data.beams; the engine clears it every tick).
   const beams = t.data.beams || (t.data.beams = []);
   const pool = d.pool || (d.pool = []);
   for (let k = 0; k < d.ids.length; k++) {
@@ -305,14 +269,6 @@ function mark(s) {
   return s.attacks.mark;
 }
 
-// Lens fields (every Lens tier) run this on each enemy inside them, every tick, right after the
-// engine applied the field's own expose effect. The engine keeps one damage multiplier per enemy
-// (exposeMult) and only ever raises it while exposedT keeps being refreshed, and a Lens field
-// refreshes exposedT every tick. Without this, a meteor that lost its mark (or left a stronger
-// Lens field for a weaker one) would keep the higher multiplier for as long as it stayed in a
-// field. So the multiplier is re-derived here from what is active right now: the strongest Lens
-// field covering the enemy (this tick or the last one, so tower update order never lowers it
-// mid-tick) and a live mark (e._gmT / e._gmM, set by markUpdate). Quantum Lens also strips Phantom.
 function lensTick(sim, t, e, a) {
   const ex = a.expose;
   const fm = ex && typeof ex === 'object' ? (ex.mult || 1) : 1;
@@ -327,18 +283,14 @@ function lensTick(sim, t, e, a) {
   if (a.stripPhantom && e.phantom) e.phantom = false;
 }
 
-// ------------------------------------------------------------------------------------------
-// Tower definition
-// ------------------------------------------------------------------------------------------
-
 export default {
   id: 'gravity',
-  name: 'Gravity Well',
+  name: '引力井',
   hotkey: 'f',
   cost: 400,
   radius: 22,
-  blurb: 'Slows everything in its field.',
-  desc: 'Bends gravity so meteors in its field move 40% slower (ships 15% slower, Storm Titans half as much as ships). Deals no damage on its own; only the Crusher path adds damage.',
+  blurb: '释放减速力场，使范围内的所有敌人移速大幅降低。',
+  desc: '扭曲局部重力，使力场内的陨石移速降低 40%（战舰降低 15%，风暴泰坦效果减半）。基础状态无伤害，仅“引力碾压”路线可附加伤害。',
   art: {
     sprite: 'tower_gravity', rotates: false, color: '#a78bfa', accent: '#e0c3ff', shape: 'circle', barrels: 0,
     variant(levels) { return levels[0] >= 3 ? 1 : levels[1] >= 3 ? 2 : levels[2] >= 3 ? 3 : 0; },
@@ -360,26 +312,26 @@ export default {
   },
   paths: [
     {
-      name: 'Crusher',
+      name: '引力碾压',
       upgrades: [
-        { name: 'Crush Field', cost: 240, desc: 'Meteors in the field take 1 ENERGY damage per second, up to 4 at once.',
+        { name: '碾压力场', cost: 240, desc: '力场内的陨石每秒受到 1 点能量伤害，最多同时作用于 4 个目标。',
           apply(s) { const c = crush(s); c.dps = 1; c.max = 4; } },
-        { name: 'Dense Core', cost: 460, desc: 'Crushing deals 1.5 damage per second to up to 6 meteors, and the field is 15 wider.',
+        { name: '致密核心', cost: 460, desc: '碾压伤害提升至每秒 1.5 点并最多作用于 6 个陨石，力场半径 +15。',
           apply(s) { const c = crush(s); c.dps = 1.5; c.max = 6; s.range += 15; } },
-        { name: 'Graviton Press', cost: 1500, desc: 'Every 2.5 s the well implodes for 2 damage (8 to ships) on up to 16 meteors; crushing deals 2 per second to 8.',
+        { name: '引力子内爆', cost: 1500, desc: '每 2.5 秒引发一次内爆，对最多 16 个陨石造成 2 点伤害（对战舰 8 点）；碾压伤害提升至每秒 2 点、最多 8 个目标。',
           apply(s) {
             const c = crush(s); c.dps = 2; c.max = 8;
             const im = implode(s); im.damage = 2; im.shipDamage = 6; im.cooldown = 2.5; im.pierce = 16;
             field(s).color = '#d45dff';
           } },
-        { name: 'Neutron Core', cost: 5200, desc: 'Crushing deals 3 per second to 12 meteors, implosions deal 4 (16 to ships) to up to 24 meteors every 1.5 s, and both now hurt Prism.',
+        { name: '中子星核', cost: 5200, desc: '碾压每秒对 12 个陨石造成 3 点伤害，内爆每 1.5 秒对最多 24 个陨石造成 4 点伤害（对战舰 16 点），且均可击伤棱镜陨石。',
           apply(s) {
             const c = crush(s); c.dps = 3; c.max = 12; c.bypass = [...(c.bypass || []), 'prism'];
             const im = implode(s); im.damage = 4; im.shipDamage = 12; im.cooldown = 1.5; im.pierce = 24;
             im.bypass = [...(im.bypass || []), 'prism'];
             field(s).color = '#e04dff';
           } },
-        { name: 'Event Horizon', cost: 26000, desc: 'Crushing turns VOID and hits up to 30 of anything for 10 per second, VOID implosions deal 16 (80 to ships) to up to 50 targets every 1 s, the field grows 30 wider, and Black Hole unlocks.',
+        { name: '事件视界', cost: 26000, desc: '碾压转为虚空伤害，每秒对最多 30 个任意敌人造成 10 点伤害；虚空内爆每秒对最多 50 个目标造成 16 点伤害（对战舰 80 点）；力场半径 +30，解锁技能“奇点黑洞”。',
           apply(s) {
             const c = crush(s); c.dps = 10; c.max = 30; c.dtype = 'VOID';
             const im = implode(s); im.damage = 16; im.shipDamage = 64; im.cooldown = 1; im.pierce = 50; im.dtype = 'VOID'; im.color = '#b86bff';
@@ -390,25 +342,25 @@ export default {
       ],
     },
     {
-      name: 'Undertow',
+      name: '逆流回溯',
       upgrades: [
-        { name: 'Reverse Drift', cost: 220, desc: 'The field pulls meteors back at up to 30 units per second (slower as each nears its limit), at most 100 units each.',
+        { name: '逆向漂移', cost: 220, desc: '力场以最高每秒 30 单位的速度将陨石向后拉回（接近上限时衰减），每个最多拉回 100 单位。',
           apply(s) { const w = tide(s); w.pull = 30; w.cap = 100; } },
-        { name: 'Deep Current', cost: 420, desc: 'Pulls meteors back at up to 50 units per second (at most 160 each), and the field is 15 wider.',
+        { name: '深层暗流', cost: 420, desc: '陨石拉回速度提升至每秒 50 单位（每个最多拉回 160 单位），力场半径 +15。',
           apply(s) { const w = tide(s); w.pull = 50; w.cap = 160; s.range += 15; } },
-        { name: 'Riptide Surge', cost: 1400, desc: 'Every 3 s a surge knocks meteors in the field 60 units back; pull rises to 70 per second, up to 260 each.',
+        { name: '激流涌动', cost: 1400, desc: '每 3 秒爆发一次引力激流，将力场内的陨石瞬间击退 60 单位；持续拉回速度提升至每秒 70 单位（上限 260 单位）。',
           apply(s) {
             const w = tide(s); w.pull = 70; w.cap = 260; w.surge = 60; w.surgeEvery = 3;
             field(s).color = '#4de8e0';
           } },
-        { name: 'Tidal Lock', cost: 4800, desc: 'Drags ships back 14 units per second (up to 120 each, never Storm Titans) and slows them 25% (Titans half as much); meteor pull rises to 100 per second (up to 360 each) and surges knock meteors 80 back (ships 25).',
+        { name: '潮汐锁定', cost: 4800, desc: '可每秒向后拖拽战舰 14 单位（上限 120，风暴泰坦除外）并减速 25%；陨石拉回速度提升至每秒 100 单位（上限 360），激流击退陨石 80 单位（战舰 25 单位）。',
           apply(s) {
             const w = tide(s); w.pull = 100; w.cap = 360; w.surge = 80;
             w.shipPull = 14; w.shipCap = 120; w.shipSurge = 25;
             field(s).slow.shipMult = 0.75;
             field(s).color = '#2fd6ff';
           } },
-        { name: 'Rewind Field', cost: 22000, desc: 'Every 2.5 s the field rewinds meteors 180 units (ships 70); it grows 35 wider, slows meteors 55% (ships 35%) and pulls at up to 160 units per second (ships 30), at most 700 units each (ships 320).',
+        { name: '时空回溯场', cost: 22000, desc: '每 2.5 秒将陨石回溯 180 单位（战舰 70 单位）；力场半径 +35，使陨石减速 55%（战舰 35%），持续拉回速度达每秒 160 单位（战舰 30），上限 700 单位（战舰 320）。',
           apply(s) {
             const w = tide(s); w.pull = 160; w.cap = 700; w.surge = 180; w.surgeEvery = 2.5;
             w.shipPull = 30; w.shipCap = 320; w.shipSurge = 70;
@@ -418,23 +370,23 @@ export default {
       ],
     },
     {
-      name: 'Lens',
+      name: '引力透镜',
       upgrades: [
-        { name: 'Scanner Lens', cost: 200, desc: 'Meteors in the field lose Phantom cover, so every tower can target them there.',
+        { name: '扫描透镜', cost: 200, desc: '力场内的陨石失去幽灵隐形掩护，使所有防御塔都能在此范围内锁定它们。',
           apply(s) { const f = field(s); f.expose = { mult: 1 }; f.onTick = lensTick; } },
-        { name: 'Stress Lens', cost: 380, desc: 'Meteors in the field take 15% more damage from every source, and the field is 10 wider.',
+        { name: '应力透镜', cost: 380, desc: '力场内的陨石承受的所有来源伤害提高 15%，且力场半径 +10。',
           apply(s) { const f = field(s); f.expose = { mult: 1.15 }; s.range += 10; } },
-        { name: 'Focal Beam', cost: 1400, desc: 'A focusing beam marks the target the targeting mode picks in the field (the strongest by default) to take 50% more damage while marked; the field amplifies damage by 20%.',
+        { name: '聚焦光束', cost: 1400, desc: '一道聚焦光束标记力场内符合当前索敌模式的目标（默认最强敌人），使其额外承受 50% 伤害；力场整体易伤提升至 20%。',
           apply(s) {
             const f = field(s); f.expose = { mult: 1.2 }; f.color = '#ffd166';
             const m = mark(s); m.beams = 1; m.mult = 1.5;
           } },
-        { name: 'Twin Focus', cost: 4600, desc: 'Marks 2 targets for 75% more damage, and the field amplifies damage by 30%.',
+        { name: '双生聚焦', cost: 4600, desc: '同时标记 2 个目标使其承受 75% 额外伤害，且力场整体易伤提升至 30%。',
           apply(s) {
             const f = field(s); f.expose = { mult: 1.3 };
             const m = mark(s); m.beams = 2; m.mult = 1.75; m.width = 4;
           } },
-        { name: 'Quantum Lens', cost: 20000, desc: 'The field grows 40 wider, amplifies damage by 50% and strips Phantom for good; 4 beams mark targets for double damage.',
+        { name: '量子透镜', cost: 20000, desc: '力场半径 +40，整体易伤提升至 50% 并永久剥离幽灵隐形状态；4 道聚焦光束同时标记目标使其承受双倍伤害。',
           apply(s) {
             const f = field(s); f.expose = { mult: 1.5 }; f.stripPhantom = true; f.color = '#ffc940';
             const m = mark(s); m.beams = 4; m.mult = 2; m.width = 5; m.color = '#fff3b0';

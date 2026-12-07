@@ -1,11 +1,5 @@
 // Drone Bay: keeps drones that hunt meteors inside a large patrol radius. Pure data plus pure
 // behavior functions.
-// Prices follow docs/ECONOMY.md 2.4 for base b = 800:
-//   T1 320..960, T2 640..2000, T3 1600..6400, T4 6400..24000, T5 32000..120000.
-//
-// KINETIC guns cannot hurt Iron or frozen meteors. Answers: Bomber (path B) switches to BLAST
-// at T2 and fires BLAST missiles from T3 (hits Iron and frozen, not Magma);
-// Swarm (path A) hits frozen meteors from T4; Tractor (path C) adds detection at T2.
 
 const main = (s) => s.attacks.main;
 const gun = (s) => s.attacks.main.weapon;
@@ -13,13 +7,10 @@ const bay = (s) => s.attacks.bay;
 
 function srcOf(atk) {
   const s = atk._src;
-  if (s && !s._norm) s._norm = true; // engine-normalized source: safe to pass to sim.damage
+  if (s && !s._norm) s._norm = true;
   return s;
 }
 
-// The engine keeps a tower's drones in tower.data['_drones_<attack key>'] and only sets their
-// look when they are created, so this companion attack keeps the look in sync with upgrades,
-// runs the tractor beams (path C) and flies the Strike Wing bombing run (path B).
 function dronesOf(tower) { return tower.data._drones_main || null; }
 
 function place(sim, e) {
@@ -35,7 +26,7 @@ function towUpdate(sim, tower, atk, dl, dt) {
   const src = srcOf(atk);
   for (let i = 0; i < dl.length; i++) {
     const d = dl[i];
-    d.towing = false; // render hint: true while this drone's beam is actually holding its target
+    d.towing = false;
     if (d.targetId < 0) continue;
     const e = sim.getEnemy(d.targetId);
     if (!e || e.dead) continue;
@@ -45,7 +36,6 @@ function towUpdate(sim, tower, atk, dl, dt) {
     if (e.ship) {
       if (!tow.ships) continue;
       if (e.titan !== null) {
-        // Storm Titans are slowed (Gravity Hauler), never dragged
         if (tow.titanSlow < 1) { towFx.slow.shipMult = tow.titanSlow; towFx.slow.titanMult = tow.titanSlow; sim.applyEffects(e, towFx, src); d.towing = true; }
         continue;
       }
@@ -57,8 +47,6 @@ function towUpdate(sim, tower, atk, dl, dt) {
       if (e.hp + e.childMass > tow.maxMass) continue;
       speed = tow.speed; cap = tow.cap;
     }
-    // Every enemy can be dragged at most `cap` units in total (shared by all tractors), so a
-    // wave can never be stalled forever: each shell is towed once and then slips free.
     const used = e._towed || 0;
     if (used >= cap || e.d <= 0) continue;
     let amt = speed * dt;
@@ -71,10 +59,9 @@ function towUpdate(sim, tower, atk, dl, dt) {
   }
 }
 
-// Strike Wing bombing run: the wing sweeps every lane from the portal to the Core.
 const RUN_DELAY = 0.3, RUN_SWEEP = 2.2, RUN_BLASTS = 36;
 function runUpdate(sim, tower, dl, run) {
-  run.t = sim.state.time - run.t0; // clock-based, so a stunned bay stays in sync with the bombs
+  run.t = sim.state.time - run.t0;
   const f = (run.t - RUN_DELAY) / RUN_SWEEP;
   if (f > 1.08) { delete tower.data._field_run; return; }
   const lanes = sim.paths.length;
@@ -88,7 +75,6 @@ function runUpdate(sim, tower, dl, run) {
     const side = (slot % 2 === 0 ? 1 : -1) * (10 + slot * 4);
     const tx = p.x - Math.sin(p.angle) * side, ty = p.y + Math.cos(p.angle) * side;
     if (f < 0) {
-      // take off: swoop from where the drone was to the head of the run
       const k = Math.min(1, run.t / RUN_DELAY), ease = k * k * (3 - 2 * k);
       const sx = run.sx[i] ?? tower.x, sy = run.sy[i] ?? tower.y;
       const nx = sx + (tx - sx) * ease, ny = sy + (ty - sy) * ease;
@@ -97,7 +83,7 @@ function runUpdate(sim, tower, dl, run) {
     } else {
       d.x = tx; d.y = ty; d.angle = p.angle;
     }
-    d.cd = Math.max(d.cd, 0.1); // hold fire during the run
+    d.cd = Math.max(d.cd, 0.1);
   }
 }
 
@@ -116,11 +102,11 @@ function bayUpdate(sim, tower, atk, dt) {
 
 const bombingRun = {
   id: 'bombingrun',
-  name: 'Bombing Run',
+  name: '地毯式轰炸',
   icon: 'bombingrun',
   cooldown: 45,
   duration: 2.5,
-  desc: 'The wing sweeps the channel from the portal to the Core, dropping 36 bombs that each deal 40 BLAST damage (160 to ships) to up to 40 enemies within 72 units.',
+  desc: '轰炸编队从传送门沿航道一路扫荡至核心，投下 36 枚重磅炸弹，每枚对 72 范围内最多 40 个敌人造成 40 点爆破伤害（对战舰造成 160 点）。',
   activate(sim, tower) {
     const dl = dronesOf(tower) || [];
     tower.data._field_run = { t: 0, t0: sim.state.time, sx: dl.map((d) => d.x), sy: dl.map((d) => d.y) };
@@ -133,7 +119,7 @@ const bombingRun = {
         const f = k / (per - 1);
         const p = sim.pathPoint(lane, L * (0.03 + 0.94 * f));
         sim.after(RUN_DELAY + RUN_SWEEP * f + 0.05, (s) => {
-          if (s.getTower(tower.id) !== tower) return; // bay sold mid-run
+          if (s.getTower(tower.id) !== tower) return;
           s.explode(p.x, p.y, { radius: 72, damage: 40, pierce: 40, dtype: 'BLAST', shipDamage: 120 }, src);
         });
       }
@@ -144,12 +130,12 @@ const bombingRun = {
 
 export default {
   id: 'drone',
-  name: 'Drone Bay',
+  name: '无人机港',
   hotkey: 's',
   cost: 800,
   radius: 24,
-  blurb: 'Drones that hunt meteors anywhere near the bay.',
-  desc: 'Keeps 2 drones that fly out to hunt meteors inside a large patrol radius with KINETIC guns. Cannot hurt Iron or frozen meteors until upgraded.',
+  blurb: '派出无人机在广阔巡逻半径内主动猎杀陨石。',
+  desc: '部署 2 架搭载动能机炮的无人机，在广阔巡逻半径内主动追击陨石。升级前无法击伤精钢陨石与冰冻目标。',
   art: {
     sprite: 'tower_drone', rotates: false, color: '#5eead4', accent: '#ffd23d', shape: 'square', barrels: 0,
     variant(levels) { return levels[0] >= 3 ? 1 : levels[1] >= 3 ? 2 : levels[2] >= 3 ? 3 : 0; },
@@ -174,24 +160,24 @@ export default {
   },
   paths: [
     {
-      name: 'Swarm',
+      name: '蜂群编队',
       upgrades: [
-        { name: 'Third Drone', cost: 330, desc: 'Adds a third drone.',
+        { name: '第三架无人机', cost: 330, desc: '额外增派 1 架无人机。',
           apply(s) { main(s).count += 1; } },
-        { name: 'Rapid Guns', cost: 640, desc: 'Drone guns fire 33% faster and drones fly 15% faster.',
+        { name: '速射机炮', cost: 640, desc: '无人机机炮射速提升 33%，飞行速度提升 15%。',
           apply(s) { gun(s).cooldown *= 0.75; main(s).droneSpeed *= 1.15; } },
-        { name: 'Drone Squadron', cost: 2400, desc: 'Deploys 5 drones that fire twin needles, each piercing 3 meteors.',
+        { name: '无人机中队', cost: 2400, desc: '部署 5 架发射双联穿刺针的无人机，每枚穿刺针可穿透 3 个陨石。',
           apply(s) {
             const a = main(s), w = gun(s);
             a.count += 2; w.count = (w.count || 1) + 1; w.spread = 0.14; w.pierce += 1; w.visual = 'needle'; w.color = '#d6fffa';
           } },
-        { name: 'Swarm Protocol', cost: 9500, desc: 'Deploys 8 faster drones whose needles deal 2 damage, fire 25% faster and can hit frozen meteors.',
+        { name: '蜂群协议', cost: 9500, desc: '部署 8 架高速无人机，穿刺针伤害提升至 2 点、射速提升 25%，且可击伤冰冻陨石。',
           apply(s) {
             const a = main(s), w = gun(s);
             a.count += 3; a.droneSpeed += 60; w.damage += 1; w.cooldown *= 0.8;
             w.bypass = [...(w.bypass || []), 'FROZEN'];
           } },
-        { name: 'Hive Carrier', cost: 32000, desc: 'Deploys 12 faster drones that fire 67% faster with needles that deal 4 damage and pierce 5 meteors. Patrol radius +60.',
+        { name: '蜂巢母舰', cost: 32000, desc: '部署 12 架超高速无人机，射速提升 67%，穿刺针造成 4 点伤害并穿透 5 个陨石，巡逻半径 +60。',
           apply(s) {
             const a = main(s), w = gun(s);
             a.count += 4; a.droneSpeed += 80; w.damage += 2; w.pierce += 2; w.cooldown *= 0.6; w.speed += 250;
@@ -202,13 +188,13 @@ export default {
       ],
     },
     {
-      name: 'Bomber',
+      name: '战术轰炸',
       upgrades: [
-        { name: 'Armor Piercing', cost: 350, desc: 'Drone rounds deal 2 extra damage to ships.',
+        { name: '穿甲弹头', cost: 350, desc: '无人机弹药对战舰额外造成 2 点伤害。',
           apply(s) { const w = gun(s); w.shipDamage = (w.shipDamage || 0) + 2; } },
-        { name: 'Explosive Rounds', cost: 700, desc: 'Rounds deal 1 more damage to ships and switch to BLAST damage, which can hit Iron and frozen meteors but not Magma meteors or Geodes.',
+        { name: '高爆弹药', cost: 700, desc: '对战舰伤害再 +1，且伤害类型转化为爆破（可击伤精钢与冰冻陨石，但无法击伤熔岩陨石与晶洞陨石）。',
           apply(s) { const w = gun(s); w.shipDamage = (w.shipDamage || 0) + 1; w.dtype = 'BLAST'; w.color = '#ffd08a'; main(s).dtype = 'BLAST'; } },
-        { name: 'Bomber Drones', cost: 2200, desc: 'Drones become bombers that fire a pair of homing BLAST missiles every second, each hitting for 2 damage and exploding for 3 damage to up to 12 meteors across 55 units.',
+        { name: '轰炸无人机', cost: 2200, desc: '无人机改装为轰炸机，每秒发射一对追踪爆破导弹，每枚直击 2 伤害并在 55 范围内爆炸造成 3 点伤害（最多命中 12 个陨石）。',
           apply(s) {
             const w = gun(s);
             main(s).dtype = 'BLAST';
@@ -218,13 +204,13 @@ export default {
             w.visual = 'missile'; w.color = '#ffb347';
             const b = bay(s); b.look = 'bomber'; b.droneColor = '#ff9f43';
           } },
-        { name: 'Heavy Bombers', cost: 7500, desc: 'One more bomber joins, and missiles reload 11% faster and deal 8 damage (20 to ships) to up to 24 meteors in a wider blast.',
+        { name: '重型轰炸机', cost: 7500, desc: '额外增派 1 架轰炸机，导弹装填加快 11%，爆炸范围扩大并对最多 24 个陨石造成 8 点伤害（对战舰 20 点）。',
           apply(s) {
             const a = main(s), w = gun(s), sp = w.splash;
             a.count += 1; sp.damage += 5; sp.radius += 15; sp.pierce += 12; sp.shipDamage = (sp.shipDamage || 0) + 12;
             w.cooldown *= 0.9; w.projRadius = 9;
           } },
-        { name: 'Strike Wing', cost: 47000, desc: 'One more bomber joins, bombers fly faster and fire 3-missile salvos, 33% faster, that deal 17 damage (85 to ships) to up to 40 meteors. Unlocks Bombing Run: the wing carpet-bombs the channel.',
+        { name: '打击联队', cost: 47000, desc: '再增派 1 架轰炸机，飞行更快且射速提升 33%，每次发射 3 枚导弹对最多 40 个陨石造成 17 点伤害（对战舰 85 点）。解锁技能“地毯式轰炸”。',
           apply(s) {
             const a = main(s), w = gun(s), sp = w.splash;
             a.count += 1; a.droneSpeed += 80; w.count = 3; w.spread = 0.7; w.cooldown *= 0.75;
@@ -236,26 +222,26 @@ export default {
       ],
     },
     {
-      name: 'Tractor',
+      name: '牵引拦截',
       upgrades: [
-        { name: 'Afterburners', cost: 320, desc: 'Drones fly 35% faster, patrol 50 units farther and fire 15% faster.',
+        { name: '加力燃烧室', cost: 320, desc: '无人机飞行速度提升 35%，巡逻半径 +50，射速提升 15%。',
           apply(s) { main(s).droneSpeed *= 1.35; s.range += 50; gun(s).cooldown *= 0.87; } },
-        { name: 'Sensor Drones', cost: 640, desc: 'Detection: drones can target Phantom meteors. Patrol radius +30.',
+        { name: '侦察无人机', cost: 640, desc: '获得反隐侦测能力，无人机可锁定幽灵隐形陨石，巡逻半径 +30。',
           apply(s) { s.detection = true; s.range += 30; } },
-        { name: 'Tractor Drones', cost: 1700, desc: 'Tractor beams drag each target (up to Aurora size) as far as 160 units back up the channel, and rounds deal 3 damage, pierce 3 meteors and fire 25% faster.',
+        { name: '牵引无人机', cost: 1700, desc: '牵引光束可将极光陨石及以下目标沿航道向后拖拽最多 160 单位；机炮伤害提升至 3 点、穿透 3 个陨石、射速提升 25%。',
           apply(s) {
             const w = gun(s); w.damage += 2; w.pierce += 1; w.cooldown *= 0.8;
             const b = bay(s);
             b.look = 'tractor'; b.droneColor = '#7dffb0';
             b.tow = { speed: 220, cap: 160, maxMass: 50, ships: false, shipSpeed: 0, shipCap: 0, shipSlow: 1, titanSlow: 1 };
           } },
-        { name: 'Heavy Tractors', cost: 9900, desc: 'Two more drones join, rounds deal 6 damage, and tractors drag any meteor 240 units back and hold ships (not Storm Titans) at 60% speed while hauling them 150 units back.',
+        { name: '重型牵引机', cost: 9900, desc: '额外增派 2 架无人机，机炮伤害提升至 6 点，牵引光束可将任意陨石向后拖拽 240 单位，并将战舰（风暴泰坦除外）减速至 60% 同时向后拖回 150 单位。',
           apply(s) {
             const a = main(s), w = gun(s), t = bay(s).tow;
             a.count += 2; w.damage += 3;
             t.speed = 280; t.cap = 240; t.maxMass = Infinity; t.ships = true; t.shipSpeed = 45; t.shipCap = 150; t.shipSlow = 0.6; t.titanSlow = 1;
           } },
-        { name: 'Gravity Hauler', cost: 32000, desc: 'The haulers get 10-damage rounds that pierce 5 meteors and fire 3 times as fast, hold ships at 40% speed, drag each one up to 600 units back up the channel and slow Storm Titans by 30%.',
+        { name: '引力拖船', cost: 32000, desc: '机炮伤害提升至 10 点、穿透 5 个陨石且射速翻至 3 倍，可将战舰减速至 40% 并沿航道向后拖回最多 600 单位，同时使风暴泰坦减速 30%。',
           apply(s) {
             const a = main(s), w = gun(s), t = bay(s).tow;
             w.damage += 4; w.pierce += 2; w.cooldown /= 3;

@@ -1,8 +1,4 @@
 // Cryo Emitter: CRYO pulse that freezes meteors around it. Pure data.
-// Frozen meteors stop and cannot be hurt by KINETIC unless an attack bypasses FROZEN; Comets and
-// Geodes ignore CRYO; ships are slowed instead of frozen.
-// Prices follow docs/ECONOMY.md 2.4 for base b = 450:
-//   T1 180..540, T2 360..1125, T3 900..3600, T4 3600..13500, T5 18000..67500.
 
 const main = (s) => s.attacks.main;
 const ICE = '#bff4ff';
@@ -12,27 +8,25 @@ function freezeOf(a) {
   if (!a.onHit.freeze) a.onHit.freeze = { t: 1.3 };
   return a.onHit.freeze;
 }
-// Replace the on-hit object so upgrades never mutate a shared reference.
 function setHit(a, patch) { a.onHit = { ...(a.onHit || {}), ...patch }; }
 
 const absoluteZero = {
   id: 'absolutezero',
-  name: 'Absolute Zero',
+  name: '绝对零度',
   icon: 'absolutezero',
   cooldown: 60,
   duration: 5,
-  desc: 'Freezes every meteor on the map (not Comets or Geodes) for 5 s and keeps them slowed to 60% for 2 s after, slows ships to 25% for 7 s (Storm Titans to 50% for 5 s) and makes every Cryo Emitter attack 50% faster for 5 s.',
+  desc: '冻结全图所有陨石（冰霜彗星与晶洞陨石除外）5 秒并在解冻后保持 60% 移速 2 秒；使战舰减速至 25% 持续 7 秒（风暴泰坦减速至 50% 持续 5 秒），并使所有急冻发射器攻速提升 50% 持续 5 秒。',
   activate(sim, tower) {
     const src = { tower, attackKey: 'absolutezero', dtype: 'CRYO' };
     const fx = { freeze: { t: 5, shipMult: 0.25 }, slow: { mult: 0.6, shipMult: 0.25, t: 7 } };
     const titanFx = { slow: { shipMult: 0.5, titanMult: 0.5, t: 5 } };
     for (const e of sim.enemiesInRange(0, 0, Infinity)) {
-      if (e.def.immune.indexOf('CRYO') >= 0) continue; // Comets and Geodes shrug it off
+      if (e.def.immune.indexOf('CRYO') >= 0) continue;
       sim.applyEffects(e, e.titan ? titanFx : fx, src);
     }
     for (const t of sim.towersNear(tower.x, tower.y, Infinity, ['cryo'])) sim.addTempBuff(t, { rateMult: 1.5 }, 5);
     sim.emit({ t: 'abilityFx', id: 'absolutezero', x: tower.x, y: tower.y, r: 420 });
-    // A frost front races down every channel.
     for (let lane = 0; lane < sim.paths.length; lane++) {
       const L = sim.pathLength(lane);
       const n = Math.max(6, Math.round(L / 220));
@@ -46,12 +40,12 @@ const absoluteZero = {
 
 export default {
   id: 'cryo',
-  name: 'Cryo Emitter',
+  name: '急冻发射器',
   hotkey: 't',
   cost: 450,
   radius: 22,
-  blurb: 'Pulses cold that freezes nearby meteors in place.',
-  desc: 'Emits a CRYO pulse that chips up to 20 nearby meteors and freezes them solid. Frozen meteors cannot be hurt by KINETIC attacks, Comets and Geodes ignore the cold, and ships are only slowed (Storm Titans half as much).',
+  blurb: '释放寒霜脉冲，将周围陨石原地冻结。',
+  desc: '释放寒霜脉冲，对周围最多 20 个陨石造成伤害并将其冻结。冰冻陨石免疫动能攻击；冰霜彗星与晶洞陨石无视低温；战舰仅会被减速（风暴泰坦效果减半）。',
   art: {
     sprite: 'tower_cryo', rotates: false, color: '#5fc8ff', accent: '#e8fbff', shape: 'circle', barrels: 6,
     variant(levels) { return levels[0] >= 3 ? 1 : levels[1] >= 3 ? 2 : levels[2] >= 3 ? 3 : 0; },
@@ -72,20 +66,20 @@ export default {
   },
   paths: [
     {
-      name: 'Deep Freeze',
+      name: '深度冻结',
       upgrades: [
-        { name: 'Deep Chill', cost: 200, desc: 'Freezes last 0.6 s longer.',
+        { name: '深层寒流', cost: 200, desc: '冰冻持续时间延长 0.6 秒。',
           apply(s) { const a = main(s); setHit(a, { freeze: { ...freezeOf(a), t: freezeOf(a).t + 0.6 } }); } },
-        { name: 'Wide Emitter', cost: 420, desc: 'Pulse radius +25, and each pulse freezes up to 15 more meteors.',
+        { name: '广域发射器', cost: 420, desc: '脉冲半径 +25，每次脉冲可额外冻结 15 个陨石。',
           apply(s) { s.range += 25; const a = main(s); if (a.kind === 'pulse') a.pierce += 15; } },
-        { name: 'Permafrost', cost: 1300, desc: 'Pulses fire 15% faster, and thawed meteors stay slowed to 50% for 2.5 s (ships slowed to 50% as well).',
+        { name: '永冻寒霜', cost: 1300, desc: '脉冲频率加快 15%，陨石解冻后仍保持 50% 移速 2.5 秒（战舰同样减速至 50%）。',
           apply(s) {
             const a = main(s);
             a.cooldown *= 0.87; a.color = '#9fe3ff';
             const fr = freezeOf(a);
             setHit(a, { freeze: { ...fr, shipMult: 0.5 }, slow: { mult: 0.5, shipMult: 0.5, t: fr.t + 2.5 } });
           } },
-        { name: 'Glacial Core', cost: 4500, desc: 'Pulse radius +30, freezes last 0.8 s longer, each pulse freezes up to 20 more meteors, and ships are slowed to 40%.',
+        { name: '冰川核心', cost: 4500, desc: '脉冲半径 +30，冰冻延长 0.8 秒，每次可额外冻结 20 个陨石，并将战舰减速至 40%。',
           apply(s) {
             const a = main(s);
             s.range += 30; a.pierce += 20;
@@ -94,7 +88,7 @@ export default {
             setHit(a, { freeze: { ...fr, t, shipMult: 0.4 }, slow: { mult: 0.5, shipMult: 0.4, t: t + 2.5 } });
             a.color = '#86d8ff';
           } },
-        { name: 'Absolute Zero', cost: 24000, desc: 'Pulses reach 45 units farther, fire 25% faster and freeze up to 100 meteors for 1 s longer, thawed meteors stay slowed to 45% for 3 s, and ships are slowed to 30%. Unlocks Absolute Zero: freezes every meteor on the map for 5 s.',
+        { name: '绝对零度', cost: 24000, desc: '射程 +45、攻速 +25%，每次冻结最多 100 个陨石且时间延长 1 秒，解冻后减速至 45% 持续 3 秒，战舰减速至 30%。解锁技能“绝对零度”。',
           apply(s) {
             const a = main(s);
             s.range += 45; a.pierce = Math.max(a.pierce + 35, 100); a.cooldown *= 0.8;
@@ -107,27 +101,27 @@ export default {
       ],
     },
     {
-      name: 'Embrittle',
+      name: '脆化碎裂',
       upgrades: [
-        { name: 'Brittle Frost', cost: 260, desc: 'Everything the pulse hits turns brittle for 1.5 s, taking 1 extra damage from every hit.',
+        { name: '脆化寒霜', cost: 260, desc: '被脉冲命中的目标陷入脆化状态 1.5 秒，每次受击额外承受 1 点伤害。',
           apply(s) { const a = main(s); setHit(a, { brittle: { add: 1, mult: 1, t: 1.5 } }); } },
-        { name: 'Deep Cracks', cost: 500, desc: 'Pulses deal 1 more damage and brittleness lasts 3 s.',
+        { name: '深层裂纹', cost: 500, desc: '脉冲伤害 +1，脆化状态持续时间延长至 3 秒。',
           apply(s) { const a = main(s); a.damage += 1; setHit(a, { brittle: { ...a.onHit.brittle, t: 3 } }); } },
-        { name: 'Shatter Field', cost: 1400, desc: 'Towers within 160 units can hit frozen meteors with KINETIC attacks, and brittle targets take 2 extra damage per hit.',
+        { name: '碎冰力场', cost: 1400, desc: '160 范围内的防御塔可用动能武器击伤冰冻陨石，且脆化目标每次受击额外承受 2 点伤害。',
           apply(s) {
             const a = main(s);
             setHit(a, { brittle: { ...a.onHit.brittle, add: 2 } });
             s.aura = { radius: 160, bypass: ['FROZEN'], excludeTypes: ['rig', 'beacon'] };
             a.color = '#c9f3ff';
           } },
-        { name: 'Cold Fracture', cost: 4500, desc: 'Pulses deal 1 more damage, brittle targets take 2 extra damage per hit and then 50% more, and the shatter field reaches 190 units.',
+        { name: '寒冰断裂', cost: 4500, desc: '脉冲伤害 +1，脆化目标每次受击额外承受 2 点伤害后再提升 50%，碎冰力场扩大至 190 单位。',
           apply(s) {
             const a = main(s);
             a.damage += 1;
             setHit(a, { brittle: { ...a.onHit.brittle, add: 2, mult: 1.5 } });
             s.aura.radius = 190;
           } },
-        { name: 'Glass Storm', cost: 26000, desc: 'Pulses fire 60% faster and deal 3 more damage to up to 100 meteors, each pulse bursts 20 KINETIC glass shards that cut frozen meteors (3 damage, pierce 5), brittle targets take 3 extra damage per hit and then double, and the shatter field reaches 230 units.',
+        { name: '玻璃风暴', cost: 26000, desc: '脉冲攻速提升 60% 并对最多 100 个陨石额外造成 3 点伤害，每次脉冲爆射 20 枚可切割冰冻目标的动能冰晶（3 伤害、5 穿透），脆化目标额外承受 3 点伤害后翻倍，力场达 230 单位。',
           apply(s) {
             const a = main(s);
             a.cooldown /= 1.6; a.damage += 3; a.pierce = Math.max(a.pierce, 100); a.color = '#f2fdff';
@@ -143,13 +137,13 @@ export default {
       ],
     },
     {
-      name: 'Cryo Lance',
+      name: '极寒冰枪',
       upgrades: [
-        { name: 'Cold Focus', cost: 230, desc: 'Pulse radius +20 and freezes last 0.3 s longer.',
+        { name: '寒能聚焦', cost: 230, desc: '脉冲半径 +20，冰冻持续时间延长 0.3 秒。',
           apply(s) { s.range += 20; const a = main(s); setHit(a, { freeze: { ...freezeOf(a), t: freezeOf(a).t + 0.3 } }); } },
-        { name: 'Hard Frost', cost: 450, desc: 'Pulses deal 1 more damage and slow ships to 50%.',
+        { name: '坚硬严霜', cost: 450, desc: '脉冲伤害 +1，并使战舰减速至 50%。',
           apply(s) { const a = main(s); a.damage += 1; setHit(a, { freeze: { ...freezeOf(a), shipMult: 0.5 } }); } },
-        { name: 'Cryo Lance', cost: 1400, desc: 'Range +60, and icy lances replace the pulse, firing 3.5 times as often: each deals 2 more damage, pierces 6 meteors, freezes them and slows ships to 50% for 2 s.',
+        { name: '极寒冰枪', cost: 1400, desc: '射程 +60，改为发射极寒冰枪（攻速提升 3.5 倍）：每发伤害 +2、穿透 6 个陨石、冻结陨石并使战舰减速至 50% 持续 2 秒。',
           apply(s) {
             const a = main(s);
             const fr = freezeOf(a);
@@ -159,14 +153,14 @@ export default {
             setHit(a, { freeze: { t: Math.max(0.8, fr.t - 0.2), shipMult: 0.5 }, slow: { shipMult: 0.5, t: 2 } });
             delete a.radius; delete a.lifetime;
           } },
-        { name: 'Glacier Lance', cost: 6000, desc: 'Lances fire 20% faster, deal 6 more damage (41 more to ships), pierce 8 and slow ships to 35% for 3 s, and the emitter gains detection.',
+        { name: '冰川长矛', cost: 6000, desc: '冰枪攻速提升 20%，伤害 +6（对战舰额外 +41），穿透 8 个目标并使战舰减速至 35% 持续 3 秒，同时获得反隐侦测。',
           apply(s) {
             const a = main(s);
             s.detection = true;
             a.cooldown /= 1.2; a.damage += 6; a.pierce = 8; a.shipDamage = (a.shipDamage || 0) + 35; a.speed = 950; a.scale = 1.5;
             setHit(a, { freeze: { ...a.onHit.freeze, shipMult: 0.35 }, slow: { shipMult: 0.35, t: 3 } });
           } },
-        { name: 'Frost Titan', cost: 34000, desc: 'Heavy frost bolts deal 20 more damage (220 more to ships) to up to 4 targets, burst in a 70 unit blast that deals 4 damage to up to 25 enemies and freezes them for 1.5 s (ships slowed to 50%), slow ships to 25% for 3 s and can hurt Comets and Geodes.',
+        { name: '霜冻泰坦', cost: 34000, desc: '重型寒霜矢对最多 4 个目标额外造成 20 点伤害（对战舰 +220），命中后在 70 范围内引发冰爆（对 25 个敌人造成 4 点伤害并冻结 1.5 秒），使战舰减速至 25% 持续 3 秒，且可击伤冰霜彗星与晶洞陨石。',
           apply(s) {
             const a = main(s);
             a.damage += 20; a.shipDamage = (a.shipDamage || 0) + 200; a.pierce = 4; a.projRadius = 10; a.scale = 1.6; a.color = '#dff8ff';
