@@ -118,7 +118,7 @@
         });
       });
 
-      // 2. 游戏目录配置（以后加新游戏只要往这里和上面的 <ul> 里加一项即可）
+      // 2. 游戏目录配置
       const catalogItems = document.querySelectorAll('#game-catalog-list .menu-item');
       const stageTitle = document.getElementById('stage-game-title');
       const startExternalBtn = document.getElementById('start-external-btn');
@@ -154,6 +154,115 @@
         }
       };
 
+      // === 塔防游戏内部自动简体中文翻译字典与注入器 ===
+      const tdZhDict = {
+        "SHARDSTORM": "星陨塔防 SHARDSTORM",
+        "PLAY": "开始游戏",
+        "CONTINUE": "继续游戏",
+        "NEW GAME": "新游戏",
+        "SETTINGS": "游戏设置",
+        "CODEX": "图鉴百科",
+        "BACK": "返回",
+        "DONE": "完成",
+        "MAP": "选择地图",
+        "DIFFICULTY": "选择难度",
+        "COMMANDER": "选择指挥官",
+        "EASY": "简单",
+        "NORMAL": "普通",
+        "HARD": "困难",
+        "CADET": "新兵（简单）",
+        "VETERAN": "老兵（普通）",
+        "ELITE": "精英（困难）",
+        "NIGHTMARE": "噩梦（1命）",
+        "ENDLESS": "无尽模式",
+        "PAUSE": "暂停",
+        "RESUME": "继续游戏",
+        "RESTART": "重新开始",
+        "QUIT": "退出战斗",
+        "VICTORY": "防线胜利！",
+        "DEFEAT": "防线失守",
+        "GAME OVER": "游戏结束",
+        "NEXT WAVE": "下一波",
+        "START WAVE": "开始波次",
+        "WAVE": "波次",
+        "CREDITS": "资金",
+        "LIVES": "生命",
+        "SCORE": "得分",
+        "TOWERS": "防御塔",
+        "ENEMIES": "敌人图鉴",
+        "UPGRADE": "升级",
+        "MAXED": "已满级",
+        "SELL": "出售",
+        "TARGETING": "优先目标",
+        "FIRST": "最前排",
+        "LAST": "最后排",
+        "STRONG": "最强敌人",
+        "WEAK": "最弱敌人",
+        "CLOSE": "最近敌人",
+        "AUDIO": "音频设置",
+        "Sound effects": "音效音量",
+        "Music": "背景音乐",
+        "GAMEPLAY": "玩法设置",
+        "Auto-start waves": "自动开启下一波",
+        "Launch the next wave as soon as one is cleared.": "当前波次消灭后立即自动出兵。",
+        "VISUALS": "画面效果",
+        "Particle quality": "粒子特效画质",
+        "Lower it if late waves stutter.": "后期怪物过多卡顿时可调低此项。",
+        "Low": "低",
+        "Medium": "中",
+        "High": "高",
+        "Screen shake": "屏幕震动",
+        "Explosions and Titans rattle the camera.": "爆炸和巨型 Boss 出现时震动画面。",
+        "Floating credit text": "击杀金币飘字",
+        "Show +credits where income appears.": "击杀敌人时在位置上显示获得资金。",
+        "Show FPS": "显示帧率 (FPS)",
+        "CONTROLS": "按键说明",
+        "Pick a tower to place": "选择要建造的防御塔",
+        "Deploy or select your Commander": "部署或选中指挥官",
+        "Place, or select a tower": "建造或选中防御塔",
+        "Place and keep placing": "连续建造模式",
+        "Cancel or deselect": "取消或解除选中",
+        "Upgrade path A, B, C": "升级路线 A / B / C",
+        "Cycle targeting": "切换优先攻击目标",
+        "Sell (press twice)": "出售防御塔（连按两次）",
+        "Launch wave, or send the next one early": "开始波次 / 提前召唤下一波",
+        "Cycle game speed": "切换游戏倍速",
+        "Pause": "暂停游戏",
+        "Use an ability": "释放技能",
+        "Show every tower range": "显示所有防御塔射程",
+        "Zoom the map": "缩放地图",
+        "Pan a zoomed map": "拖动地图",
+        "Fit the whole map": "重置地图视野"
+      };
+
+      function injectChineseIntoGameFrame(frame) {
+        try {
+          const doc = frame.contentDocument || frame.contentWindow.document;
+          if (!doc || !doc.body) return;
+
+          const translateNode = (node) => {
+            if (node.nodeType === 3) {
+              const raw = node.nodeValue;
+              const trimmed = raw.trim();
+              if (trimmed && tdZhDict[trimmed]) {
+                node.nodeValue = raw.replace(trimmed, tdZhDict[trimmed]);
+              }
+            } else if (node.nodeType === 1 && node.tagName !== "SCRIPT" && node.tagName !== "STYLE") {
+              node.childNodes.forEach(translateNode);
+            }
+          };
+
+          translateNode(doc.body);
+          const observer = new MutationObserver((mutations) => {
+            mutations.forEach((m) => {
+              m.addedNodes.forEach(translateNode);
+              if (m.type === "characterData") translateNode(m.target);
+            });
+          });
+          observer.observe(doc.body, { childList: true, subtree: true, characterData: true });
+        } catch (err) {}
+      }
+
       function selectGameInLobby(gameKey) {
         const cfg = gameConfigs[gameKey];
         if (!cfg) return;
@@ -180,6 +289,9 @@
 
         fsFrame.src = cfg.src;
         fsFrame.onload = function() {
+          if (currentSelectedGame === 'td') {
+            injectChineseIntoGameFrame(fsFrame);
+          }
           try {
             fsFrame.contentWindow.focus();
           } catch (e) {}
