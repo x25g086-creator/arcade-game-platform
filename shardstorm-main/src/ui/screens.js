@@ -13,35 +13,37 @@ import { PATH_COLORS } from './ui.js';
 
 const DIFF_ORDER = ['cadet', 'pilot', 'veteran', 'nightmare'];
 const DIFF_BLURB = {
-  cadet: 'Cheaper towers and a sturdy Core. A good first storm.',
-  pilot: 'The standard storm. Standard costs and a solid Core.',
-  veteran: 'Pricier towers and a thinner Core.',
-  nightmare: 'A single leak ends the run. Towers cost the most.',
+  cadet: '防御塔造价更低，核心更加坚固。适合初次迎战风暴。',
+  pilot: '标准风暴强度，标准造价与坚固的核心。',
+  veteran: '防御塔造价更高，核心耐久更低。',
+  nightmare: '漏掉任何敌人即宣告失败，防御塔造价最高。',
 };
 const MAP_TAG = { Beginner: 'teal', Intermediate: 'blue', Advanced: 'orange', Expert: 'red' };
+const MAP_DIFF_LABEL = { Beginner: '入门', Intermediate: '进阶', Advanced: '高阶', Expert: '专家' };
+const mapDiffText = (d) => MAP_DIFF_LABEL[d] || d || '';
 const MAP_BLURB = {
-  crater: 'One long winding channel. A good place to learn the storm.',
-  frost: 'A single channel with a wide loop that passes the center twice.',
-  dock: 'Two lanes that merge halfway to the Core.',
-  ember: 'Two lanes from opposite edges. Waves alternate between them.',
-  prism: 'A short channel that crosses itself. Little time to react.',
+  crater: '一条漫长蜿蜒的航道，非常适合熟悉风暴节奏。',
+  frost: '一条带有宽阔环线的航道，会两次经过地图中央。',
+  dock: '两条航道在通往核心的半途汇合。',
+  ember: '两条航道分别从相对的边缘切入，波次交替出击。',
+  prism: '一条在自身交叉的短航道，留给你的反应时间极少。',
 };
-const LANE_TEXT = { single: 'Single channel', merge: 'Two lanes, merging', alternate: 'Two lanes, alternating' };
+const LANE_TEXT = { single: '单航道', merge: '双航道汇合', alternate: '双航道交替' };
 function laneText(m) {
   if (LANE_TEXT[m.lanes]) return LANE_TEXT[m.lanes];
   const n = (m.paths || []).length;
-  return n > 1 ? `${n} lanes` : 'Single channel';
+  return n > 1 ? `${n} 条航道` : '单航道';
 }
 const FIRST_SEEN = UNLOCK;   // first wave each enemy appears in (src/data/waves.js)
 const TITANS = [
-  { kind: 'maw', name: 'Maw', waves: 'Waves 20, 80, 140', desc: 'Spits meteors behind itself as it advances. The grade of what it spits rises every appearance. Slowing it buys time, not credits: it pays for the volleys of one crossing.' },
-  { kind: 'aegis', name: 'Aegis', waves: 'Waves 40, 100, 160', desc: 'Carries a regenerating shield worth a quarter of its hull. Kinetic hits deal only a fifth of their damage to it, and it restores after 8 s without being hit.' },
-  { kind: 'rift', name: 'Rift', waves: 'Waves 60, 120, 180', desc: 'At 75, 50 and 25% hull it blinks forward along the channel and stuns towers within 150 units for 1.5 s.' },
+  { kind: 'maw', name: '巨颚', waves: '第 20、80、140 波', desc: '行进时不断向身后喷吐陨石，每次现身喷吐的陨石品级都会提升。减速只能争取时间，不会增加收益：其赏金按单次穿越的齐射次数固定计算。' },
+  { kind: 'aegis', name: '神盾', waves: '第 40、100、160 波', desc: '携带相当于船体四分之一耐久的可再生护盾。动能攻击对其护盾仅能造成五分之一伤害，且脱离受击 8 秒后护盾会完全恢复。' },
+  { kind: 'rift', name: '裂隙', waves: '第 60、120、180 波', desc: '船体降至 75%、50% 和 25% 时会沿航道向前闪烁突进，并使 150 范围内的防御塔瘫痪 1.5 秒。' },
 ];
 const MODIFIERS = [
-  { key: 'phantom', name: 'Phantom', desc: 'Only towers with detection can target it. Area damage still hits it. Children stay Phantom.' },
-  { key: 'nanite', name: 'Nanite', desc: 'Regrows one grade after 3 s without damage, up to its original type. Children inherit it. Regrown layers pay no extra credits.' },
-  { key: 'plated', name: 'Plated', desc: 'Double shell HP on the outer layer. Children are not plated.' },
+  { key: 'phantom', name: '幻影', desc: '只有具备侦测能力的防御塔才能锁定它，但范围伤害依然有效。分裂出的子陨石仍保留幻影词缀。' },
+  { key: 'nanite', name: '纳米', desc: '脱离受击 3 秒后再生一级外壳，最高恢复至初始形态。子陨石会继承此特性，再生外壳不额外提供信用点。' },
+  { key: 'plated', name: '重甲', desc: '最外层外壳拥有双倍生命值，分裂出的子陨石不再带有重甲。' },
 ];
 
 function el(tag, cls, html) {
@@ -568,7 +570,7 @@ export class Screens {
   _header(node, title, sub = '', { back = true } = {}) {
     const h = el('header', 'screen__head');
     h.innerHTML = `
-      ${back ? `<button type="button" class="btn btn--ghost btn--back" data-act="back" aria-label="Back (Esc)">${icon('back')}<span>Back</span></button>` : '<span></span>'}
+      ${back ? `<button type="button" class="btn btn--ghost btn--back" data-act="back" aria-label="返回 (Esc)">${icon('back')}<span>返回</span></button>` : '<span></span>'}
       <div class="screen__titles"><h1 class="screen__title">${esc(title)}</h1>${sub ? `<p class="screen__sub">${esc(sub)}</p>` : ''}</div>
       <span class="screen__head-end"></span>`;
     h.querySelector('[data-act="back"]')?.addEventListener('click', () => this.back());
@@ -588,13 +590,13 @@ export class Screens {
       const m = save.meta || {};
       const map = MAPS[m.mapId];
       const d = DIFFICULTIES[m.difficulty];
-      contSub = [map?.name, d?.name, m.cleared != null ? `Wave ${m.cleared + 1}` : null].filter(Boolean).join(' · ');
+      contSub = [map?.name, d?.name, m.cleared != null ? `第 ${m.cleared + 1} 波` : null].filter(Boolean).join(' · ');
     }
     const logo = g.images.logo;
     node.innerHTML = `
       <div class="title">
         <div class="title__brand">
-          ${logo ? `<img class="title__logo" src="${esc(logo.src)}" alt="SHARDSTORM">` : `
+          ${logo ? `<img class="title__logo" src="${esc(logo.src)}" alt="星辰风暴">` : `
           <div class="emblem" aria-hidden="true">
             <svg viewBox="0 0 80 84">
               <defs>
@@ -611,22 +613,22 @@ export class Screens {
               <path d="M25 26h30" stroke="rgba(6,10,30,.4)" stroke-width="1.4"/>
             </svg>
           </div>
-          <h1 class="wordmark" aria-label="Shardstorm"><span class="wordmark__a">SHARD</span><span class="wordmark__b">STORM</span></h1>`}
-          <p class="title__tag">Hold the Core. The storm never ends.</p>
+          <h1 class="wordmark" aria-label="星辰风暴"><span class="wordmark__a">星辰</span><span class="wordmark__b">风暴</span></h1>`}
+          <p class="title__tag">坚守核心，风暴永不停歇。</p>
         </div>
-        <nav class="menu title__menu" aria-label="Main menu">
+        <nav class="menu title__menu" aria-label="主菜单">
           ${save ? `<button type="button" class="btn btn--primary btn--xl" data-act="continue" data-autofocus>
-            ${icon('play')}<span class="btn__stack"><span>Continue</span><span class="btn__sub">${esc(contSub)}</span></span></button>` : ''}
+            ${icon('play')}<span class="btn__stack"><span>继续游戏</span><span class="btn__sub">${esc(contSub)}</span></span></button>` : ''}
           <button type="button" class="btn ${save ? 'btn--glass' : 'btn--primary'} btn--xl" data-act="play" ${save ? '' : 'data-autofocus'}>
-            ${icon(save ? 'map' : 'play')}<span>Play</span></button>
+            ${icon(save ? 'map' : 'play')}<span>开始游戏</span></button>
           <div class="menu__row">
-            <button type="button" class="btn btn--glass" data-act="codex">${icon('book')}<span>Codex</span></button>
-            <button type="button" class="btn btn--glass" data-act="records">${icon('trophy')}<span>Records</span></button>
-            <button type="button" class="btn btn--glass" data-act="settings">${icon('gear')}<span>Settings</span></button>
+            <button type="button" class="btn btn--glass" data-act="codex">${icon('book')}<span>图鉴</span></button>
+            <button type="button" class="btn btn--glass" data-act="records">${icon('trophy')}<span>战绩</span></button>
+            <button type="button" class="btn btn--glass" data-act="settings">${icon('gear')}<span>设置</span></button>
           </div>
         </nav>
         <footer class="title__foot">
-          <span>${rec.highest ? `${icon('star')} Best wave ${int(rec.highest)}` : 'An endless tower defense'}</span>
+          <span>${rec.highest ? `${icon('star')} 最高波次 ${int(rec.highest)}` : '无尽波次塔防'}</span>
           <span class="title__ver">v1.0</span>
         </footer>
       </div>`;
@@ -648,27 +650,28 @@ export class Screens {
     const g = this.game;
     const { MAPS, MAP_ORDER, DIFFICULTIES } = g.data;
     const rec = storage.loadRecords();
-    this._header(node, 'Choose a map', 'Every map is endless. Your best wave is your score.');
+    this._header(node, '选择地图', '每张地图均为无尽模式，最高波次即你的战绩。');
     const grid = el('div', 'map-grid');
     const order = MAP_ORDER.filter((id) => MAPS[id]);
     for (const id of order) {
       const m = MAPS[id];
       const tagColor = MAP_TAG[m.difficulty] || 'teal';
+      const diffLbl = mapDiffText(m.difficulty);
       const best = DIFF_ORDER.filter((d) => DIFFICULTIES[d]).map((d) => {
         const v = rec.best?.[id]?.[d] || 0;
-        return `<span class="best-chip ${v ? 'has' : ''}" title="${esc(DIFFICULTIES[d].name)}: best wave ${v || 'none yet'}"><span class="best-chip__k">${esc(DIFFICULTIES[d].name.charAt(0))}</span><span class="best-chip__v">${v || '·'}</span></span>`;
+        return `<span class="best-chip ${v ? 'has' : ''}" title="${esc(DIFFICULTIES[d].name)}：最高第 ${v || '无'} 波"><span class="best-chip__k">${esc(DIFFICULTIES[d].name.charAt(0))}</span><span class="best-chip__v">${v || '·'}</span></span>`;
       }).join('');
       const b = el('button', 'map-card');
       b.type = 'button';
       b.dataset.map = id;
       if (g.settings.lastMap === id) b.setAttribute('data-autofocus', '');
-      b.setAttribute('aria-label', `${m.name}, ${m.difficulty}`);
+      b.setAttribute('aria-label', `${m.name}，${diffLbl}`);
       b.innerHTML = `
         <span class="map-card__art"><canvas></canvas></span>
         <span class="map-card__body">
           <span class="map-card__name">${esc(m.name)}</span>
-          <span class="map-card__meta"><span class="tag tag--${tagColor}">${esc(m.difficulty || '')}</span>${esc(laneText(m))}</span>
-          <span class="map-card__best"><span class="map-card__best-l">Best</span>${best}</span>
+          <span class="map-card__meta"><span class="tag tag--${tagColor}">${esc(diffLbl)}</span>${esc(laneText(m))}</span>
+          <span class="map-card__best"><span class="map-card__best-l">最佳</span>${best}</span>
         </span>`;
       grid.appendChild(b);
     }
@@ -701,28 +704,28 @@ export class Screens {
     const heroIds = (HERO_ORDER || []).filter((id) => HEROES[id]);
     let hero = heroIds.includes(g.settings.lastHero) ? g.settings.lastHero : null;
 
-    this._header(node, 'New run', 'Choose a difficulty' + (heroIds.length ? ' and a commander' : ''));
+    this._header(node, '新对局', '选择难度' + (heroIds.length ? '与指挥官' : ''));
     let coreSrc = null;
     try { coreSrc = g.assets?.image?.('ui_integrity')?.src || null; } catch { coreSrc = null; }
     const coreArt = coreSrc ? `<img class="dstat__art" src="${esc(coreSrc)}" width="22" height="22" alt="" draggable="false">` : icon('core');
     const body = el('div', 'setup');
     const bestChips = DIFF_ORDER.filter((d) => DIFFICULTIES[d]).map((d) => {
       const v = rec.best?.[map.id]?.[d] || 0;
-      return `<span class="best-chip ${v ? 'has' : ''}" title="${esc(DIFFICULTIES[d].name)}: best wave ${v || 'none yet'}"><span class="best-chip__k">${esc(DIFFICULTIES[d].name.charAt(0))}</span><span class="best-chip__v">${v || '·'}</span></span>`;
+      return `<span class="best-chip ${v ? 'has' : ''}" title="${esc(DIFFICULTIES[d].name)}：最高第 ${v || '无'} 波"><span class="best-chip__k">${esc(DIFFICULTIES[d].name.charAt(0))}</span><span class="best-chip__v">${v || '·'}</span></span>`;
     }).join('');
     body.innerHTML = `
       <aside class="map-strip">
         <span class="map-strip__art"><canvas></canvas></span>
         <div class="map-strip__body">
           <h2 class="map-strip__name">${esc(map.name)}</h2>
-          <span class="map-card__meta"><span class="tag tag--${MAP_TAG[map.difficulty] || 'teal'}">${esc(map.difficulty || '')}</span>${esc(laneText(map))}</span>
+          <span class="map-card__meta"><span class="tag tag--${MAP_TAG[map.difficulty] || 'teal'}">${esc(mapDiffText(map.difficulty))}</span>${esc(laneText(map))}</span>
           <p class="map-strip__desc">${esc(MAP_BLURB[map.id] || '')}</p>
-          <span class="map-card__best"><span class="map-card__best-l">Best</span>${bestChips}</span>
-          <button type="button" class="btn btn--ghost btn--sm map-strip__change" data-act="maps">${icon('map')}<span>Change map</span></button>
+          <span class="map-card__best"><span class="map-card__best-l">最佳</span>${bestChips}</span>
+          <button type="button" class="btn btn--ghost btn--sm map-strip__change" data-act="maps">${icon('map')}<span>更换地图</span></button>
         </div>
       </aside>
       <div class="setup__main">
-      <div class="diff-grid" role="radiogroup" aria-label="Difficulty">
+      <div class="diff-grid" role="radiogroup" aria-label="难度">
         ${DIFF_ORDER.filter((d) => DIFFICULTIES[d]).map((d) => {
           const D = DIFFICULTIES[d];
           const pctv = Math.round((D.costMult - 1) * 100);
@@ -731,21 +734,21 @@ export class Screens {
             <span class="diff-card__name">${esc(D.name)}</span>
             <span class="diff-card__blurb">${esc(DIFF_BLURB[d] || '')}</span>
             <span class="diff-card__stats">
-              <span class="dstat"><span class="dstat__top"><span class="dstat__i">${coreArt}</span><span class="dstat__v">${int(D.lives)}</span></span><span class="dstat__k">Core</span></span>
-              <span class="dstat"><span class="dstat__top"><span class="dstat__i">${glyph()}</span><span class="dstat__v">${pctv === 0 ? 'x1.00' : 'x' + D.costMult.toFixed(2)}</span></span><span class="dstat__k">${pctv === 0 ? 'Standard costs' : pctv < 0 ? `${-pctv}% cheaper` : `${pctv}% pricier`}</span></span>
+              <span class="dstat"><span class="dstat__top"><span class="dstat__i">${coreArt}</span><span class="dstat__v">${int(D.lives)}</span></span><span class="dstat__k">核心</span></span>
+              <span class="dstat"><span class="dstat__top"><span class="dstat__i">${glyph()}</span><span class="dstat__v">${pctv === 0 ? 'x1.00' : 'x' + D.costMult.toFixed(2)}</span></span><span class="dstat__k">${pctv === 0 ? '标准造价' : pctv < 0 ? `便宜 ${-pctv}%` : `加价 ${pctv}%`}</span></span>
             </span>
-            <span class="diff-card__best">${best ? `${icon('star')} Best wave ${best}` : 'No record yet'}</span>
+            <span class="diff-card__best">${best ? `${icon('star')} 最高第 ${best} 波` : '暂无记录'}</span>
           </button>`;
         }).join('')}
       </div>
       ${heroIds.length ? `
       <div class="setup__section">
-        <h2 class="section-title">Commander</h2>
-        <p class="section-sub">One per run. Levels up automatically as waves fall.</p>
-        <div class="hero-grid" role="radiogroup" aria-label="Commander">
+        <h2 class="section-title">指挥官</h2>
+        <p class="section-sub">每局仅可部署一名，随波次推进自动升级。</p>
+        <div class="hero-grid" role="radiogroup" aria-label="指挥官">
           <button type="button" class="hero-card hero-card--none" role="radio" data-hero="" aria-checked="false">
             <span class="hero-card__art hero-card__art--none">${icon('close')}</span>
-            <span class="hero-card__body"><span class="hero-card__name">No commander</span><span class="hero-card__blurb">Spend every credit on towers.</span></span>
+            <span class="hero-card__body"><span class="hero-card__name">不带指挥官</span><span class="hero-card__blurb">将全部信用点投入防御塔。</span></span>
           </button>
           ${heroIds.map((id) => {
             const H = HEROES[id];
@@ -766,8 +769,8 @@ export class Screens {
     // the first frame: Start run is always on screen, however tall the setup gets.
     const foot = el('div', 'setup__foot');
     foot.innerHTML = `
-      <p class="setup__note">${storage.hasRun() ? `${icon('info')} Starting a new run replaces your saved run.` : ''}</p>
-      <button type="button" class="btn btn--primary btn--xl setup__start" data-act="start" data-autofocus>${icon('play')}<span>Start run</span></button>`;
+      <p class="setup__note">${storage.hasRun() ? `${icon('info')} 开始新对局将覆盖当前保存的进度。` : ''}</p>
+      <button type="button" class="btn btn--primary btn--xl setup__start" data-act="start" data-autofocus>${icon('play')}<span>开始战斗</span></button>`;
     node.appendChild(foot);
     requestAnimationFrame(() => {
       const art = body.querySelector('.map-strip__art');
@@ -809,22 +812,22 @@ export class Screens {
     const lost = g.unsavedWaves();
     const resumeAt = (g.run?.lastSaveCleared || 0) + 1;
     let note;
-    if (!storage.persistent()) note = 'Saving is unavailable in this browser.';
+    if (!storage.persistent()) note = '当前浏览器不支持本地存档。';
     else if (s && s.phase !== 'build') {
       note = lost > 0
-        ? `Your run saves when the field is clear between waves. Quit now and it resumes at wave ${resumeAt}, so the last ${lost === 1 ? 'cleared wave' : `${lost} cleared waves`} would be played again.`
-        : `Your run saves when the field is clear between waves. Quit now and it resumes at the start of wave ${resumeAt}.`;
-    } else note = 'Your run saves when the field is clear between waves.';
+        ? `仅在波次间隙清空战场时自动存档。现在退出将从第 ${resumeAt} 波重新开始，最近已清空的 ${lost} 波需要重新挑战。`
+        : `仅在波次间隙清空战场时自动存档。现在退出将从第 ${resumeAt} 波开始处恢复。`;
+    } else note = '游戏会在波次间隙清空战场时自动存档。';
     node.innerHTML = `
       <div class="modal modal--pause">
-        <h1 class="modal__title">Paused</h1>
-        <p class="modal__sub">${esc([map?.name, diff?.name, s ? `Wave ${s.wave}` : null].filter(Boolean).join(' · '))}</p>
-        <nav class="menu modal__menu" aria-label="Pause menu">
-          <button type="button" class="btn btn--primary btn--lg" data-act="resume" data-autofocus>${icon('play')}<span>Resume</span></button>
-          <button type="button" class="btn btn--glass btn--lg" data-act="restart">${icon('restart')}<span>Restart</span></button>
-          <button type="button" class="btn btn--glass btn--lg" data-act="settings">${icon('gear')}<span>Settings</span></button>
-          <button type="button" class="btn btn--glass btn--lg" data-act="codex">${icon('book')}<span>Codex</span></button>
-          <button type="button" class="btn btn--glass btn--lg btn--quiet" data-act="quit">${icon('home')}<span>Quit to title</span></button>
+        <h1 class="modal__title">已暂停</h1>
+        <p class="modal__sub">${esc([map?.name, diff?.name, s ? `第 ${s.wave} 波` : null].filter(Boolean).join(' · '))}</p>
+        <nav class="menu modal__menu" aria-label="暂停菜单">
+          <button type="button" class="btn btn--primary btn--lg" data-act="resume" data-autofocus>${icon('play')}<span>继续游戏</span></button>
+          <button type="button" class="btn btn--glass btn--lg" data-act="restart">${icon('restart')}<span>重新开始</span></button>
+          <button type="button" class="btn btn--glass btn--lg" data-act="settings">${icon('gear')}<span>设置</span></button>
+          <button type="button" class="btn btn--glass btn--lg" data-act="codex">${icon('book')}<span>图鉴</span></button>
+          <button type="button" class="btn btn--glass btn--lg btn--quiet" data-act="quit">${icon('home')}<span>返回主菜单</span></button>
         </nav>
         <p class="modal__note">${esc(note)}</p>
       </div>`;
@@ -842,15 +845,15 @@ export class Screens {
         if (g.unsavedWaves() > 0 && !quitArmed) {
           quitArmed = true;
           b.classList.add('is-armed');
-          b.querySelector('span').textContent = `Quit, resume at wave ${resumeAt}`;
-          setTimeout(() => { if (b.isConnected) { quitArmed = false; b.classList.remove('is-armed'); b.querySelector('span').textContent = 'Quit to title'; } }, 3500);
+          b.querySelector('span').textContent = `确认退出（恢复至第 ${resumeAt} 波）`;
+          setTimeout(() => { if (b.isConnected) { quitArmed = false; b.classList.remove('is-armed'); b.querySelector('span').textContent = '返回主菜单'; } }, 3500);
         } else g.quitToTitle();
       } else if (a === 'restart') {
         if (!armed) {
           armed = true;
           b.classList.add('is-armed');
-          b.querySelector('span').textContent = 'Confirm restart';
-          setTimeout(() => { if (b.isConnected) { armed = false; b.classList.remove('is-armed'); b.querySelector('span').textContent = 'Restart'; } }, 3000);
+          b.querySelector('span').textContent = '确认重新开始';
+          setTimeout(() => { if (b.isConnected) { armed = false; b.classList.remove('is-armed'); b.querySelector('span').textContent = '重新开始'; } }, 3000);
         } else g.restart();
       }
     });
@@ -861,7 +864,7 @@ export class Screens {
   _settings(node) {
     const g = this.game;
     const s = g.settings;
-    this._header(node, 'Settings', '');
+    this._header(node, '设置', '');
     const pctText = (v) => `${Math.round(v * 100)}%`;
     const toggle = (key, label, sub = '') => `
       <div class="set-row">
@@ -875,40 +878,41 @@ export class Screens {
       </div>`;
     const keys = g.controls();
     const one = (k) => {
-      if (Array.isArray(k)) return k.map((x) => `<kbd>${esc(x)}</kbd>`).join('<span class="keys__plus" aria-label="plus">+</span>');
-      if (k && k.from) return `<kbd>${esc(k.from)}</kbd><span class="keys__sep">to</span><kbd>${esc(k.to)}</kbd>`;
+      if (Array.isArray(k)) return k.map((x) => `<kbd>${esc(x)}</kbd>`).join('<span class="keys__plus" aria-label="加">+</span>');
+      if (k && k.from) return `<kbd>${esc(k.from)}</kbd><span class="keys__sep">至</span><kbd>${esc(k.to)}</kbd>`;
       if (k && k.list) return k.list.map((x) => `<kbd>${esc(x)}</kbd>`).join('');
       return `<kbd>${esc(k)}</kbd>`;
     };
-    const keyCell = (row) => row.keys.map(one).join('<span class="keys__sep">or</span>');
+    const keyCell = (row) => row.keys.map(one).join('<span class="keys__sep">或</span>');
+    const qualityLabel = { low: '低', medium: '中', high: '高' };
     const body = el('div', 'settings');
     body.innerHTML = `
       <section class="set-group">
-        <h2 class="section-title">${icon('sound')} Audio</h2>
-        ${slider('sfx', 'Sound effects')}
-        ${slider('music', 'Music')}
+        <h2 class="section-title">${icon('sound')} 音频</h2>
+        ${slider('sfx', '音效')}
+        ${slider('music', '音乐')}
       </section>
       <section class="set-group">
-        <h2 class="section-title">${icon('wave')} Gameplay</h2>
-        ${toggle('autoStart', 'Auto-start waves', 'Launch the next wave as soon as one is cleared.')}
+        <h2 class="section-title">${icon('wave')} 玩法</h2>
+        ${toggle('autoStart', '自动开始下一波', '当前波次清空后立即开始下一波。')}
       </section>
       <section class="set-group">
-        <h2 class="section-title">${icon('eye')} Visuals</h2>
+        <h2 class="section-title">${icon('eye')} 画面</h2>
         <div class="set-row">
-          <div class="set-row__text"><span class="set-row__label" id="lbl-particles">Particle quality</span><span class="set-row__sub">Lower it if late waves stutter.</span></div>
+          <div class="set-row__text"><span class="set-row__label" id="lbl-particles">粒子特效质量</span><span class="set-row__sub">若后期波次出现卡顿可调低此项。</span></div>
           <div class="seg seg--set" role="radiogroup" aria-labelledby="lbl-particles">
-            ${['low', 'medium', 'high'].map((q) => `<button type="button" class="seg__btn ${s.particles === q ? 'is-on' : ''}" role="radio" aria-checked="${s.particles === q}" data-particles="${q}">${q.charAt(0).toUpperCase() + q.slice(1)}</button>`).join('')}
+            ${['low', 'medium', 'high'].map((q) => `<button type="button" class="seg__btn ${s.particles === q ? 'is-on' : ''}" role="radio" aria-checked="${s.particles === q}" data-particles="${q}">${qualityLabel[q]}</button>`).join('')}
           </div>
         </div>
-        ${toggle('shake', 'Screen shake', 'Explosions and Titans rattle the camera.')}
-        ${toggle('floatText', 'Floating credit text', 'Show +credits where income appears.')}
-        ${toggle('showFps', 'Show FPS', '')}
+        ${toggle('shake', '屏幕震动', '爆炸与巨像登场时震动镜头。')}
+        ${toggle('floatText', '信用点飘字', '在获得收益的位置显示 +信用点。')}
+        ${toggle('showFps', '显示帧率 (FPS)', '')}
       </section>
       <section class="set-group set-group--keys">
-        <h2 class="section-title">${icon('grid')} ${g.isTouch ? 'Touch controls' : 'Controls'}</h2>
+        <h2 class="section-title">${icon('grid')} ${g.isTouch ? '触控操作' : '键位操作'}</h2>
         <dl class="keys">${keys.map((row) => `<div class="keys__row"><dt>${keyCell(row)}</dt><dd>${esc(row.label)}</dd></div>`).join('')}</dl>
       </section>
-      <div class="settings__foot"><button type="button" class="btn btn--primary btn--lg" data-act="done" data-autofocus>${icon('check')}<span>Done</span></button></div>`;
+      <div class="settings__foot"><button type="button" class="btn btn--primary btn--lg" data-act="done" data-autofocus>${icon('check')}<span>完成</span></button></div>`;
     node.appendChild(body);
     body.addEventListener('input', (e) => {
       const r = e.target.closest('input[type="range"]');
@@ -950,24 +954,24 @@ export class Screens {
     const st = p.stats || {};
     // Headline: the score, waves fully cleared (what records keep). The fatal wave is a stat.
     const rows = [
-      ['Fell on wave', int(p.wave || 0)],
-      ['Shells shattered', short(st.pops || 0)],
-      ['Damage dealt', short(st.damage || 0)],
-      ['Credits earned', short(st.cashEarned || 0)],
-      ['Mass leaked', short(st.massLeaked || 0)],
-      ['Time', clock(p.time || 0)],
+      ['失守波次', int(p.wave || 0)],
+      ['击碎外壳', short(st.pops || 0)],
+      ['造成伤害', short(st.damage || 0)],
+      ['获得信用点', short(st.cashEarned || 0)],
+      ['漏过质量', short(st.massLeaked || 0)],
+      ['耗时', clock(p.time || 0)],
     ];
     node.innerHTML = `
       <div class="modal modal--over ${p.newBest ? 'is-record' : ''}">
-        <p class="over__kicker">Core lost</p>
-        <h1 class="over__wave"><span class="over__wave-l">Waves cleared</span><span class="over__wave-n">${int(p.cleared || 0)}</span></h1>
-        ${p.newBest ? `<div class="record-banner">${icon('star')}<span>New record</span>${icon('star')}</div>` : ''}
-        <p class="over__best">${esc([map?.name, diff?.name].filter(Boolean).join(' · '))} <span class="dot"></span> Best ${int(p.best || 0)}</p>
+        <p class="over__kicker">核心失守</p>
+        <h1 class="over__wave"><span class="over__wave-l">已通关波次</span><span class="over__wave-n">${int(p.cleared || 0)}</span></h1>
+        ${p.newBest ? `<div class="record-banner">${icon('star')}<span>新纪录</span>${icon('star')}</div>` : ''}
+        <p class="over__best">${esc([map?.name, diff?.name].filter(Boolean).join(' · '))} <span class="dot"></span> 最高 ${int(p.best || 0)}</p>
         <dl class="over__stats">${rows.map(([k, v]) => `<div class="over__stat"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-        <nav class="menu over__menu" aria-label="Game over">
-          <button type="button" class="btn btn--primary btn--lg" data-act="retry" data-autofocus>${icon('restart')}<span>Retry</span></button>
-          <button type="button" class="btn btn--glass btn--lg" data-act="maps">${icon('map')}<span>Maps</span></button>
-          <button type="button" class="btn btn--glass btn--lg" data-act="title">${icon('home')}<span>Title</span></button>
+        <nav class="menu over__menu" aria-label="结算菜单">
+          <button type="button" class="btn btn--primary btn--lg" data-act="retry" data-autofocus>${icon('restart')}<span>再来一局</span></button>
+          <button type="button" class="btn btn--glass btn--lg" data-act="maps">${icon('map')}<span>选择地图</span></button>
+          <button type="button" class="btn btn--glass btn--lg" data-act="title">${icon('home')}<span>返回主菜单</span></button>
         </nav>
       </div>`;
     node.addEventListener('click', (e) => {
@@ -987,27 +991,27 @@ export class Screens {
     const { MAPS, MAP_ORDER, DIFFICULTIES } = g.data;
     const rec = storage.loadRecords();
     const t = rec.totals;
-    this._header(node, 'Records', 'Best wave cleared on each map and difficulty.');
+    this._header(node, '战绩', '各地图与难度的最高通关波次。');
     const diffs = DIFF_ORDER.filter((d) => DIFFICULTIES[d]);
     const body = el('div', 'records');
     body.innerHTML = `
       <div class="records__table-wrap">
         <table class="records__table">
-          <thead><tr><th scope="col">Map</th>${diffs.map((d) => `<th scope="col">${esc(DIFFICULTIES[d].name)}</th>`).join('')}</tr></thead>
+          <thead><tr><th scope="col">地图</th>${diffs.map((d) => `<th scope="col">${esc(DIFFICULTIES[d].name)}</th>`).join('')}</tr></thead>
           <tbody>${MAP_ORDER.filter((id) => MAPS[id]).map((id) => `
-            <tr><th scope="row"><span class="records__map">${esc(MAPS[id].name)}</span><span class="records__mapd">${esc(MAPS[id].difficulty || '')}</span></th>
+            <tr><th scope="row"><span class="records__map">${esc(MAPS[id].name)}</span><span class="records__mapd">${esc(mapDiffText(MAPS[id].difficulty))}</span></th>
             ${diffs.map((d) => { const v = rec.best?.[id]?.[d] || 0; return `<td class="${v ? 'has' : ''}">${v ? int(v) : '·'}</td>`; }).join('')}</tr>`).join('')}
           </tbody>
         </table>
       </div>
-      <h2 class="section-title">Lifetime</h2>
+      <h2 class="section-title">生涯统计</h2>
       <div class="totals">
         ${[
-          ['Runs', int(t.runs)], ['Waves cleared', int(t.waves)], ['Shells shattered', short(t.pops)],
-          ['Titans destroyed', int(t.titans)], ['Highest wave', int(rec.highest || 0)], ['Time played', duration(t.time)],
+          ['出战次数', int(t.runs)], ['通关波次', int(t.waves)], ['击碎外壳', short(t.pops)],
+          ['击败巨像', int(t.titans)], ['最高波次', int(rec.highest || 0)], ['累计时长', duration(t.time)],
         ].map(([k, v]) => `<div class="total"><span class="total__v">${esc(v)}</span><span class="total__k">${esc(k)}</span></div>`).join('')}
       </div>
-      ${storage.persistent() ? '' : '<p class="records__note">Saving is unavailable in this browser, so records last for this session only.</p>'}`;
+      ${storage.persistent() ? '' : '<p class="records__note">当前浏览器不支持本地存储，战绩仅在本次会话中保留。</p>'}`;
     node.appendChild(body);
   }
 
@@ -1016,14 +1020,14 @@ export class Screens {
   _codex(node) {
     const g = this.game;
     const heroes = (g.data.HERO_ORDER || []).filter((id) => g.data.HEROES[id]);
-    this._header(node, 'Codex', 'Know the storm. Know your arsenal.');
+    this._header(node, '图鉴', '知己知彼，百战不殆。');
     // Prices follow the run in progress; outside a run, the last "Prices at" pick.
     const D = g.data.DIFFICULTIES;
     this.codexDiff = g.sim?.state?.difficulty && D[g.sim.state.difficulty] ? g.sim.state.difficulty
       : D[g.settings.codexDifficulty] ? g.settings.codexDifficulty
         : D[g.settings.lastDifficulty] ? g.settings.lastDifficulty : 'pilot';
-    const tabs = [['enemies', 'Meteors and ships'], ['towers', 'Towers'], ['types', 'Damage types']];
-    if (heroes.length) tabs.push(['heroes', 'Commanders']);
+    const tabs = [['enemies', '陨石与战舰'], ['towers', '防御塔'], ['types', '伤害类型']];
+    if (heroes.length) tabs.push(['heroes', '指挥官']);
     if (!tabs.some(([k]) => k === this.codexTab)) this.codexTab = 'enemies';
     const bar = el('div', 'tabs');
     bar.setAttribute('role', 'tablist');
@@ -1062,27 +1066,26 @@ export class Screens {
   _enemyCard(id, def) {
     const g = this.game;
     const ship = def.kind === 'ship';
-    const plural = (name, n) => (n > 1 && !/s$/i.test(name) ? name + 's' : name);
-    const kids = (def.children || []).map(([c, n]) => `${n} ${plural(g.data.ENEMIES[c]?.name || c, n)}`).join(', ');
+    const kids = (def.children || []).map(([c, n]) => `${n} 个${g.data.ENEMIES[c]?.name || c}`).join('、');
     const imm = def.immune || [];
     const card = el('article', `ecard ${ship ? 'ecard--ship' : ''}`);
     const notes = [];
-    if (def.phantom) notes.push('Phantom: needs detection.');
-    if (def.childMods?.phantom || def.childMods?.nanite) notes.push(`Releases ${[def.childMods.phantom ? 'Phantom' : '', def.childMods.nanite ? 'Nanite' : ''].filter(Boolean).join(' ')} meteors.`);
-    if (ship) notes.push('Cannot be frozen. Overflow damage stops at the hull.');
-    else if (imm.some((t) => String(t).toUpperCase() === 'CRYO')) notes.push('Cryo cannot freeze or slow it.');
+    if (def.phantom) notes.push('幻影：需要侦测能力。');
+    if (def.childMods?.phantom || def.childMods?.nanite) notes.push(`释放带有${[def.childMods.phantom ? '幻影' : '', def.childMods.nanite ? '纳米' : ''].filter(Boolean).join('、')}词缀的陨石。`);
+    if (ship) notes.push('无法被冰冻，溢出伤害不会穿透船体。');
+    else if (imm.some((t) => String(t).toUpperCase() === 'CRYO')) notes.push('低温攻击无法冻结或减速它。');
     card.innerHTML = `
       <div class="ecard__art"><canvas></canvas></div>
       <div class="ecard__body">
         <h3 class="ecard__name">${esc(def.name)}</h3>
-        <div class="ecard__kind">${ship ? 'Ship' : 'Meteor'}${FIRST_SEEN[id] ? `<span class="dot"></span>From wave ${FIRST_SEEN[id]}` : ''}</div>
+        <div class="ecard__kind">${ship ? '战舰' : '陨石'}${FIRST_SEEN[id] ? `<span class="dot"></span>第 ${FIRST_SEEN[id]} 波起` : ''}</div>
         <dl class="ecard__stats">
-          <div><dt>Speed</dt><dd>${dec(def.speed, 2)}x</dd></div>
-          <div><dt>${ship ? 'Hull' : 'Shell'} HP</dt><dd>${int(def.hp)}</dd></div>
-          <div><dt>Mass</dt><dd>${short(def.mass || def.hp)}</dd></div>
+          <div><dt>速度</dt><dd>${dec(def.speed, 2)}x</dd></div>
+          <div><dt>${ship ? '船体' : '外壳'}生命</dt><dd>${int(def.hp)}</dd></div>
+          <div><dt>质量</dt><dd>${short(def.mass || def.hp)}</dd></div>
         </dl>
-        <div class="ecard__imm">${imm.length ? `<span class="ecard__imm-l">Immune</span>${imm.map((t) => dtypeChip(t)).join('')}` : '<span class="ecard__imm-l ecard__imm-l--none">No immunities</span>'}</div>
-        ${kids ? `<p class="ecard__kids">${icon('right')}<span>Splits into ${esc(kids)}</span></p>` : '<p class="ecard__kids ecard__kids--none">Final shell</p>'}
+        <div class="ecard__imm">${imm.length ? `<span class="ecard__imm-l">免疫</span>${imm.map((t) => dtypeChip(t)).join('')}` : '<span class="ecard__imm-l ecard__imm-l--none">无免疫</span>'}</div>
+        ${kids ? `<p class="ecard__kids">${icon('right')}<span>分裂为 ${esc(kids)}</span></p>` : '<p class="ecard__kids ecard__kids--none">最终外壳</p>'}
         ${notes.length ? `<p class="ecard__note">${esc(notes.join(' '))}</p>` : ''}
       </div>`;
     g.icons.enemy(card.querySelector('canvas'), id, ship ? 64 : 52, def.phantom ? { phantom: true } : {});
@@ -1095,24 +1098,24 @@ export class Screens {
     const meteors = ids.filter((id) => ENEMIES[id].kind !== 'ship');
     const ships = ids.filter((id) => ENEMIES[id].kind === 'ship');
     const sec = (title, sub) => { const h = el('div', 'codex__sec'); h.innerHTML = `<h2 class="section-title">${esc(title)}</h2>${sub ? `<p class="section-sub">${esc(sub)}</p>` : ''}`; panel.appendChild(h); };
-    sec('Meteors', 'Crack a shell and the meteor shatters into the next grade. Every shell pays 1 credit (less after wave 50).');
+    sec('陨石', '击碎一层外壳后，陨石会裂变为下一品级。每层外壳奖励 1 信用点（第 50 波后逐步递减）。');
     const g1 = el('div', 'ecards');
     for (const id of meteors) g1.appendChild(this._enemyCard(id, ENEMIES[id]));
     panel.appendChild(g1);
-    sec('Modifiers', 'Any meteor can carry these. Look for the badges in the next wave preview.');
+    sec('词缀', '任何陨石都可能携带以下特性，请留意下一波预览中的徽章。');
     const gm = el('div', 'mods');
     for (const m of MODIFIERS) {
       const c = el('article', 'mcard');
-      c.innerHTML = `<div class="mcard__art"><canvas></canvas><i class="mod mod--${m.key}">${m.key === 'phantom' ? 'P' : m.key === 'nanite' ? 'N' : '+'}</i></div><div><h3 class="mcard__name">${esc(m.name)}</h3>${MOD_UNLOCK[m.key] ? `<div class="mcard__first">From wave ${MOD_UNLOCK[m.key]}</div>` : ''}<p class="mcard__desc">${esc(m.desc)}</p></div>`;
+      c.innerHTML = `<div class="mcard__art"><canvas></canvas><i class="mod mod--${m.key}">${m.key === 'phantom' ? 'P' : m.key === 'nanite' ? 'N' : '+'}</i></div><div><h3 class="mcard__name">${esc(m.name)}</h3>${MOD_UNLOCK[m.key] ? `<div class="mcard__first">第 ${MOD_UNLOCK[m.key]} 波起</div>` : ''}<p class="mcard__desc">${esc(m.desc)}</p></div>`;
       this.game.icons.enemy(c.querySelector('canvas'), 'jade', 44, { [m.key]: true });
       gm.appendChild(c);
     }
     panel.appendChild(gm);
-    sec('Ships', 'Armored carriers with a health bar. They crack open and spill their cargo.');
+    sec('战舰', '拥有独立血条的重装运载舰，击毁后会裂开并倾泻内部携带的陨石。');
     const g2 = el('div', 'ecards');
     for (const id of ships) g2.appendChild(this._enemyCard(id, ENEMIES[id]));
     panel.appendChild(g2);
-    sec('Storm Titans', `Every ${TITAN_EVERY}th wave brings a Titan. Leaking one ends the run.`);
+    sec('风暴巨像', `每第 ${TITAN_EVERY} 波都会降临一尊巨像，漏掉任何一尊都会直接导致失败。`);
     const g3 = el('div', 'tcards');
     for (const t of TITANS) {
       const c = el('article', `tcard tcard--${t.kind}`);
@@ -1127,12 +1130,12 @@ export class Screens {
     const g = this.game;
     const { TOWERS, TOWER_ORDER, DIFFICULTIES } = g.data;
     const ids = TOWER_ORDER.filter((id) => TOWERS[id]);
-    if (!ids.length) { panel.appendChild(el('p', 'empty', 'The arsenal is still being assembled.')); return; }
+    if (!ids.length) { panel.appendChild(el('p', 'empty', '军械库仍在整备中。')); return; }
     if (!ids.includes(this.codexTower)) this.codexTower = ids[0];
     const wrap = el('div', 'ctow');
     const list = el('div', 'ctow__list');
     list.setAttribute('role', 'listbox');
-    list.setAttribute('aria-label', 'Towers');
+    list.setAttribute('aria-label', '防御塔');
     for (const id of ids) {
       const b = el('button', 'ctow__item');
       b.type = 'button';
@@ -1155,13 +1158,13 @@ export class Screens {
       const aura = def.base?.aura?.radius;
       const isRig = /rig/i.test(def.id || this.codexTower);
       const facts = [
-        `<span class="fact"><span class="fact__k">Cost</span><span class="fact__v">${credits(priceFor(def.cost || 0, diff))}</span></span>`,
-        def.hotkey && !g.isTouch ? `<span class="fact"><span class="fact__k">Hotkey</span><span class="fact__v"><kbd>${esc(def.hotkey.toUpperCase())}</kbd></span></span>` : '',
-        range === Infinity || Number.isFinite(range) ? `<span class="fact"><span class="fact__k">Range</span><span class="fact__v">${range >= 5000 ? 'Global' : int(range)}</span></span>` : '',
-        Number.isFinite(aura) && aura > 0 ? `<span class="fact"><span class="fact__k">Aura</span><span class="fact__v">${int(aura)}</span></span>` : '',
-        `<span class="fact"><span class="fact__k">Damage</span><span class="fact__v">${dts.length ? dts.map((t) => dtypeChip(t)).join('') : '<span class="muted">None</span>'}</span></span>`,
-        `<span class="fact"><span class="fact__k">Detection</span><span class="fact__v">${def.base?.detection ? 'Yes' : 'No'}</span></span>`,
-        isRig ? `<span class="fact"><span class="fact__k">Limit</span><span class="fact__v">${RIG_CAP} at once</span></span>` : '',
+        `<span class="fact"><span class="fact__k">造价</span><span class="fact__v">${credits(priceFor(def.cost || 0, diff))}</span></span>`,
+        def.hotkey && !g.isTouch ? `<span class="fact"><span class="fact__k">快捷键</span><span class="fact__v"><kbd>${esc(def.hotkey.toUpperCase())}</kbd></span></span>` : '',
+        range === Infinity || Number.isFinite(range) ? `<span class="fact"><span class="fact__k">射程</span><span class="fact__v">${range >= 5000 ? '全图' : int(range)}</span></span>` : '',
+        Number.isFinite(aura) && aura > 0 ? `<span class="fact"><span class="fact__k">光环</span><span class="fact__v">${int(aura)}</span></span>` : '',
+        `<span class="fact"><span class="fact__k">伤害</span><span class="fact__v">${dts.length ? dts.map((t) => dtypeChip(t)).join('') : '<span class="muted">无</span>'}</span></span>`,
+        `<span class="fact"><span class="fact__k">侦测</span><span class="fact__v">${def.base?.detection ? '是' : '否'}</span></span>`,
+        isRig ? `<span class="fact"><span class="fact__k">上限</span><span class="fact__v">同时 ${RIG_CAP} 座</span></span>` : '',
       ].join('');
       const paths = (def.paths || []).slice(0, 3);
       detail.innerHTML = `
@@ -1181,11 +1184,11 @@ export class Screens {
                 total += price;
                 return `<li class="cup"><span class="cup__tier">${k + 1}</span><span class="cup__body"><span class="cup__name">${esc(clean(u.name))}</span><span class="cup__desc">${esc(clean(u.desc || ''))}</span></span><span class="cup__price">${credits(price)}</span></li>`;
               }).join('')}</ol>
-              <div class="cpath__total"><span>Full path</span>${credits(total)}</div>
+              <div class="cpath__total"><span>路线总计</span>${credits(total)}</div>
             </section>`;
           }).join('')}
         </div>
-        <p class="ctow__rule">${icon('info')} Only one path can go past tier 2, and at most two paths can be upgraded. Each tier 5 can be owned by one tower at a time.</p>`;
+        <p class="ctow__rule">${icon('info')} 每座防御塔最多只能升级两条路线，且仅有一条路线可突破 2 级。每个 5 级强化在同一时间只能由一座防御塔拥有。</p>`;
       g.icons.tower(detail.querySelector('.ctow__art canvas'), def, 72, 0);
     };
     list.addEventListener('click', (e) => {
@@ -1208,10 +1211,10 @@ export class Screens {
   _diffPicker(diff) {
     const { DIFFICULTIES } = this.game.data;
     const inRun = this.game.sim?.state?.difficulty === diff;
-    return `<div class="ctow__diff"><span class="ctow__diff-l">Prices at</span>
-      <div class="seg seg--sm" role="radiogroup" aria-label="Difficulty for prices">
+    return `<div class="ctow__diff"><span class="ctow__diff-l">造价参考</span>
+      <div class="seg seg--sm" role="radiogroup" aria-label="造价参考难度">
         ${DIFF_ORDER.filter((d) => DIFFICULTIES[d]).map((d) => `<button type="button" class="seg__btn ${d === diff ? 'is-on' : ''}" role="radio" aria-checked="${d === diff}" data-cdiff="${d}">${esc(DIFFICULTIES[d].name)}</button>`).join('')}
-      </div>${inRun ? '<span class="ctow__diff-note">This run</span>' : ''}
+      </div>${inRun ? '<span class="ctow__diff-note">当前对局</span>' : ''}
     </div>`;
   }
 
@@ -1229,11 +1232,11 @@ export class Screens {
       const c = el('article', 'dcard');
       c.style.setProperty('--chip', info.color);
       c.innerHTML = `<h3 class="dcard__name">${esc(dtypeLabel(k))}</h3><p class="dcard__blurb">${esc(info.blurb)}</p>
-        <p class="dcard__imm">${immune.length ? `<span class="dcard__imm-l">Blocked by</span> ${esc(immune.join(', '))}` : '<span class="dcard__imm-l">Blocked by</span> nothing'}</p>`;
+        <p class="dcard__imm">${immune.length ? `<span class="dcard__imm-l">免疫单位</span> ${esc(immune.join('、'))}` : '<span class="dcard__imm-l">免疫单位</span> 无'}</p>`;
       wrap.appendChild(c);
     }
     panel.appendChild(wrap);
-    const n = el('p', 'codex__foot', `${icon('info')} Blocked hits still use up pierce, so a Kinetic volley into Iron wastes shots. Phantoms can only be targeted by towers with detection, but explosions and fields still hit them.`);
+    const n = el('p', 'codex__foot', `${icon('info')} 被免疫的命中依然会消耗穿透次数，因此向铁质陨石倾泻动能弹药会白白浪费火力。幻影单位只能被具备侦测能力的防御塔锁定，但爆炸与力场依然能命中它们。`);
     panel.appendChild(n);
   }
 

@@ -70,7 +70,7 @@ function numOf(r) {
 /** Lock reason for an upgrade card. A taken tier 5 reads as "Tier 5 owned elsewhere". */
 function lockReason(reason, level) {
   const r = String(reason || '');
-  if (level === 4 && /only one .* at a time|owned|t5/i.test(r)) return 'Tier 5 owned elsewhere';
+  if (level === 4 && /only one .* at a time|owned|t5/i.test(r)) return '其他防御塔已拥有 5 级';
   return friendlyReason(r || 'locked');
 }
 
@@ -99,10 +99,10 @@ export function hasTargetingAttack(stats) {
 // Shown once per run when one of these leaks (the first Iron wave is built to be survivable,
 // so this is the moment to point at the missing damage type).
 const LEAK_HINTS = {
-  iron: 'An Iron Meteor reached the Core. KINETIC damage cannot crack Iron: add a Missile Pod, Orbital Mortar, Tesla Coil, Laser Array or Cryo Emitter.',
-  magma: 'A Magma Meteor reached the Core. BLAST damage cannot hurt Magma: mix in another damage type.',
-  prism: 'A Prism Meteor reached the Core. It ignores THERMAL and ENERGY: KINETIC, BLAST or CRYO will crack it.',
-  specter: 'A Specter reached the Core. It is Phantom and ignores KINETIC and BLAST: it needs detection plus THERMAL, ENERGY, CRYO or VOID damage.',
+  iron: '一颗铁质陨石突破了核心。动能伤害无法击穿铁甲：请建造导弹发射舱、轨道迫击炮、特斯拉线圈、激光阵列或低温发射器。',
+  magma: '一颗熔岩陨石突破了核心。爆破伤害无法对其生效：请搭配其他伤害类型的防御塔。',
+  prism: '一颗棱镜陨石突破了核心。它免疫热能与能量伤害：使用动能、爆破或低温攻击即可击碎它。',
+  specter: '一艘幽灵战舰突破了核心。它拥有幻影特性且免疫动能与爆破：需要侦测视野并搭配热能、能量、低温或虚空伤害。',
 };
 
 export class UI {
@@ -161,34 +161,34 @@ export class UI {
     const h = this.hud;
     h.innerHTML = `
       <div class="hud__stats">
-        <div class="stat stat--lives" title="Core Integrity">
+        <div class="stat stat--lives" title="核心完整度">
           <span class="stat__icon">${this._artIcon('ui_integrity', 'stat__art', icon('core'))}</span>
-          <span class="stat__body"><span class="stat__v" data-k="lives">0</span><span class="stat__l">Core</span></span>
+          <span class="stat__body"><span class="stat__v" data-k="lives">0</span><span class="stat__l">核心</span></span>
         </div>
-        <div class="stat stat--cash" title="Credits">
+        <div class="stat stat--cash" title="信用点">
           <span class="stat__icon stat__icon--glyph">${glyph('glyph--lg')}</span>
-          <span class="stat__body"><span class="stat__v" data-k="cash">0</span><span class="stat__l">Credits</span></span>
+          <span class="stat__body"><span class="stat__v" data-k="cash">0</span><span class="stat__l">信用点</span></span>
         </div>
-        <div class="stat stat--wave" title="Wave">
+        <div class="stat stat--wave" title="波次">
           <span class="stat__icon">${icon('wave')}</span>
-          <span class="stat__body"><span class="stat__v" data-k="wave">0</span><span class="stat__l">Wave<span class="stat__best" data-k="best">Best 0</span></span></span>
+          <span class="stat__body"><span class="stat__v" data-k="wave">0</span><span class="stat__l">波次<span class="stat__best" data-k="best">最高 0</span></span></span>
         </div>
       </div>
       <div class="hud__titan-slot"></div>
       <div class="hud__controls">
-        <button type="button" class="hud-btn hud-btn--speed only-compact" data-act="speed" aria-label="Game speed">1x</button>
-        <div class="seg only-wide" role="group" aria-label="Game speed">
-          <button type="button" class="seg__btn" data-speed="1" aria-label="Normal speed">1x</button>
-          <button type="button" class="seg__btn" data-speed="2" aria-label="Double speed">2x</button>
-          <button type="button" class="seg__btn" data-speed="3" aria-label="Triple speed">3x</button>
+        <button type="button" class="hud-btn hud-btn--speed only-compact" data-act="speed" aria-label="游戏速度">1x</button>
+        <div class="seg only-wide" role="group" aria-label="游戏速度">
+          <button type="button" class="seg__btn" data-speed="1" aria-label="正常速度">1x</button>
+          <button type="button" class="seg__btn" data-speed="2" aria-label="双倍速度">2x</button>
+          <button type="button" class="seg__btn" data-speed="3" aria-label="三倍速度">3x</button>
         </div>
-        <button type="button" class="hud-btn hud-btn--auto" data-act="auto" aria-pressed="false" aria-label="Auto-start waves" title="Auto-start waves">
-          ${icon('auto')}<span class="hud-btn__label">Auto</span>
+        <button type="button" class="hud-btn hud-btn--auto" data-act="auto" aria-pressed="false" aria-label="自动开始波次" title="自动开始波次">
+          ${icon('auto')}<span class="hud-btn__label">自动</span>
         </button>
-        <button type="button" class="hud-btn hud-btn--icon" data-act="pause" aria-label="Pause (P)" title="Pause (P)">${icon('pause')}</button>
-        <button type="button" class="wave-btn only-wide" data-act="wave" aria-label="Launch wave">
+        <button type="button" class="hud-btn hud-btn--icon" data-act="pause" aria-label="暂停 (P)" title="暂停 (P)">${icon('pause')}</button>
+        <button type="button" class="wave-btn only-wide" data-act="wave" aria-label="开始波次">
           <span class="wave-btn__icon">${icon('play')}</span>
-          <span class="wave-btn__text"><span class="wave-btn__main">Launch Wave 1</span><span class="wave-btn__sub">Space</span></span>
+          <span class="wave-btn__text"><span class="wave-btn__main">开始第 1 波</span><span class="wave-btn__sub">空格键</span></span>
         </button>
       </div>`;
     this.$lives = h.querySelector('[data-k="lives"]');
@@ -229,11 +229,11 @@ export class UI {
     // they never overlap each other; the stack keeps clear of the Fit map corner.
     o.innerHTML = `
       <div class="view-ctl" hidden>
-        <button type="button" class="view-ctl__fit" aria-label="Fit the whole map (0)" title="Fit the whole map (0)">${icon('fit')}<span>Fit map</span></button>
+        <button type="button" class="view-ctl__fit" aria-label="重置地图缩放 (0)" title="重置地图缩放 (0)">${icon('fit')}<span>适应屏幕</span></button>
       </div>
       <div class="topstack">
         <div class="titan" hidden aria-live="polite">
-          <div class="titan__label"><span class="titan__tag">Storm Titan</span><span class="titan__name"></span></div>
+          <div class="titan__label"><span class="titan__tag">风暴巨像</span><span class="titan__name"></span></div>
           <div class="titan__bar"><div class="titan__hp"></div><div class="titan__shield"></div><span class="titan__num"></span></div>
           <span class="titan__shield-ico" hidden>${this._artIcon('ui_shield', 'titan__shield-art', '')}</span>
         </div>
@@ -248,10 +248,10 @@ export class UI {
     // holds the ability bar and, while placing by touch, the Place and Cancel buttons.
     const cmd = this.cmd;
     cmd.innerHTML = `
-      <div class="abilities" role="toolbar" aria-label="Abilities"></div>
-      <div class="cmd__empty" aria-hidden="true"><span class="cmd__empty-ico">${icon('bolt')}</span><span class="cmd__empty-text"><b>Abilities</b><span>Tier 4 and 5 upgrades and Commanders unlock them</span></span></div>
+      <div class="abilities" role="toolbar" aria-label="技能栏"></div>
+      <div class="cmd__empty" aria-hidden="true"><span class="cmd__empty-ico">${icon('bolt')}</span><span class="cmd__empty-text"><b>技能栏</b><span>4 级与 5 级强化及指挥官可解锁主动技能</span></span></div>
       <div class="touch-place" hidden>
-        <button type="button" class="btn btn--ghost touch-place__cancel" aria-label="Cancel placement">${icon('close')}<span class="touch-place__word">Cancel</span></button>
+        <button type="button" class="btn btn--ghost touch-place__cancel" aria-label="取消建造">${icon('close')}<span class="touch-place__word">取消</span></button>
         <button type="button" class="btn btn--primary touch-place__ok">${icon('check')}<span class="touch-place__label"></span></button>
       </div>`;
     this.$titan = o.querySelector('.titan');
@@ -306,27 +306,27 @@ export class UI {
     const p = this.panel;
     p.innerHTML = `
       <div class="drawer-head only-compact">
-        <button type="button" class="drawer-toggle" aria-label="Toggle build drawer" aria-expanded="true">${icon('chevdown')}</button>
-        <button type="button" class="drawer-head__preview" aria-expanded="false" aria-label="Next wave. Show the full preview">
+        <button type="button" class="drawer-toggle" aria-label="展开或收起建造栏" aria-expanded="true">${icon('chevdown')}</button>
+        <button type="button" class="drawer-head__preview" aria-expanded="false" aria-label="下一波预告，点击查看详情">
           <span class="mini__list"></span><span class="pv-more"></span>
         </button>
-        <button type="button" class="wave-btn wave-btn--compact" data-act="wave" aria-label="Launch wave">
+        <button type="button" class="wave-btn wave-btn--compact" data-act="wave" aria-label="开始波次">
           <span class="wave-btn__icon">${icon('play')}</span>
-          <span class="wave-btn__text"><span class="wave-btn__main">Wave 1</span></span>
+          <span class="wave-btn__text"><span class="wave-btn__main">第 1 波</span></span>
         </button>
       </div>
       <div class="panel__body">
-        <section class="shop" aria-label="Towers">
-          <div class="panel__title"><span>Arsenal</span><span class="panel__hint only-wide">Click or press a key</span></div>
+        <section class="shop" aria-label="防御塔">
+          <div class="panel__title"><span>军械库</span><span class="panel__hint only-wide">点击或按快捷键</span></div>
           <div class="shop__grid"></div>
           <div class="hero-slot"></div>
           <div class="preview">
-            <div class="preview__head"><span class="preview__label">Next</span><span class="preview__wave">Wave 1</span><span class="preview__tags"></span></div>
+            <div class="preview__head"><span class="preview__label">下一波</span><span class="preview__wave">第 1 波</span><span class="preview__tags"></span></div>
             <div class="preview__name"></div>
             <div class="preview__list"></div>
           </div>
         </section>
-        <section class="tp" aria-label="Selected tower" hidden></section>
+        <section class="tp" aria-label="已选防御塔" hidden></section>
       </div>`;
     this.$drawerToggle = p.querySelector('.drawer-toggle');
     this.$drawerPreview = p.querySelector('.drawer-head__preview');
@@ -414,7 +414,7 @@ export class UI {
     const on = typeof force === 'boolean' ? force : !this.app.classList.contains('show-preview');
     this.app.classList.toggle('show-preview', on);
     setAttr(this.$drawerPreview, 'aria-expanded', String(on));
-    setAttr(this.$drawerPreview, 'aria-label', on ? 'Next wave. Hide the full preview' : 'Next wave. Show the full preview');
+    setAttr(this.$drawerPreview, 'aria-label', on ? '下一波预告，点击收起详情' : '下一波预告，点击查看详情');
     if (!on) return;
     if (this.state.selectedTowerId != null) this.deselect();
     if (this.app.classList.contains('drawer-closed')) { this._drawerRestore = false; this.setDrawer(true); }
@@ -456,8 +456,8 @@ export class UI {
     this._buildShop(sim);
     this._showView('shop');
     const sk = String(this.game.speedKey || 'f').toUpperCase();
-    for (const btn of this.$speedBtns) btn.title = `${btn.textContent} speed. ${sk} cycles`;
-    if (this.$speedCycle) this.$speedCycle.title = `Game speed. ${sk} cycles`;
+    for (const btn of this.$speedBtns) btn.title = `${btn.textContent} 速度（按 ${sk} 切换）`;
+    if (this.$speedCycle) this.$speedCycle.title = `游戏速度（按 ${sk} 切换）`;
     this._updateTouchControls();
     this._coach = this.game.settings.coach && sim.state.wave === 0 && sim.state.towers.length === 0 ? 1 : 0;
     this._seen = new Set();
@@ -474,7 +474,7 @@ export class UI {
     this._zoomHintPending = false;
     UI._zoomHinted = true;
     const sim = this.sim;
-    setTimeout(() => { if (this.sim === sim && !this.game.over) this.toast('Pinch to zoom the map. Drag to pan it.', 'tip', 4000); }, 700);
+    setTimeout(() => { if (this.sim === sim && !this.game.over) this.toast('双指捏合可缩放地图，单指拖动可平移视野。', 'tip', 4000); }, 700);
   }
 
   /** Remembers which enemy types (and modifiers) the player has already faced this run. */
@@ -496,15 +496,15 @@ export class UI {
     const touch = this.game.isTouch;
     // the shop is below the map in compact portrait, and on the right everywhere else
     const below = this.game.layout === 'compact' && !this.app.classList.contains('is-short');
-    const key = below ? 'below' : 'on the right';
+    const key = below ? '下方' : '右侧';
     if (this._coach === 1) {
       setText(this.$coachStep, '1');
       setText(this.$coachText, touch
-        ? `Pick a tower ${key}, drag it beside the channel, then tap Place.`
-        : `Pick a tower ${key}, then click beside the channel to place it.`);
+        ? `从${key}选择一座防御塔，拖动至航道旁，然后点击“放置”。`
+        : `从${key}选择一座防御塔，然后点击航道旁空地进行建造。`);
     } else {
       setText(this.$coachStep, '2');
-      setText(this.$coachText, touch ? 'Tap the wave button to launch the storm.' : 'Press Space or Launch Wave to start the storm.');
+      setText(this.$coachText, touch ? '点击波次按钮，迎接风暴来袭。' : '按空格键或点击“开始波次”迎战风暴。');
     }
   }
 
@@ -543,7 +543,7 @@ export class UI {
       const b = el('button', 'tile');
       b.type = 'button';
       b.dataset.type = type;
-      b.setAttribute('aria-label', `${def.name}, ${int(price)} credits${key ? ', hotkey ' + key : ''}`);
+      b.setAttribute('aria-label', `${def.name}，${int(price)} 信用点${key ? '，快捷键 ' + key : ''}`);
       b.innerHTML = `
         <span class="tile__art"><canvas class="tile__icon"></canvas></span>
         <span class="tile__name">${esc(def.name)}</span>
@@ -587,7 +587,7 @@ export class UI {
     b.innerHTML = `
       <span class="hero-tile__art"><canvas></canvas></span>
       <span class="hero-tile__body">
-        <span class="hero-tile__role">Commander</span>
+        <span class="hero-tile__role">指挥官</span>
         <span class="hero-tile__name">${esc(def.name)}</span>
         <span class="hero-tile__meta"><span class="hero-tile__price">${glyph()}<span>${int(price)}</span></span><span class="hero-tile__lvl" hidden></span></span>
         <span class="hero-tile__xp" hidden><i></i></span>
@@ -632,13 +632,13 @@ export class UI {
       return;
     }
     if (sim.state.cash < price) {
-      this.toast('Not enough credits', 'bad');
+      this.toast('信用点不足', 'bad');
       this._nudge(type);
       return;
     }
     const tile = this._tiles?.find((t) => t.type === type);
     if (tile?.isRig && sim.state.rigCount >= RIG_CAP) {
-      this.toast(`Mining Rig limit reached (${RIG_CAP})`, 'bad');
+      this.toast(`采矿钻机已达上限（${RIG_CAP} 座）`, 'bad');
       this._nudge(type);
       return;
     }
@@ -739,8 +739,8 @@ export class UI {
     if (show) {
       const p = this.state.placing;
       const price = p?.price ?? this.prices[this.placeType] ?? 0;
-      setHTML(this.$touchLabel, `<span class="touch-place__word">Place</span>${credits(price)}`);
-      setAttr(this.$touchOk, 'aria-label', `Place for ${int(price)} credits`);
+      setHTML(this.$touchLabel, `<span class="touch-place__word">放置</span>${credits(price)}`);
+      setAttr(this.$touchOk, 'aria-label', `花费 ${int(price)} 信用点放置`);
       this.$touchOk.disabled = !p || !p.valid;
     }
   }
@@ -810,34 +810,34 @@ export class UI {
           <h2 class="tp__name">${esc(def.name)}</h2>
           <div class="tp__sub"><span class="tp__levels"></span><span class="tp__dtype"></span></div>
         </div>
-        <button type="button" class="icon-btn tp__close" aria-label="Close (Esc)" title="Close (Esc)">${icon('close')}</button>
+        <button type="button" class="icon-btn tp__close" aria-label="关闭 (Esc)" title="关闭 (Esc)">${icon('close')}</button>
       </header>
       <div class="tp__stats">
-        <div class="kv" data-row="pops"><span class="kv__k">Pops</span><span class="kv__v" data-k="pops">0</span></div>
-        <div class="kv" data-row="dmg"><span class="kv__k">Damage</span><span class="kv__v" data-k="dmg">0</span></div>
-        <div class="kv" data-row="cash"><span class="kv__k">Credits</span><span class="kv__v kv__v--cr" data-k="cash">0</span></div>
+        <div class="kv" data-row="pops"><span class="kv__k">击破</span><span class="kv__v" data-k="pops">0</span></div>
+        <div class="kv" data-row="dmg"><span class="kv__k">伤害</span><span class="kv__v" data-k="dmg">0</span></div>
+        <div class="kv" data-row="cash"><span class="kv__k">收益</span><span class="kv__v kv__v--cr" data-k="cash">0</span></div>
       </div>
       <div class="tp__hero" hidden>
-        <div class="tp__hero-top"><span class="tp__lvl">Level 1</span><span class="tp__xp-text"></span></div>
+        <div class="tp__hero-top"><span class="tp__lvl">1 级</span><span class="tp__xp-text"></span></div>
         <div class="xpbar"><i></i></div>
         <div class="tp__hero-notes"></div>
       </div>
       <div class="tp__target">
-        <span class="tp__label">Target</span>
-        <button type="button" class="icon-btn icon-btn--sm" data-act="tprev" aria-label="Previous targeting mode">${icon('left')}</button>
-        <span class="tp__mode" aria-live="polite">First</span>
-        <button type="button" class="icon-btn icon-btn--sm" data-act="tnext" aria-label="Next targeting mode (Tab)">${icon('right')}</button>
+        <span class="tp__label">目标</span>
+        <button type="button" class="icon-btn icon-btn--sm" data-act="tprev" aria-label="上一个目标优先级">${icon('left')}</button>
+        <span class="tp__mode" aria-live="polite">最前</span>
+        <button type="button" class="icon-btn icon-btn--sm" data-act="tnext" aria-label="下一个目标优先级 (Tab)">${icon('right')}</button>
         <kbd class="tp__kbd only-wide">Tab</kbd>
       </div>
       <div class="tp__extra">
-        <button type="button" class="btn btn--sm btn--ghost tp__aim" data-act="aim" hidden>${icon('target')}<span>Set Target</span></button>
-        <button type="button" class="btn btn--sm btn--credit tp__vault" data-act="withdraw" hidden>${icon('vault')}<span>Withdraw</span><span class="tp__vault-amt"></span></button>
+        <button type="button" class="btn btn--sm btn--ghost tp__aim" data-act="aim" hidden>${icon('target')}<span>设定落点</span></button>
+        <button type="button" class="btn btn--sm btn--credit tp__vault" data-act="withdraw" hidden>${icon('vault')}<span>提取</span><span class="tp__vault-amt"></span></button>
       </div>
       <div class="tp__paths">
         ${paths.map((p, i) => `
           <button type="button" class="up" data-path="${i}" style="--path:${PATH_COLORS[i]}">
             <span class="up__top">
-              <span class="up__path">${esc(p.name || 'Path ' + (i + 1))}</span>
+              <span class="up__path">${esc(p.name || '路线 ' + (i + 1))}</span>
               <span class="pips">${[0, 1, 2, 3, 4].map((k) => `<i class="pip" title="${esc(p.upgrades?.[k]?.name || '')}"></i>`).join('')}</span>
               <kbd class="up__key only-wide">${PATH_KEY_LABELS[i]}</kbd>
             </span>
@@ -848,7 +848,7 @@ export class UI {
       </div>
       <footer class="tp__foot">
         <button type="button" class="btn btn--sell" data-act="sell">
-          ${icon('sell')}<span class="btn-sell__label">Sell</span><span class="btn-sell__val"></span>
+          ${icon('sell')}<span class="btn-sell__label">出售</span><span class="btn-sell__val"></span>
         </button>
         <span class="tp__foot-note"></span>
       </footer>`;
@@ -903,10 +903,10 @@ export class UI {
       else this.game.icons.tower(tp.portrait, def, 60, variant);
     }
 
-    setText(tp.levels, tp.hero ? 'Commander' : levels.join('-'));
+    setText(tp.levels, tp.hero ? '指挥官' : levels.join('-'));
     const dt = primaryDtype(t.stats) || primaryDtype(def.base);
     const det = t.stats?.detection || info.detection;
-    setHTML(tp.dtype, [dt ? esc(dtypeLabel(dt)) : null, det ? '<span class="tp__det">Detection</span>' : null].filter(Boolean).join('<span class="dot"></span>'));
+    setHTML(tp.dtype, [dt ? esc(dtypeLabel(dt)) : null, det ? '<span class="tp__det">侦测</span>' : null].filter(Boolean).join('<span class="dot"></span>'));
 
     const pops = info.pops ?? t.pops ?? 0, dmg = info.damage ?? t.damage ?? 0;
     // Rigs and Beacons never attack: no Pops or Damage row unless they somehow scored some
@@ -925,8 +925,8 @@ export class UI {
     setHidden(tp.heroBox, !tp.hero);
     if (tp.hero) {
       const hp = this.heroProgress(t);
-      setText(tp.lvl, hp.max ? 'Level 20 (max)' : `Level ${hp.level}`);
-      setText(tp.xpText, hp.max ? '' : hp.need ? `${int(hp.xp)} / ${int(hp.need)} XP` : '');
+      setText(tp.lvl, hp.max ? '20 级（满级）' : `${hp.level} 级`);
+      setText(tp.xpText, hp.max ? '' : hp.need ? `${int(hp.xp)} / ${int(hp.need)} 经验` : '');
       setVar(tp.xpFill.parentElement, '--fill', String(hp.frac));
       setHTML(tp.heroNotes, this._heroNotes(def, hp.level, info));
     }
@@ -976,13 +976,13 @@ export class UI {
       }
       if (state === 'maxed') {
         const top = path?.upgrades?.[Math.max(0, lv - 1)];
-        setText(ui.name, top ? clean(top.name) : 'Maxed');
+        setText(ui.name, top ? clean(top.name) : '已满级');
         setText(ui.desc, top ? clean(top.desc) : '');
-        setHTML(ui.state, `${icon('star')}<span>Max tier</span>`);
+        setHTML(ui.state, `${icon('star')}<span>已满级</span>`);
         setAttr(ui.state, 'title', null);
         setHTML(ui.price, '');
         setAttr(ui.el, 'aria-disabled', 'true');
-        setAttr(ui.el, 'aria-label', `${path?.name || 'Path'}: max tier`);
+        setAttr(ui.el, 'aria-label', `${path?.name || '路线'}：已满级`);
       } else if (state === 'locked') {
         setText(ui.name, clean(u?.name || next?.name || ''));
         setText(ui.desc, clean(u?.desc || next?.desc || ''));
@@ -991,27 +991,27 @@ export class UI {
         setAttr(ui.state, 'title', u?.reason ? clean(u.reason) : null);
         setHTML(ui.price, '');
         setAttr(ui.el, 'aria-disabled', 'true');
-        setAttr(ui.el, 'aria-label', `${path?.name || 'Path'}: locked. ${why}`);
+        setAttr(ui.el, 'aria-label', `${path?.name || '路线'}：已锁定，${why}`);
       } else {
         const nm = clean(u?.name || next?.name || '');
         setText(ui.name, nm);
         setText(ui.desc, clean(u?.desc || next?.desc || ''));
-        setHTML(ui.state, `<span class="up__tier">Tier ${lv + 1}</span>`);
+        setHTML(ui.state, `<span class="up__tier">第 ${lv + 1} 级</span>`);
         setAttr(ui.state, 'title', null);
         setHTML(ui.price, credits(cost));
         setAttr(ui.el, 'aria-disabled', state === 'available' ? null : 'true');
-        setAttr(ui.el, 'aria-label', `Upgrade ${path?.name || ''}: ${nm}, ${int(cost)} credits${state === 'unaffordable' ? ', not enough credits' : ''}. Hotkey ${PATH_KEY_LABELS[p]}`);
+        setAttr(ui.el, 'aria-label', `升级 ${path?.name || ''}：${nm}，${int(cost)} 信用点${state === 'unaffordable' ? '，信用点不足' : ''}。快捷键 ${PATH_KEY_LABELS[p]}`);
       }
     }
 
     // sell / undo
     const sell = this._sellInfo(sim, t);
     const armed = performance.now() < this._sellArmedUntil;
-    setText(tp.sellLabel, armed ? 'Confirm' : sell.undo ? 'Undo' : 'Sell');
+    setText(tp.sellLabel, armed ? '确认' : sell.undo ? '撤销' : '出售');
     setHTML(tp.sellVal, credits(sell.value));
     setClass(tp.sell, 'is-undo', sell.undo);
     setClass(tp.sell, 'is-armed', armed);
-    setAttr(tp.sell, 'aria-label', `${sell.undo ? 'Undo placement, full refund' : 'Sell'} for ${int(sell.value)} credits${this.game.isTouch ? '' : ' (Delete)'}`);
+    setAttr(tp.sell, 'aria-label', `${sell.undo ? '撤销建造，全额退款' : '出售'}，返还 ${int(sell.value)} 信用点${this.game.isTouch ? '' : ' (Delete)'}`);
     setText(tp.footNote, sell.note);
   }
 
@@ -1029,10 +1029,10 @@ export class UI {
     const rate = `${Math.round(SELL_RATE * 100)}%`;
     const undo = paid > 0 && back >= paid;
     let note;
-    if (undo) note = 'Full refund until the next wave';
-    else if (back > 0) note = `This phase's upgrades (${int(back)}) refund in full, the rest ${rate}`;
-    else note = `Refunds ${rate} of credits paid`;
-    if (vault >= 1) note += `, plus ${int(vault)} from the vault`;
+    if (undo) note = '下波开始前可全额退款';
+    else if (back > 0) note = `本阶段升级（${int(back)}）全额退还，其余按 ${rate} 折算`;
+    else note = `按已投入信用点的 ${rate} 返还`;
+    if (vault >= 1) note += `，另加金库中的 ${int(vault)}`;
     return { value, undo, note };
   }
 
@@ -1040,19 +1040,19 @@ export class UI {
     const list = def.abilities || def.skills || null;
     const maxL = def.hero?.maxLevel || 20;
     const nextNote = level < maxL ? def.hero?.levelNotes?.[level - 1] : null;
-    const nextLine = nextNote ? `<p class="hero-next"><b>Level ${level + 1}:</b> ${esc(clean(nextNote))}</p>` : '';
+    const nextLine = nextNote ? `<p class="hero-next"><b>${level + 1} 级：</b>${esc(clean(nextNote))}</p>` : '';
     if (Array.isArray(list) && list.length) {
       return `<ul class="hero-abil">${list.map((a) => {
         const lvl = a.level ?? a.unlock ?? 0;
         const on = level >= lvl;
-        return `<li class="${on ? 'on' : ''}" tabindex="0" data-tip-title="${esc(clean(a.name || ''))}" data-tip-sub="${on ? 'Unlocked' : `Unlocks at level ${lvl}`}" data-tip-body="${esc(clean(a.desc || ''))}"><span class="hero-abil__lvl">L${lvl}</span><span class="hero-abil__name">${esc(clean(a.name || ''))}</span></li>`;
+        return `<li class="${on ? 'on' : ''}" tabindex="0" data-tip-title="${esc(clean(a.name || ''))}" data-tip-sub="${on ? '已解锁' : `${lvl} 级解锁`}" data-tip-body="${esc(clean(a.desc || ''))}"><span class="hero-abil__lvl">L${lvl}</span><span class="hero-abil__name">${esc(clean(a.name || ''))}</span></li>`;
       }).join('')}</ul>${nextLine}`;
     }
     const have = (info?.abilities || []).map((a) => `<li class="on"><span class="hero-abil__lvl">${icon('bolt')}</span><span class="hero-abil__name">${esc(clean(a.name || a.id))}</span></li>`).join('');
-    const next = level < 3 ? 'First ability at level 3'
-      : level < 10 ? 'Second ability at level 10'
-        : level < 16 ? 'Abilities grow stronger at level 16'
-          : level < 20 ? 'Full power at level 20' : 'Full power';
+    const next = level < 3 ? '3 级解锁首个技能'
+      : level < 10 ? '10 级解锁第二个技能'
+        : level < 16 ? '16 级技能全面强化'
+          : level < 20 ? '20 级达到完全体' : '已达完全体';
     return `${have ? `<ul class="hero-abil">${have}</ul>` : ''}<p class="hero-next">${esc(next)}</p>`;
   }
 
@@ -1074,8 +1074,8 @@ export class UI {
     if (!okOf(r)) {
       let u = null;
       try { u = sim.upgradeInfo(t.id, path); } catch { u = null; }
-      const why = u?.state === 'unaffordable' ? 'Not enough credits'
-        : u?.state === 'maxed' ? 'Path maxed'
+      const why = u?.state === 'unaffordable' ? '信用点不足'
+        : u?.state === 'maxed' ? '该路线已满级'
           : friendlyReason(r?.reason || u?.reason);
       this.toast(why, 'bad');
       const card = this.tp?.paths?.[path]?.el;
@@ -1128,10 +1128,10 @@ export class UI {
     if (!sim || !t) return;
     let r;
     try { r = sim.withdraw(t.id); } catch (err) { console.error(err); r = { ok: false }; }
-    if (!okOf(r)) this.toast(friendlyReason(r?.reason || 'Vault is empty'), 'bad');
+    if (!okOf(r)) this.toast(friendlyReason(r?.reason || '金库为空'), 'bad');
     else {
       const amt = numOf(r);
-      if (amt > 0) this.toast(`Withdrew ${int(amt)} credits`, 'good');
+      if (amt > 0) this.toast(`已提取 ${int(amt)} 信用点`, 'good');
     }
     this._refreshTowerPanel();
   }
@@ -1145,7 +1145,7 @@ export class UI {
     if (!immediate && now >= this._sellArmedUntil) {
       this._sellArmedUntil = now + 2200;
       const sell = this._sellInfo(sim, t);
-      this.toast(`Press again to ${sell.undo ? 'undo' : 'sell'} for ${int(sell.value)} credits`, 'info');
+      this.toast(`再按一次以${sell.undo ? '撤销' : '出售'}，返还 ${int(sell.value)} 信用点`, 'info');
       this._refreshTowerPanel();
       return;
     }
@@ -1175,20 +1175,20 @@ export class UI {
         case 'waveStart':
           if (this.sim && this._seen) this._markSeen(this.sim, e.wave);
           if (this._coach) { this._coach = 0; this._renderCoach(); this.game.updateSettings({ coach: false }); }
-          this.banner(`Wave ${e.wave}`, e.name || (e.titan || e.wave % TITAN_EVERY === 0 ? 'Titan wave' : ''), 'wave');
+          this.banner(`第 ${e.wave} 波`, e.name || (e.titan || e.wave % TITAN_EVERY === 0 ? '巨像波次' : ''), 'wave');
           if (e.tip && !this.game.over) this.toast(e.tip, 'tip', 6000);
           this._previewWave = -1;
           this._maybeZoomHint();
           break;
         case 'waveCleared':
-          this.banner(`Wave ${e.wave} cleared`, e.bonus ? `+${int(e.bonus)} bonus` : '', 'clear');
+          this.banner(`第 ${e.wave} 波已清空`, e.bonus ? `+${int(e.bonus)} 奖励` : '', 'clear');
           this._panelDirty = true;
           break;
         case 'titan':
-          this.banner(e.name || 'Storm Titan', 'A Storm Titan approaches', 'titan');
+          this.banner(e.name || '风暴巨像', '风暴巨像正在逼近', 'titan');
           break;
         case 'titanDown':
-          this.banner('Titan destroyed', e.name || '', 'win');
+          this.banner('巨像已摧毁', e.name || '', 'win');
           break;
         case 'heroLevel': {
           const def = this.data.HEROES[e.type];
@@ -1199,7 +1199,7 @@ export class UI {
             const first = note.split('. ')[0];
             note = head.length < note.length && head.length <= 32 ? head : first.length <= 70 ? first.replace(/\.$/, '') : '';
           }
-          this.toast(`${def?.name || 'Commander'} reached level ${e.level}${note ? `: ${note}` : ''}`, 'good', note ? 4200 : undefined);
+          this.toast(`${def?.name || '指挥官'}升至 ${e.level} 级${note ? `：${note}` : ''}`, 'good', note ? 4200 : undefined);
           this._panelDirty = true;
           break;
         }
@@ -1219,7 +1219,7 @@ export class UI {
         case 'sell':
           if (e.t === 'upgrade' && e.tier === 5) {
             const def = this.data.TOWERS[e.type];
-            this.banner(e.name || 'Tier 5', `${def?.name || 'Tower'} reaches tier 5`, 'win');
+            this.banner(e.name || '5 级强化', `${def?.name || '防御塔'}已升至 5 级`, 'win');
           }
           if (e.t === 'place' && this._coach === 1) { this._coach = 2; this._renderCoach(); }
           if (e.t === 'place') this._maybeZoomHint();
@@ -1259,7 +1259,7 @@ export class UI {
     setText(this.$cash, money(s.cash));
     setText(this.$wave, String(s.wave));
     const best = Math.max(this.game.run?.best || 0, s.cleared || 0);
-    setText(this.$best, `Best ${best}`);
+    setText(this.$best, `最高 ${best}`);
     for (const b of this.$speedBtns) {
       const on = Number(b.dataset.speed) === this.game.speed;
       setClass(b, 'is-on', on);
@@ -1267,7 +1267,7 @@ export class UI {
     }
     setText(this.$speedCycle, `${this.game.speed}x`);
     setClass(this.$speedCycle, 'is-fast', this.game.speed > 1);
-    setAttr(this.$speedCycle, 'aria-label', `Game speed ${this.game.speed}x. Tap to change`);
+    setAttr(this.$speedCycle, 'aria-label', `游戏速度 ${this.game.speed}x，点击切换`);
     const auto = !!s.autoStart;
     setClass(this.$auto, 'is-on', auto);
     setAttr(this.$auto, 'aria-pressed', String(auto));
@@ -1303,8 +1303,8 @@ export class UI {
     setHidden(this.$aimHint, !aiming);
     if (aiming) {
       setText(this.$aimText, this.game.isTouch
-        ? 'Tap the map to set the target. Tap Set Target again to finish.'
-        : 'Click the map to set the target. Press Esc to finish.');
+        ? '点击地图设定目标落点，再次点击“设定落点”完成。'
+        : '点击地图设定目标落点，按 Esc 键完成。');
     }
     if (this._coach) {
       setHidden(this.$coach, aiming || !!s.titan);
@@ -1339,24 +1339,24 @@ export class UI {
     let can = false;
     try { can = okOf(sim.canStartWave()); } catch { can = false; }
     // the Space hint only helps with a keyboard
-    let label, mode, disabled = false, sub = this.game.isTouch ? '' : 'Space';
-    if (s.phase === 'over' || this.game.over) { label = 'Core lost'; mode = 'over'; disabled = true; sub = ''; }
-    else if (s.phase === 'build') { label = `Launch Wave ${next}`; mode = 'launch'; disabled = !can; }
-    else if (can) { label = `Send Wave ${next} early`; mode = 'early'; }
-    else { label = `Wave ${s.wave} spawning`; mode = 'busy'; disabled = true; sub = 'Wait for the last spawn'; }
+    let label, mode, disabled = false, sub = this.game.isTouch ? '' : '空格键';
+    if (s.phase === 'over' || this.game.over) { label = '核心失守'; mode = 'over'; disabled = true; sub = ''; }
+    else if (s.phase === 'build') { label = `开始第 ${next} 波`; mode = 'launch'; disabled = !can; }
+    else if (can) { label = `提前派出第 ${next} 波`; mode = 'early'; }
+    else { label = `第 ${s.wave} 波出击中`; mode = 'busy'; disabled = true; sub = '等待本波出兵结束'; }
     const titan = next % TITAN_EVERY === 0 && mode !== 'busy' && mode !== 'over';
-    const compactLabel = mode === 'launch' ? `Wave ${next}` : mode === 'early' ? `Send ${next}` : mode === 'busy' ? `Wave ${s.wave}` : 'Over';
+    const compactLabel = mode === 'launch' ? `第 ${next} 波` : mode === 'early' ? `派出 ${next}` : mode === 'busy' ? `第 ${s.wave} 波` : '结束';
     for (let i = 0; i < this.$waveBtns.length; i++) {
       const b = this.$waveBtns[i];
       if (!b) continue;
       const main = b.querySelector('.wave-btn__main');
       setText(main, i === 0 ? label : compactLabel);
       const subEl = b.querySelector('.wave-btn__sub');
-      if (subEl) setText(subEl, titan ? 'Titan wave' : sub);
+      if (subEl) setText(subEl, titan ? '巨像波次' : sub);
       setAttr(b, 'data-mode', mode);
       setClass(b, 'is-titan', titan);
       setAttr(b, 'aria-disabled', disabled ? 'true' : null);
-      setAttr(b, 'aria-label', `${label}${titan ? ', Titan wave' : ''}${this.game.isTouch ? '' : ' (Space)'}`);
+      setAttr(b, 'aria-label', `${label}${titan ? '，巨像波次' : ''}${this.game.isTouch ? '' : ' (空格键)'}`);
       const ic = b.querySelector('.wave-btn__icon');
       setHTML(ic, mode === 'early' ? icon('fast') : icon('play'));
     }
@@ -1392,13 +1392,13 @@ export class UI {
         setHidden(h.lvlEl, false);
         setHidden(h.xpEl, false);
         setHidden(h.keyEl, true);
-        setText(h.lvlEl, hp.max ? 'Level 20' : `Level ${hp.level}`);
+        setText(h.lvlEl, hp.max ? '20 级' : `${hp.level} 级`);
         setVar(h.xpEl, '--fill', String(hp.frac));
         setClass(h.el, 'is-deployed', true);
         setClass(h.el, 'is-selected', this.state.selectedTowerId === tower.id);
         setClass(h.el, 'is-active', false);
         setClass(h.el, 'is-poor', false);
-        setAttr(h.el, 'aria-label', `${h.def.name}, level ${hp.level}. Select`);
+        setAttr(h.el, 'aria-label', `${h.def.name}，${hp.level} 级，点击选中`);
       }
     } else {
       const key = `off:${s.cash >= h.price}:${this.placeType === h.id}`;
@@ -1414,7 +1414,7 @@ export class UI {
         setClass(h.el, 'is-selected', false);
         setClass(h.el, 'is-poor', s.cash < h.price);
         setClass(h.el, 'is-active', this.placeType === h.id);
-        setAttr(h.el, 'aria-label', `Deploy ${h.def.name}, ${int(h.price)} credits${this.game.isTouch ? '' : ', hotkey U'}`);
+        setAttr(h.el, 'aria-label', `部署 ${h.def.name}，${int(h.price)} 信用点${this.game.isTouch ? '' : '，快捷键 U'}`);
       }
     }
   }
@@ -1427,12 +1427,12 @@ export class UI {
     try { list = sim.wavePreview(w) || []; } catch (err) { console.error(err); list = []; }
     let info = null;
     try { info = typeof sim.waveInfo === 'function' ? sim.waveInfo(w) : null; } catch { info = null; }
-    setText(this.$previewWave, `Wave ${w}`);
+    setText(this.$previewWave, `第 ${w} 波`);
     setText(this.$previewName, info?.name ? clean(info.name) : '');
     const titan = w % TITAN_EVERY === 0;
     const tags = [];
-    if (titan) tags.push('<span class="tag tag--titan">Titan</span>');
-    if (list.some((g) => g.mods?.phantom)) tags.push('<span class="tag tag--phantom">Phantom</span>');
+    if (titan) tags.push('<span class="tag tag--titan">巨像</span>');
+    if (list.some((g) => g.mods?.phantom)) tags.push('<span class="tag tag--phantom">幻影</span>');
     setHTML(this.$previewTags, tags.join(''));
 
     // merge identical entries
@@ -1448,11 +1448,11 @@ export class UI {
     const ENEMIES = this.data.ENEMIES;
     const frag = document.createDocumentFragment();
     const mini = document.createDocumentFragment();
-    const titanTip = { title: 'Storm Titan', sub: `Wave ${w}`, body: 'A boss ship with a health bar at the top of the screen. Leaking it ends the run.' };
+    const titanTip = { title: '风暴巨像', sub: `第 ${w} 波`, body: '屏幕顶部会显示独立血条的首领战舰，漏掉它将直接导致失败。' };
     if (titan) {
       // first in the compact strip, so it is never cut off
       const m = el('span', 'pv pv--mini pv--titan');
-      m.innerHTML = `<span class="pv__skull">${icon('skull')}</span><span class="pv__n">Titan</span>`;
+      m.innerHTML = `<span class="pv__skull">${icon('skull')}</span><span class="pv__n">巨像</span>`;
       m._tip = titanTip;
       mini.appendChild(m);
     }
@@ -1469,9 +1469,9 @@ export class UI {
       const tip = this._enemyTip(g, def, name, fresh);
       const d = el('div', `pv${fresh ? ' pv--new' : ''}`);
       d.tabIndex = 0;
-      d.setAttribute('aria-label', `${g.count} ${tip.title}. ${tip.body}`);
+      d.setAttribute('aria-label', `${g.count} 个${tip.title}。${tip.body}`);
       d._tip = tip;
-      d.innerHTML = `<canvas></canvas><span class="pv__n">${short(g.count)}</span>${badges ? `<span class="pv__mods">${badges}</span>` : ''}${fresh ? '<span class="pv__new">New</span>' : ''}`;
+      d.innerHTML = `<canvas></canvas><span class="pv__n">${short(g.count)}</span>${badges ? `<span class="pv__mods">${badges}</span>` : ''}${fresh ? '<span class="pv__new">新</span>' : ''}`;
       this.game.icons.enemy(d.querySelector('canvas'), g.type, 30, g.mods);
       frag.appendChild(d);
       const m = el('span', `pv pv--mini${fresh ? ' pv--new' : ''}`);
@@ -1484,11 +1484,11 @@ export class UI {
       const d = el('div', 'pv pv--titan');
       d.tabIndex = 0;
       d._tip = titanTip;
-      d.setAttribute('aria-label', 'Storm Titan');
-      d.innerHTML = `<span class="pv__skull">${icon('skull')}</span><span class="pv__n">Titan</span>`;
+      d.setAttribute('aria-label', '风暴巨像');
+      d.innerHTML = `<span class="pv__skull">${icon('skull')}</span><span class="pv__n">巨像</span>`;
       frag.appendChild(d);
     }
-    if (!items.length && !titan) frag.appendChild(el('div', 'preview__empty', 'Scanning the storm'));
+    if (!items.length && !titan) frag.appendChild(el('div', 'preview__empty', '正在扫描风暴动向'));
     this.$previewList.replaceChildren(frag);
     this.$miniList.replaceChildren(mini);
     this._fitMini();
@@ -1497,15 +1497,15 @@ export class UI {
   /** Tooltip text for one entry of the wave preview. */
   _enemyTip(g, def, name, fresh) {
     const lines = [];
-    if (g.mods.phantom) lines.push('Phantom: only towers with detection can target it.');
-    if (g.mods.nanite) lines.push('Nanite: regrows a grade after 3 s without damage.');
-    if (g.mods.plated) lines.push('Plated: double shell HP.');
-    if (g.mods.scout) lines.push('Scout: an empty hold and a light hull.');
+    if (g.mods.phantom) lines.push('幻影：只有具备侦测能力的防御塔才能锁定它。');
+    if (g.mods.nanite) lines.push('纳米：脱离受击 3 秒后再生一级外壳。');
+    if (g.mods.plated) lines.push('重甲：外层外壳拥有双倍生命值。');
+    if (g.mods.scout) lines.push('侦察型：轻量化船体，不携带陨石货舱。');
     const imm = (def?.immune || []).map((t) => dtypeLabel(t));
-    if (imm.length) lines.push(`Immune to ${imm.join(' and ')}.`);
-    if (!lines.length) lines.push(def?.kind === 'ship' ? 'A ship. It cracks open and spills its cargo.' : 'No immunities.');
-    const mods = [g.mods.phantom ? 'Phantom' : '', g.mods.nanite ? 'Nanite' : '', g.mods.plated ? 'Plated' : ''].filter(Boolean).join(' ');
-    return { title: `${mods ? mods + ' ' : ''}${name}`, sub: `${int(g.count)} in the next wave${fresh ? '. New threat' : ''}`, body: lines.join(' ') };
+    if (imm.length) lines.push(`免疫${imm.join('和')}伤害。`);
+    if (!lines.length) lines.push(def?.kind === 'ship' ? '战舰单位：击毁后会裂开并倾泻内部陨石。' : '无特殊免疫。');
+    const mods = [g.mods.phantom ? '幻影' : '', g.mods.nanite ? '纳米' : '', g.mods.plated ? '重甲' : ''].filter(Boolean).join('·');
+    return { title: `${mods ? mods + ' ' : ''}${name}`, sub: `下一波共 ${int(g.count)} 个${fresh ? ' · 新威胁' : ''}`, body: lines.join(' ') };
   }
 
   /** Marks a full ability bar as scrollable (its edges fade to show there is more). */
@@ -1589,7 +1589,7 @@ export class UI {
       const n = a.towerIds?.length || 0;
       setText(r.count, n > 1 ? `x${n}` : '');
       setText(r.cd, a.ready || !(a.cd > 0) ? '' : String(Math.ceil(a.cd)));
-      setAttr(r.el, 'aria-label', `${clean(a.name || a.id)}${usable ? ', ready' : a.ready ? ', ready when the next wave starts' : ', cooling down'}${i < 9 && !this.game.isTouch ? `. Hotkey ${i + 1}` : ''}`);
+      setAttr(r.el, 'aria-label', `${clean(a.name || a.id)}${usable ? '，已就绪' : a.ready ? '，下一波开始后可用' : '，冷却中'}${i < 9 && !this.game.isTouch ? `。快捷键 ${i + 1}` : ''}`);
       setAttr(r.el, 'aria-disabled', usable ? null : 'true');
     }
   }
@@ -1606,14 +1606,14 @@ export class UI {
     const t = s.titan;
     setHidden(this.$titan, !t);
     if (!t) return;
-    setText(this.$titanName, clean(t.name || 'Storm Titan'));
+    setText(this.$titanName, clean(t.name || '风暴巨像'));
     const hpFrac = t.maxHp > 0 ? Math.max(0, t.hp / t.maxHp) : 0;
     setVar(this.$titanHp, '--fill', hpFrac.toFixed(4));
     const sh = t.maxShield > 0 ? Math.max(0, (t.shield || 0) / t.maxShield) : 0;
     setVar(this.$titanShield, '--fill', sh.toFixed(4));
     setHidden(this.$titanShield, !(t.maxShield > 0));
     setHidden(this.$titanShieldIco, !(t.maxShield > 0 && t.shield > 0) || !this.$titanShieldIco.firstElementChild);
-    setText(this.$titanNum, `${short(Math.max(0, t.hp))} / ${short(t.maxHp)}${t.maxShield > 0 && t.shield > 0 ? `  +${short(t.shield)} shield` : ''}`);
+    setText(this.$titanNum, `${short(Math.max(0, t.hp))} / ${short(t.maxHp)}${t.maxShield > 0 && t.shield > 0 ? `  +${short(t.shield)} 护盾` : ''}`);
   }
 
   _updateGhostTag() {
@@ -1798,10 +1798,10 @@ export class UI {
     const key = this.game.isTouch ? '' : hero ? (this.game.heroHotkey ? 'U' : '') : (def.hotkey || '').toUpperCase();
     const facts = [];
     if (dt) facts.push(`<span class="chip chip--dtype" style="--chip:var(--dt-${dt.toLowerCase()}, #9fb0cf)">${esc(dtypeLabel(dt))}</span>`);
-    if (range === Infinity || Number.isFinite(range)) facts.push(`<span class="tip__fact">Range ${range >= 5000 ? 'global' : int(range)}</span>`);
+    if (range === Infinity || Number.isFinite(range)) facts.push(`<span class="tip__fact">射程 ${range >= 5000 ? '全图' : int(range)}</span>`);
     const aura = def.base?.aura?.radius;
-    if (Number.isFinite(aura) && aura > 0) facts.push(`<span class="tip__fact">Aura ${int(aura)}</span>`);
-    if (det) facts.push('<span class="tip__fact tip__fact--det">Detection</span>');
+    if (Number.isFinite(aura) && aura > 0) facts.push(`<span class="tip__fact">光环 ${int(aura)}</span>`);
+    if (det) facts.push('<span class="tip__fact tip__fact--det">侦测</span>');
     const deployed = hero && this._heroTower();
     const html = `
       <div class="tip__head"><span class="tip__name">${esc(def.name)}</span>${key ? `<kbd>${esc(key)}</kbd>` : ''}</div>
@@ -1817,12 +1817,12 @@ export class UI {
     if (!d) return;
     const { a, i } = d;
     const usable = !!a.ready && a.usable !== false;
-    const state = usable ? 'Ready' : a.ready ? 'Ready. Use it during a wave' : a.cd > 0 ? `Recharging, ${Math.ceil(a.cd)} s` : 'Recharging';
+    const state = usable ? '已就绪' : a.ready ? '已就绪，请在波次进行中使用' : a.cd > 0 ? `冷却中，剩余 ${Math.ceil(a.cd)} 秒` : '冷却中';
     const n = a.towerIds?.length || 0;
     const key = i < 9 && !this.game.isTouch ? `<kbd>${i + 1}</kbd>` : '';
     const html = `
       <div class="tip__head"><span class="tip__name">${esc(clean(a.name || a.id))}</span>${key}</div>
-      <div class="tip__sub${usable ? ' tip__sub--ok' : ''}">${esc(state)}${n > 1 ? `. ${n} towers share it` : ''}</div>
+      <div class="tip__sub${usable ? ' tip__sub--ok' : ''}">${esc(state)}${n > 1 ? ` · ${n} 座防御塔共享` : ''}</div>
       ${a.desc ? `<p class="tip__blurb">${esc(clean(a.desc))}</p>` : ''}`;
     const side = this.app.classList.contains('is-short') && this.game.layout === 'compact' ? 'left' : 'auto';
     this._placeTip(html, b, side, 'ab:' + a.id, touch);

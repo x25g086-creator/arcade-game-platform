@@ -49,13 +49,13 @@ export function clock(sec) {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
 
-/** Long durations for lifetime totals: "3h 12m", "45m", "20s". */
+/** Long durations for lifetime totals: "3小时12分", "45分", "20秒". */
 export function duration(sec) {
   sec = Math.max(0, Math.floor(sec || 0));
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
-  if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
-  if (m > 0) return `${m}m`;
-  return `${sec}s`;
+  if (h > 0) return `${h}小时${String(m).padStart(2, '0')}分`;
+  if (m > 0) return `${m}分`;
+  return `${sec}秒`;
 }
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -67,22 +67,22 @@ export function esc(s) {
 const EM_DASH = new RegExp('\\s*' + String.fromCharCode(0x2014) + '\\s*', 'g');
 const EN_DASH = new RegExp('\\s*' + String.fromCharCode(0x2013) + '\\s*', 'g');
 export function clean(s) {
-  return String(s ?? '').replace(EM_DASH, ', ').replace(EN_DASH, ' to ');
+  return String(s ?? '').replace(EM_DASH, '，').replace(EN_DASH, ' 至 ');
 }
 
 // ---- damage types ----------------------------------------------------------------
 
 export const DTYPE_INFO = {
-  KINETIC: { label: 'Kinetic', color: '#c9d4e6', blurb: 'Bullets, shards and slugs. Cannot hurt Iron or frozen targets.' },
-  BLAST:   { label: 'Blast',   color: '#ff9f43', blurb: 'Missiles, bombs and shells. Cannot hurt Magma.' },
-  THERMAL: { label: 'Thermal', color: '#ff5e5e', blurb: 'Lasers, fire and burn. Cannot hurt Prism.' },
-  CRYO:    { label: 'Cryo',    color: '#7fdcff', blurb: 'Freeze pulses and cryo shots. Cannot hurt or freeze Comets and Geodes.' },
-  ENERGY:  { label: 'Energy',  color: '#c58bff', blurb: 'Tesla arcs and ball lightning. Cannot hurt Prism.' },
-  VOID:    { label: 'Void',    color: '#ff5fd2', blurb: 'Rare, high tier only. Damages everything.' },
+  KINETIC: { label: '动能', color: '#c9d4e6', blurb: '子弹、弹片与重弹头。无法伤害铁质或冰冻目标。' },
+  BLAST:   { label: '爆破', color: '#ff9f43', blurb: '导弹、炸弹与炮弹。无法伤害熔岩陨石。' },
+  THERMAL: { label: '热能', color: '#ff5e5e', blurb: '激光、火焰与灼烧。无法伤害棱镜陨石。' },
+  CRYO:    { label: '低温', color: '#7fdcff', blurb: '冰冻脉冲与冷冻弹。无法伤害或冻结彗星与晶洞陨石。' },
+  ENERGY:  { label: '能量', color: '#c58bff', blurb: '特斯拉电弧与球状闪电。无法伤害棱镜陨石。' },
+  VOID:    { label: '虚空', color: '#ff5fd2', blurb: '稀有高阶属性，可对一切目标造成伤害。' },
 };
 
 export function dtypeLabel(t) {
-  return DTYPE_INFO[t]?.label || (t ? String(t).charAt(0) + String(t).slice(1).toLowerCase() : 'None');
+  return DTYPE_INFO[t]?.label || (t ? String(t).charAt(0) + String(t).slice(1).toLowerCase() : '无');
 }
 
 /** HTML chip for a damage type. */
@@ -93,8 +93,8 @@ export function dtypeChip(t, extraClass = '') {
 }
 
 export const TARGET_LABELS = {
-  first: 'First', last: 'Last', strong: 'Strong', close: 'Close', weak: 'Weak', far: 'Far',
-  ships: 'Ships', ship: 'Ships', manual: 'Manual', lock: 'Lock', random: 'Random', smart: 'Smart',
+  first: '最前', last: '最后', strong: '最强', close: '最近', weak: '最弱', far: '最远',
+  ships: '战舰', ship: '战舰', manual: '手动', lock: '锁定', random: '随机', smart: '智能',
 };
 export function targetLabel(mode) {
   return TARGET_LABELS[mode] || String(mode || '').replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -172,27 +172,27 @@ export function credits(n, cls = '') {
 
 /** Plain text credits for aria labels. */
 export function creditsText(n) {
-  return `${money(n)} credits`;
+  return `${money(n)} 信用点`;
 }
 
 /** Turns an engine reason code or sentence into a short player-facing line. */
 export function friendlyReason(r) {
-  if (!r) return 'Not available';
+  if (!r) return '不可用';
   const s = String(r);
   const k = s.toLowerCase();
-  if (/cash|credit|fund|afford|money|cost/.test(k) && !/\s{1}.*\s/.test(s)) return 'Not enough credits';
-  if (/^(path|channel|onpath|on_path)$/.test(k)) return 'Too close to the channel';
-  if (/^(overlap|tower|towers|occupied|collide|collision)$/.test(k)) return 'Too close to another tower';
-  if (/^(blocker|blocked|rock|crater|terrain)$/.test(k)) return 'Blocked terrain';
-  if (/^(bounds|outside|edge|oob)$/.test(k)) return 'Outside the build zone';
-  if (/^(cap|limit|max|rigcap|rig_cap)$/.test(k)) return 'Limit reached';
-  if (/^(hero|herolimit|commander)$/.test(k)) return 'Commander already deployed';
-  if (/^(phase|busy|spawning|wave)$/.test(k)) return 'Not right now';
-  if (/^(maxed|max_tier)$/.test(k)) return 'Path maxed';
-  if (/^(locked|crosspath)$/.test(k)) return 'Path locked';
-  if (/^(t5|tier5|t5owned)$/.test(k)) return 'Tier 5 owned elsewhere';
-  if (/^(unaffordable|nocash|no_cash|cash)$/.test(k)) return 'Not enough credits';
-  if (/^(unknown|invalid|notfound|not_found)$/.test(k)) return 'Not available';
+  if (/cash|credit|fund|afford|money|cost/.test(k) && !/\s{1}.*\s/.test(s)) return '信用点不足';
+  if (/^(path|channel|onpath|on_path)$/.test(k)) return '距离航道过近';
+  if (/^(overlap|tower|towers|occupied|collide|collision)$/.test(k)) return '距离其他防御塔过近';
+  if (/^(blocker|blocked|rock|crater|terrain)$/.test(k)) return '地形受阻';
+  if (/^(bounds|outside|edge|oob)$/.test(k)) return '超出建造区域';
+  if (/^(cap|limit|max|rigcap|rig_cap)$/.test(k)) return '已达数量上限';
+  if (/^(hero|herolimit|commander)$/.test(k)) return '指挥官已部署';
+  if (/^(phase|busy|spawning|wave)$/.test(k)) return '当前无法操作';
+  if (/^(maxed|max_tier)$/.test(k)) return '该路线已满级';
+  if (/^(locked|crosspath)$/.test(k)) return '路线已锁定';
+  if (/^(t5|tier5|t5owned)$/.test(k)) return '其他防御塔已拥有 5 级';
+  if (/^(unaffordable|nocash|no_cash|cash)$/.test(k)) return '信用点不足';
+  if (/^(unknown|invalid|notfound|not_found)$/.test(k)) return '不可用';
   // already a sentence from the engine: make sure it reads like product copy
   const t = clean(s).trim();
   return t.charAt(0).toUpperCase() + t.slice(1);
