@@ -176,7 +176,29 @@ canvas { background: #020617; border: 2px solid #334155; border-radius: 6px; max
   }
 }
 
-.pad-left, .pad-right {
+/* 左侧标准十字方向键布局 */
+.pad-left {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(2, 52px);
+  grid-template-areas:
+    ". up ."
+    "left down right";
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.pad-left .v-btn {
+  width: 52px;
+  height: 52px;
+}
+
+.pad-left .d-up { grid-area: up; }
+.pad-left .d-left { grid-area: left; }
+.pad-left .d-down { grid-area: down; }
+.pad-left .d-right { grid-area: right; }
+
+.pad-right {
   display: flex;
   gap: 12px;
   pointer-events: auto;
