@@ -13,24 +13,25 @@
     <div class="nav-left">
       <div class="brand">🎮 Arcade Cloud</div>
       <nav class="nav-links">
-        <button class="nav-btn active" data-view="lobby">🕹️ ゲームロビー</button>
-        <button class="nav-btn" data-view="about">📖 システム概要</button>
-        <a href="https://x25g086-creator.github.io/calendar-app/" class="calendar-link-btn" style="text-decoration:none;">📅 カレンダーへ戻る</a>
+        <button class="nav-btn active" data-view="lobby" data-i18n="nav_lobby">🕹️ ゲームロビー</button>
+        <button class="nav-btn" data-view="about" data-i18n="nav_about">📖 システム概要</button>
+        <a href="https://x25g086-creator.github.io/calendar-app/" class="calendar-link-btn" style="text-decoration:none;" data-i18n="nav_calendar">📅 カレンダーへ戻る</a>
       </nav>
     </div>
 
     <div class="user-area">
-      <span class="user-name" style="color:#4ade80;">● フリープレイモード</span>
+      <button id="lang-toggle-btn" class="lang-toggle-btn" title="言語切替 / 切换语言">🌐 中文</button>
+      <span class="user-name" style="color:#4ade80;" data-i18n="mode_freeplay">● フリープレイモード</span>
     </div>
   </header>
 
   <!-- 主视图：游戏大厅 -->
   <main id="view-lobby" class="main-layout">
     <aside class="card">
-      <div class="sidebar-title">ゲームカタログ</div>
+      <div class="sidebar-title" data-i18n="catalog_title">ゲームカタログ</div>
       <ul class="menu-list" id="game-catalog-list">
-        <li class="menu-item active" data-game="td">🏰 キングダム・ディフェンス (SHARDSTORM)</li>
-        <li class="menu-item" data-game="mario">🍄 スーパーマリオ</li>
+        <li class="menu-item active" data-game="td" data-i18n="menu_td">🏰 キングダム・ディフェンス (SHARDSTORM)</li>
+        <li class="menu-item" data-game="mario" data-i18n="menu_mario">🍄 スーパーマリオ</li>
       </ul>
     </aside>
 
@@ -38,7 +39,7 @@
       <div class="stage-header" style="flex-wrap:wrap; gap:8px;">
         <h2 id="stage-game-title" style="font-size:1.15rem; margin:0;">🏰 キングダム・ディフェンス (SHARDSTORM)</h2>
         <div style="display:flex; gap:8px; flex-shrink:0;">
-          <button id="start-external-btn" class="primary">▶ ゲーム開始</button>
+          <button id="start-external-btn" class="primary" data-i18n="btn_start">▶ ゲーム開始</button>
         </div>
       </div>
 
@@ -46,7 +47,7 @@
       <div id="external-preview-box" style="width:100%; height:400px; background:#070b14; border:1px solid #1e293b; border-radius:8px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:24px; margin:8px 0;">
         <div id="preview-icon" style="font-size:3.5rem; margin-bottom:12px;">🏰</div>
         <h3 id="preview-title" style="margin:0 0 16px 0; color:#f8fafc;">キングダム・ディフェンス (SHARDSTORM)</h3>
-        <button id="preview-center-start-btn" class="primary" style="padding:10px 24px; font-size:0.95rem;">▶ ゲーム開始（全画面）</button>
+        <button id="preview-center-start-btn" class="primary" style="padding:10px 24px; font-size:0.95rem;" data-i18n="btn_start_full">▶ ゲーム開始（全画面）</button>
       </div>
 
       <div id="controls-hint" class="controls-hint">
@@ -56,19 +57,19 @@
 
     <aside class="card">
       <div class="rank-header">
-        <h3>🏆 ランキング</h3>
-        <button id="refresh-lb-btn" class="secondary" style="padding:4px 10px; font-size:0.8rem;">更新</button>
+        <h3 data-i18n="rank_title">🏆 ランキング</h3>
+        <button id="refresh-lb-btn" class="secondary" style="padding:4px 10px; font-size:0.8rem;" data-i18n="btn_refresh">更新</button>
       </div>
       <ul id="leaderboard-list" class="rank-list">
-        <li class="rank-item"><span>フリープレイ中</span></li>
+        <li class="rank-item"><span data-i18n="rank_freeplay">フリープレイ中</span></li>
       </ul>
     </aside>
   </main>
 
   <!-- 视图 2：系统概要 -->
   <section id="view-about" class="card hidden" style="max-width:900px; margin:24px auto; width:92%;">
-    <h2>📖 システム概要</h2>
-    <p style="margin-top:10px; color:var(--muted); font-size:0.92rem;">
+    <h2 data-i18n="about_title">📖 システム概要</h2>
+    <p style="margin-top:10px; color:var(--muted); font-size:0.92rem;" data-i18n="about_desc">
       ブラウザのみで動作するクラウドアーケードプラットフォーム。ログイン不要で厳選された名作ゲームをすぐにプレイできます。
     </p>
   </section>
@@ -81,9 +82,9 @@
         <span id="fs-game-hint" style="color:#94a3b8; font-size:0.82rem;">マウスでタワー建設・アップグレード</span>
       </div>
       <div style="display:flex; gap:8px;">
-        <button id="fs-native-btn" class="secondary" style="padding:5px 12px; font-size:0.85rem;">⛶ モニター全画面</button>
-        <button id="fs-reload-btn" class="primary" style="padding:5px 12px; font-size:0.85rem;">🔄 リセット</button>
-        <button id="fs-close-btn" class="danger" style="padding:5px 12px; font-size:0.85rem;">✕ ロビーへ戻る</button>
+        <button id="fs-native-btn" class="secondary" style="padding:5px 12px; font-size:0.85rem;" data-i18n="fs_native">⛶ モニター全画面</button>
+        <button id="fs-reload-btn" class="primary" style="padding:5px 12px; font-size:0.85rem;" data-i18n="fs_reload">🔄 リセット</button>
+        <button id="fs-close-btn" class="danger" style="padding:5px 12px; font-size:0.85rem;" data-i18n="fs_close">✕ ロビーへ戻る</button>
       </div>
     </div>
 
@@ -132,29 +133,109 @@
       const fsNativeBtn = document.getElementById('fs-native-btn');
       const fsReloadBtn = document.getElementById('fs-reload-btn');
       const fsCloseBtn = document.getElementById('fs-close-btn');
+      const langToggleBtn = document.getElementById('lang-toggle-btn');
 
       let currentSelectedGame = 'td';
+      let currentLang = localStorage.getItem('arcade_lang') || 'ja';
+
+      // === 主页面 中/日 双语字典 ===
+      const uiI18n = {
+        ja: {
+          nav_lobby: '🕹️ ゲームロビー',
+          nav_about: '📖 システム概要',
+          nav_calendar: '📅 カレンダーへ戻る',
+          mode_freeplay: '● フリープレイモード',
+          catalog_title: 'ゲームカタログ',
+          menu_td: '🏰 キングダム・ディフェンス (SHARDSTORM)',
+          menu_mario: '🍄 スーパーマリオ',
+          btn_start: '▶ ゲーム開始',
+          btn_start_full: '▶ ゲーム開始（全画面）',
+          rank_title: '🏆 ランキング',
+          btn_refresh: '更新',
+          rank_freeplay: 'フリープレイ中',
+          about_title: '📖 システム概要',
+          about_desc: 'ブラウザのみで動作するクラウドアーケードプラットフォーム。ログイン不要で厳選された名作ゲームをすぐにプレイできます。',
+          fs_native: '⛶ モニター全画面',
+          fs_reload: '🔄 リセット',
+          fs_close: '✕ ロビーへ戻る',
+          toggle_label: '🌐 中文'
+        },
+        zh: {
+          nav_lobby: '🕹️ 游戏大厅',
+          nav_about: '📖 系统概要',
+          nav_calendar: '📅 返回日历',
+          mode_freeplay: '● 自由游玩模式',
+          catalog_title: '游戏目录',
+          menu_td: '🏰 王国保卫战 (SHARDSTORM)',
+          menu_mario: '🍄 超级马里奥',
+          btn_start: '▶ 开始游戏',
+          btn_start_full: '▶ 开始游戏（全屏）',
+          rank_title: '🏆 排行榜',
+          btn_refresh: '刷新',
+          rank_freeplay: '自由游玩中',
+          about_title: '📖 系统概要',
+          about_desc: '纯浏览器运行的云端街机平台。无需登录即可随时畅玩精选经典游戏。',
+          fs_native: '⛶ 显示器全屏',
+          fs_reload: '🔄 重新开始',
+          fs_close: '✕ 返回大厅',
+          toggle_label: '🌐 日本語'
+        }
+      };
 
       const gameConfigs = {
         td: {
           icon: '🏰',
-          title: '🏰 キングダム・ディフェンス (SHARDSTORM)',
-          shortTitle: 'キングダム・ディフェンス (SHARDSTORM)',
-          hint: '操作方法：マウスでタワー建設・アップグレード / 戦略的に防衛線を構築せよ',
-          src: './shardstorm-main/index.html'
+          src: './shardstorm-main/index.html',
+          ja: {
+            title: '🏰 キングダム・ディフェンス (SHARDSTORM)',
+            shortTitle: 'キングダム・ディフェンス (SHARDSTORM)',
+            hint: '操作方法：マウスでタワー建設・アップグレード / 戦略的に防衛線を構築せよ'
+          },
+          zh: {
+            title: '🏰 王国保卫战 (SHARDSTORM)',
+            shortTitle: '王国保卫战 (SHARDSTORM)',
+            hint: '操作方法：鼠标点击建造与升级防御塔 / 合理布局构建防线'
+          }
         },
         mario: {
           icon: '🍄',
-          title: '🍄 スーパーマリオ (Super Mario)',
-          shortTitle: 'スーパーマリオ (Super Mario)',
-          hint: '操作方法：S スタート・ジャンプ / ← → 移動 / A ダッシュ・ファイア',
-          src: './mario/main.html'
+          src: './mario/main.html',
+          ja: {
+            title: '🍄 スーパーマリオ (Super Mario)',
+            shortTitle: 'スーパーマリオ (Super Mario)',
+            hint: '操作方法：S スタート・ジャンプ / ← → 移動 / A ダッシュ・ファイア'
+          },
+          zh: {
+            title: '🍄 超级马里奥 (Super Mario)',
+            shortTitle: '超级马里奥 (Super Mario)',
+            hint: '操作方法：S 开始・跳跃 / ← → 移动 / A 冲刺・发射火球'
+          }
         }
       };
 
+      function applyLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem('arcade_lang', lang);
+        document.documentElement.lang = lang;
+
+        const dict = uiI18n[lang];
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.dataset.i18n;
+          if (dict[key]) el.textContent = dict[key];
+        });
+
+        langToggleBtn.textContent = dict.toggle_label;
+
+        // 同步更新当前选中游戏的标题与操作提示
+        selectGameInLobby(currentSelectedGame);
+      }
+
+      langToggleBtn.addEventListener('click', function() {
+        applyLanguage(currentLang === 'ja' ? 'zh' : 'ja');
+      });
+
       // === 塔防游戏 (SHARDSTORM) 全面简体中文化字典 ===
       const tdZhDict = {
-        // 主菜单与开始界面
         "SHARDSTORM": "星陨塔防 SHARDSTORM",
         "PLAY": "开始游戏",
         "CONTINUE": "继续游戏",
@@ -179,8 +260,6 @@
         "One long winding channel. A good place to learn the storm.": "一条漫长蜿蜒的通道，非常适合熟悉星陨风暴的节奏。",
         "BEST": "最高纪录",
         "No record yet": "暂无记录",
-
-        // 难度选择
         "CADET": "新兵难度",
         "Cheaper towers and a sturdy Core. A good first storm.": "防御塔造价更低，核心耐久更高，适合初次体验。",
         "15% CHEAPER": "造价降低 15%",
@@ -194,8 +273,6 @@
         "A single leak ends the run. Towers cost the most.": "漏掉任意一个敌人即宣告失败，防御塔造价最高。",
         "20% PRICIER": "造价增加 20%",
         "CORE": "核心耐久",
-
-        // 指挥官选择
         "COMMANDER": "指挥官",
         "One per run. Levels up automatically as waves fall.": "每局可选一位指挥官，随波次推进自动升级。",
         "No commander": "无指挥官",
@@ -207,8 +284,6 @@
         "Brick": "布里克",
         "Heavy mech with a BLAST cannon that cracks ships.": "重型机甲，配备重炮可轰碎敌方装甲舰艇。",
         "Starting a new run replaces your saved run.": "开始新战役将覆盖当前的自动存档。",
-
-        // 战斗内界面、防御塔与操作
         "PAUSE": "暂停",
         "RESUME": "继续游戏",
         "RESTART": "重新开始",
@@ -233,8 +308,6 @@
         "STRONG": "最强敌人",
         "WEAK": "最弱敌人",
         "CLOSE": "最近敌人",
-
-        // 设置界面
         "AUDIO": "音频设置",
         "Sound effects": "音效音量",
         "Music": "背景音乐",
@@ -292,27 +365,31 @@
         const cfg = gameConfigs[gameKey];
         if (!cfg) return;
         currentSelectedGame = gameKey;
+        const langData = cfg[currentLang] || cfg.ja;
 
         catalogItems.forEach(item => {
           item.classList.toggle('active', item.dataset.game === gameKey);
         });
 
-        stageTitle.textContent = cfg.title;
-        controlsHint.textContent = cfg.hint;
+        stageTitle.textContent = langData.title;
+        controlsHint.textContent = langData.hint;
         previewIcon.textContent = cfg.icon;
-        previewTitle.textContent = cfg.shortTitle;
+        previewTitle.textContent = langData.shortTitle;
+        fsTitle.textContent = langData.title;
+        fsHint.textContent = langData.hint;
       }
 
       function launchSelectedExternalGame() {
         const cfg = gameConfigs[currentSelectedGame];
         if (!cfg) return;
+        const langData = cfg[currentLang] || cfg.ja;
 
         if (fsFrame.dataset.zhTimer) {
           clearInterval(Number(fsFrame.dataset.zhTimer));
         }
 
-        fsTitle.textContent = cfg.title;
-        fsHint.textContent = cfg.hint;
+        fsTitle.textContent = langData.title;
+        fsHint.textContent = langData.hint;
         overlay.style.display = 'flex';
         document.body.style.overflow = 'hidden';
 
@@ -373,6 +450,9 @@
       });
 
       fsCloseBtn.addEventListener('click', closeFullscreenGame);
+
+      // 初始化语言状态（默认日文，刷新页面后保留上次选择）
+      applyLanguage(currentLang);
     })();
   </script>
 </body>
