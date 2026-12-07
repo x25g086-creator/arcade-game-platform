@@ -1,13 +1,4 @@
 // Laser Array: continuous THERMAL beam that ramps up the longer it holds one target.
-// Pure data plus pure behavior functions.
-// Prices follow docs/ECONOMY.md 2.4 for base b = 1100:
-//   T1 440..1320, T2 880..2750, T3 2200..8800, T4 8800..33000, T5 44000..165000.
-//
-// THERMAL hits Iron, Magma, Comets, Geodes and frozen meteors; Prism meteors are immune.
-// Answers: Focus (path B) adds detection at T2; Plasma (path C) switches to VOID at T3, which
-// hits every meteor type, and its lance (T4+) burns Phantom meteors caught on the line.
-// Beam shipDamage is added on every damage tick (tickRate: 0.1 s, 0.05 s from Prism Fork, 1/30 s
-// at Rainbow Lattice), so on the Focus path +1 shipDamage = +10 damage per second.
 
 const main = (s) => s.attacks.main;
 
@@ -21,12 +12,10 @@ function hurts(e, dtype, bypass) {
 
 function srcOf(atk) {
   const s = atk._src;
-  if (s && !s._norm) s._norm = true; // engine-normalized source: safe to pass to sim.damage
+  if (s && !s._norm) s._norm = true;
   return s;
 }
 
-// ------------------------------------------------------------------ Prism Split tint
-// Runs after the main beam each tick and paints the forks in spectrum colors.
 const RAINBOW = ['#ff4f5e', '#ffa23d', '#ffe14d', '#5dff8a', '#4cc9f0', '#6b8cff', '#c77dff', '#ff6ec7'];
 function tintUpdate(sim, tower) {
   const beams = tower.data.beams;
@@ -34,14 +23,6 @@ function tintUpdate(sim, tower) {
   for (let i = 0; i < beams.length; i++) beams[i].color = RAINBOW[i % RAINBOW.length];
 }
 
-// ------------------------------------------------------------------ Plasma Lance
-// From Plasma T4 the beam becomes a lance. The main attack stays an engine beam (it locks the
-// target, ramps and burns it, and bots and benches can value it); this companion attack runs
-// right after it, stretches the first `lines` beams (1: Prism Split forks stay plain beams, so
-// a Tri-Beam crosspath does not triple the lance) out to lineLength and burns every other enemy
-// on that line (up to `pierce` per tick, nearest first) at the beam's current ramp.
-// Per-wave scratch lives in tower.data._beam_lance (the engine deletes _beam_ keys when the
-// build phase starts, so saves and replays never see it).
 const hitBuf = [];
 function lanceUpdate(sim, tower, atk, dt) {
   const beam = tower.stats.attacks.main;
@@ -70,7 +51,6 @@ function lanceUpdate(sim, tower, atk, dt) {
       for (let i = 0; i < q.length; i++) {
         const e = q[i];
         if (e.dead || !hurts(e, beam.dtype, beam.bypass)) continue;
-        // enemies a beam already holds are burned by that beam, not by the lance line too
         let held = false;
         for (let j = 0; j < beams.length; j++) if (beams[j].targetId === e.id) { held = true; break; }
         if (held) continue;
@@ -94,12 +74,12 @@ function lanceUpdate(sim, tower, atk, dt) {
 
 export default {
   id: 'laser',
-  name: 'Laser Array',
+  name: '激光阵列',
   hotkey: 'a',
   cost: 1100,
   radius: 22,
-  blurb: 'A beam that burns hotter the longer it holds a target.',
-  desc: 'Fires a continuous THERMAL beam that ramps up to 2.5x damage while it stays on one target. Prism meteors are immune.',
+  blurb: '持续锁定同一目标时伤害不断攀升的高温光束。',
+  desc: '发射持续高温热能光束，锁定同一目标的时间越长伤害越高（最高提升至 2.5 倍）。棱镜陨石免疫热能伤害。',
   art: {
     sprite: 'tower_laser', rotates: true, color: '#ff5a4d', accent: '#e8eef7', shape: 'oct', barrels: 1,
     variant(levels) { return levels[0] >= 3 ? 1 : levels[1] >= 3 ? 2 : levels[2] >= 3 ? 3 : 0; },
@@ -120,44 +100,44 @@ export default {
   },
   paths: [
     {
-      name: 'Prism Split',
+      name: '棱镜分光',
       upgrades: [
-        { name: 'Beam Splitter', cost: 480, desc: 'Splits into 2 beams that lock onto different targets.',
+        { name: '光束分光器', cost: 480, desc: '分裂为 2 道激光束，可同时锁定不同目标。',
           apply(s) { main(s).beams += 1; } },
-        { name: 'Tri-Beam', cost: 900, desc: 'Fires 3 beams. Range +15.',
+        { name: '三联激光', cost: 900, desc: '同时发射 3 道激光束，射程 +15。',
           apply(s) { main(s).beams += 1; s.range += 15; } },
-        { name: 'Prism Fork', cost: 3600, desc: 'Fires 5 rainbow beams that deal 2.5 times the damage and land twice as many hits per second.',
+        { name: '棱镜分叉', cost: 3600, desc: '发射 5 道七彩激光束，基础伤害提升至 2.5 倍且每秒伤害频率翻倍。',
           apply(s) {
             const a = main(s);
             a.beams += 2; a.dps *= 2.5; a.width = 5; a.tickRate = 0.05;
             s.attacks.tint = { kind: 'custom', dtype: 'THERMAL', needsTarget: false, damage: 0, update: tintUpdate };
           } },
-        { name: 'Spectrum Array', cost: 9500, desc: 'Fires 6 beams that deal 3.5 times the damage and ramp up 50% faster.',
+        { name: '光谱阵列', cost: 9500, desc: '同时发射 6 道激光束，伤害提升至 3.5 倍且蓄能升温速度加快 50%。',
           apply(s) { const a = main(s); a.beams += 1; a.dps *= 3.5; a.ramp *= 1.5; } },
-        { name: 'Rainbow Lattice', cost: 48000, desc: 'Fires 8 beams that deal 7 times the damage, land 50% more hits per second and ramp up to 4x. Range +45.',
+        { name: '彩虹晶格', cost: 48000, desc: '发射 8 道激光束，伤害提升至 7 倍、伤害频率再提升 50%、最高蓄能倍率达 4 倍，射程 +45。',
           apply(s) { const a = main(s); a.beams += 2; a.dps *= 7; a.rampMax += 1.5; a.width = 4; a.tickRate = 1 / 30; s.range += 45; } },
       ],
     },
     {
-      name: 'Focus',
+      name: '聚能灼烧',
       upgrades: [
-        { name: 'Focusing Lens', cost: 450, desc: 'Ramps up 60% faster, to 3x damage.',
+        { name: '聚焦透镜', cost: 450, desc: '蓄能升温速度加快 60%，最高伤害倍率提升至 3 倍。',
           apply(s) { const a = main(s); a.ramp *= 1.6; a.rampMax += 0.5; } },
-        { name: 'Targeting Optics', cost: 880, desc: 'Detection: can target Phantom meteors. Range +25, and ramps up to 4x damage.',
+        { name: '瞄准光学镜', cost: 880, desc: '获得反隐侦测能力（可锁定幽灵隐形陨石），射程 +25，最高蓄能倍率提升至 4 倍。',
           apply(s) { s.detection = true; s.range += 25; main(s).rampMax += 1; } },
-        { name: 'Burning Focus', cost: 5000, desc: 'A focused beam that deals 2.2 times the damage, ramps up to 5x and deals 30 extra damage per second to ships.',
+        { name: '灼热聚焦', cost: 5000, desc: '高能聚焦光束基础伤害提升至 2.2 倍，最高蓄能倍率达 5 倍，且对战舰每秒额外造成 30 点伤害。',
           apply(s) {
             const a = main(s);
             a.dps *= 2.2; a.rampMax += 1; a.shipDamage = (a.shipDamage || 0) + 3;
             a.width = 8; a.rampWidth = true; a.color = '#ffc94d'; a.visual = 'focus';
           } },
-        { name: 'Solar Lance', cost: 16000, desc: 'Deals twice the damage, ramps 50% faster up to 8x and deals 180 extra damage per second to ships.',
+        { name: '烈阳长矛', cost: 16000, desc: '光束基础伤害翻倍，蓄能速度加快 50%（最高达 8 倍），对战舰每秒额外造成 180 点伤害。',
           apply(s) {
             const a = main(s);
             a.dps *= 2; a.ramp *= 1.5; a.rampMax += 3; a.shipDamage = (a.shipDamage || 0) + 15;
             a.width = 11; a.color = '#ffd76a';
           } },
-        { name: 'Sunspear', cost: 75000, desc: 'Deals triple damage, ramps twice as fast up to 14x and deals 1,500 extra damage per second to ships.',
+        { name: '恒星之枪', cost: 75000, desc: '光束基础伤害增至 3 倍，蓄能速度翻倍（最高达 14 倍），对战舰每秒额外造成 1,500 点毁灭性伤害。',
           apply(s) {
             const a = main(s);
             a.dps *= 3; a.ramp *= 2; a.rampMax += 6; a.shipDamage = (a.shipDamage || 0) + 132;
@@ -166,24 +146,24 @@ export default {
       ],
     },
     {
-      name: 'Plasma',
+      name: '虚空等离子',
       upgrades: [
-        { name: 'Hot Plasma', cost: 480, desc: 'Beam deals 35% more damage.',
+        { name: '高温等离子', cost: 480, desc: '激光束伤害提升 35%。',
           apply(s) { main(s).dps *= 1.35; } },
-        { name: 'Plasma Burn', cost: 1100, desc: 'Targets keep burning for 8 damage per second for 2 s after the beam moves on.',
+        { name: '等离子灼伤', cost: 1100, desc: '光束移开后，目标仍会持续燃烧 2 秒，每秒受到 8 点热能伤害。',
           apply(s) { const a = main(s); a.onHit = { ...(a.onHit || {}), burn: { dps: 8, t: 2 } }; } },
-        { name: 'Void Plasma', cost: 2800, desc: 'Beam switches to VOID damage, which hits every meteor type including Prism, and deals 4 times the damage.',
+        { name: '虚空等离子', cost: 2800, desc: '光束转化为虚空伤害（可击伤包括棱镜陨石在内的所有陨石），且基础伤害提升至 4 倍。',
           apply(s) {
             const a = main(s);
             a.dtype = 'VOID'; a.dps *= 4; a.width = 7; a.color = '#b56bff'; a.visual = 'void';
           } },
-        { name: 'Plasma Lance', cost: 8800, desc: 'The main beam becomes a lance that deals 2.8 times the damage and also burns up to 15 enemies along its length, Phantoms included.',
+        { name: '等离子光矛', cost: 8800, desc: '主光束延长为穿透光矛，伤害提升至 2.8 倍并同时灼烧沿途最多 15 个敌人（含幽灵隐形目标）。',
           apply(s) {
             const a = main(s);
             a.dps *= 2.8; a.width = 9; a.rampWidth = true; a.color = '#c77dff'; a.visual = 'lance';
             s.attacks.lance = { kind: 'custom', dtype: 'VOID', needsTarget: false, damage: 0, pierce: 15, lineLength: s.range + 50, hitWidth: 10, update: lanceUpdate };
           } },
-        { name: 'Singularity Lance', cost: 48000, desc: 'A 1,100-unit lance that deals 4 times the damage, ramps twice as fast up to 5x and burns up to 50 enemies along it.',
+        { name: '奇点光矛', cost: 48000, desc: '射出长达 1,100 单位的奇点光矛，伤害提升至 4 倍、蓄能速度翻倍（最高 5 倍），同时灼烧沿途最多 50 个敌人。',
           apply(s) {
             const a = main(s), l = s.attacks.lance;
             a.dps *= 4; a.rampMax = Math.max(5, a.rampMax + 1.5); a.ramp *= 2; a.width = 16;

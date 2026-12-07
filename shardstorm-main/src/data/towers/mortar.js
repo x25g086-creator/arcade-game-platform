@@ -1,30 +1,16 @@
-// Orbital Mortar: BLAST shells on a chosen ground point anywhere on the map. Pure data.
-// Prices follow docs/ECONOMY.md 2.4 for base b = 650:
-//   T1 260..780, T2 520..1625, T3 1300..5200, T4 5200..19500, T5 26000..97500.
-//
-// The main attack is the engine's `mortar` kind (aim = tower.aim, default the nearest channel
-// point). Burning ground (Incendiary T3+) and aftershocks (Big Shell T4+) come from a `custom` attack
-// ("fx") that runs right after `main` in the same tick: it spots the shells `main` just fired
-// (the tail of sim.state.projectiles, still at prog 0) and acts where they land. Its state lives
-// in tower.data._field_* so the engine clears it with the rest of the field state when a wave
-// ends (saves never carry it, so loaded runs stay identical to live ones).
+// Orbital Mortar: BLAST shells on a chosen ground point anywhere on the map.
 
 const TAU = Math.PI * 2;
 const main = (s) => s.attacks.main;
 const splash = (s) => s.attacks.main.splash;
 const addOnHit = (sp, fx) => { sp.onHit = { ...(sp.onHit || {}), ...fx }; };
 
-// Remaining mass of an enemy (shell + children + Titan shield).
 const massOf = (e) => e.hp + (e.childMass || 0) + (e.titan ? e.titan.shield : 0);
 const onScreen = (e) => e.x > 0 && e.x < 1500 && e.y > 0 && e.y < 1000;
 const blastOk = (e, bypass) => e.def.immune.indexOf('BLAST') < 0 || (bypass && bypass.indexOf('BLAST') >= 0);
 
-// ------------------------------------------------------------------------------------------
-// Shell effects: burning ground and aftershocks
-// ------------------------------------------------------------------------------------------
-
-const PATCH_TICK = 0.25;       // seconds between burning ground ticks
-const MAX_PATCHES = 16;        // per tower (oldest burns out first)
+const PATCH_TICK = 0.25;
+const MAX_PATCHES = 16;
 
 function fxState(t) {
   let d = t.data._field_shellfx;
@@ -36,7 +22,6 @@ function shellFx(sim, t, a, dt) {
   const st = sim.state;
   const now = st.time;
   const d = fxState(t);
-  // Shells `main` fired this tick sit at the end of the projectile list with prog 0.
   const projs = st.projectiles;
   for (let i = projs.length - 1; i >= 0; i--) {
     const p = projs[i];
@@ -88,7 +73,6 @@ function burnGround(sim, t, a, d, dt) {
   for (let k = d.patches.length - 1; k >= 0; k--) {
     const P = d.patches[k];
     const q = sim.grid.query(P.x, P.y, P.r, d.q);
-    // Each patch ignites at most patchMax meteors per tick (area damage needs a pierce cap).
     for (let i = 0, n = 0; i < q.length && n < max; i++) {
       const e = q[i];
       if (e.dead || e.def.immune.indexOf('THERMAL') >= 0) continue;
@@ -105,7 +89,6 @@ function burnGround(sim, t, a, d, dt) {
   }
 }
 
-// The fx attack is added by the first upgrade that needs it; later upgrades tune it.
 function fx(s) {
   if (!s.attacks.fx) {
     s.attacks.fx = {
@@ -118,15 +101,10 @@ function fx(s) {
   return s.attacks.fx;
 }
 
-// ------------------------------------------------------------------------------------------
-// Barrage Command ability
-// ------------------------------------------------------------------------------------------
-
 const BARRAGE_SHELLS = 40;
-const barrageQ = [];           // scratch for grid queries (reused synchronously)
+const barrageQ = [];
 const BARRAGE_EVERY = 0.1;
 
-// Strongest ship BLAST can hurt; else the densest cluster of meteors BLAST can hurt.
 function barrageTarget(sim, radius) {
   const list = sim.state.enemies;
   let best = null, bestM = 0;
@@ -151,7 +129,6 @@ function barrageTarget(sim, radius) {
   return best;
 }
 
-// Spawn one arcing shell from the tower to (tx, ty) using the public projectile helper.
 function launchShell(sim, tower, tx, ty, o) {
   const sp = { radius: o.radius, damage: o.damage, pierce: o.pierce, dtype: 'BLAST', shipDamage: o.shipDamage, onHit: o.onHit };
   const p = sim.spawnProjectile({
@@ -174,7 +151,7 @@ const BARRAGE_SHELL = {
 };
 
 function barrageStep(sim, tower) {
-  if (sim.getTower(tower.id) !== tower) return; // sold mid-barrage
+  if (sim.getTower(tower.id) !== tower) return;
   const d = tower.data._field_barrage || (tower.data._field_barrage = { id: -1, until: -1 });
   let tg = d.id >= 0 ? sim.getEnemy(d.id) : null;
   if (!tg || tg.dead || sim.state.time >= d.until || !onScreen(tg)) {
@@ -190,39 +167,34 @@ function barrageStep(sim, tower) {
 
 const barrage = {
   id: 'barrage',
-  name: 'Barrage',
+  name: '炮火覆盖',
   icon: 'barrage',
   cooldown: 45,
   duration: 4,
-  desc: '40 heavy shells rain on the strongest ship (or the densest meteor cluster) over 4 s, each dealing 12 damage (72 to ships) to up to 40 enemies within 72 units and stunning meteors for 0.6 s and ships for 0.15 s.',
+  desc: '4 秒内向最强战舰（或最密集陨石群）倾泻 40 枚重型炮弹，每枚对 72 范围内最多 40 个敌人造成 12 点伤害（对战舰 72 点），并眩晕陨石 0.6 秒、战舰 0.15 秒。',
   activate(sim, tower) {
     for (let k = 0; k < BARRAGE_SHELLS; k++) sim.after(k * BARRAGE_EVERY, (s) => barrageStep(s, tower));
-    // Mark the first target so the player sees where the barrage will land.
     const tg = barrageTarget(sim, 80);
     if (tg) sim.emit({ t: 'abilityFx', id: 'barrage', x: tg.x, y: tg.y, r: 90 });
   },
 };
 
-// ------------------------------------------------------------------------------------------
-// Tower definition
-// ------------------------------------------------------------------------------------------
-
 export default {
   id: 'mortar',
-  name: 'Orbital Mortar',
+  name: '轨道迫击炮',
   hotkey: 'd',
   cost: 650,
   radius: 22,
-  blurb: 'Shells any spot on the map.',
-  desc: 'Lobs BLAST shells at a target point anywhere on the map (Set Target in the tower panel). Blasts hit Phantoms they touch but cannot hurt Magma meteors or Geodes.',
+  blurb: '轰击地图上任意指定坐标的重型火炮。',
+  desc: '向地图上任意指定瞄准点发射爆破炮弹（可在防御塔面板点击“设定目标”调整落点）。爆炸可击伤波及的幽灵隐形目标，但无法伤害熔岩陨石与晶洞陨石。',
   art: {
     sprite: 'tower_mortar', rotates: false, color: '#e8454b', accent: '#ffd166', shape: 'oct', barrels: 1,
     variant(levels) { return levels[0] >= 3 ? 1 : levels[1] >= 3 ? 2 : levels[2] >= 3 ? 3 : 0; },
   },
   base: {
-    range: 9999,              // global: shells land anywhere (UI shows "Global")
+    range: 9999,
     detection: false,
-    targetModes: ['manual'],  // aims at tower.aim, never at enemies
+    targetModes: ['manual'],
     attacks: {
       main: {
         kind: 'mortar', cooldown: 1.2, dtype: 'BLAST', count: 1,
@@ -237,19 +209,19 @@ export default {
   },
   paths: [
     {
-      name: 'Big Shell',
+      name: '重型炮弹',
       upgrades: [
-        { name: 'Heavy Shells', cost: 480, desc: 'Explosions are 15% wider, deal 2 damage and hit up to 32 meteors.',
+        { name: '重装炮弹', cost: 480, desc: '爆炸范围扩大 15%，伤害提升至 2 点并最多命中 32 个陨石。',
           apply(s) { const sp = splash(s); sp.radius += 8; sp.pierce += 8; sp.damage += 1; } },
-        { name: 'Dense Charge', cost: 520, desc: 'Blasts grow another 15% wider, deal 4 damage (6 to ships) and hit up to 40 meteors.',
+        { name: '高密度装药', cost: 520, desc: '爆炸范围再扩大 15%，伤害提升至 4 点（对战舰 6 点），最多命中 40 个陨石。',
           apply(s) { const sp = splash(s); sp.damage += 2; sp.radius += 8; sp.pierce += 8; sp.shipDamage = (sp.shipDamage || 0) + 2; } },
-        { name: 'Siege Shells', cost: 2000, desc: 'Fires huge siege shells that deal 7 damage (20 to ships) to up to 50 meteors in a bigger blast.',
+        { name: '攻城巨炮', cost: 2000, desc: '发射巨型攻城炮弹，在更大爆炸范围内对最多 50 个陨石造成 7 点伤害（对战舰 20 点）。',
           apply(s) {
             const a = main(s), sp = a.splash;
             sp.damage += 3; sp.radius += 14; sp.pierce += 10; sp.shipDamage = (sp.shipDamage || 0) + 11;
             a.scale = 1.6; a.projRadius = 9; a.arc = 210; a.color = '#ff9f43'; a.inaccuracy *= 0.85;
           } },
-        { name: 'Tectonic Charge', cost: 6500, desc: 'Blasts deal 14 damage (56 to ships) in a wider radius, hit up to 100 meteors, stun them for 0.4 s and set off 3 aftershocks that deal 7 damage (27 to ships).',
+        { name: '地壳震荡弹', cost: 6500, desc: '爆炸在更广范围内对最多 100 个陨石造成 14 点伤害（对战舰 56 点）并眩晕 0.4 秒，同时引发 3 次余震（每次 7 点伤害、对战舰 27 点）。',
           apply(s) {
             const a = main(s), sp = a.splash;
             sp.damage += 7; sp.radius += 26; sp.pierce += 50; sp.shipDamage = (sp.shipDamage || 0) + 29;
@@ -258,7 +230,7 @@ export default {
             const f = fx(s);
             f.aftershocks = 3; f.aftershockRadius = 50; f.aftershockDamage = 7; f.aftershockShip = 20;
           } },
-        { name: 'Doomsday Battery', cost: 26000, desc: 'Fires 3 doomsday shells per volley that deal 40 damage (200 to ships) to up to 300 targets in enormous blasts, stun meteors for 1 s and ships for 0.3 s, ignore BLAST immunity and set off 6 aftershocks each that deal 15 damage (60 to ships).',
+        { name: '末日炮台', cost: 26000, desc: '每次齐射 3 发末日炮弹，超大爆破无视爆破免疫对最多 300 个目标造成 40 点伤害（对战舰 200 点），眩晕陨石 1 秒、战舰 0.3 秒，每发引发 6 次余震（15 伤害、对战舰 60 点）。',
           apply(s) {
             const a = main(s), sp = a.splash;
             sp.damage += 26; sp.radius += 64; sp.pierce += 200; sp.shipDamage = (sp.shipDamage || 0) + 118;
@@ -273,20 +245,20 @@ export default {
       ],
     },
     {
-      name: 'Incendiary',
+      name: '燃烧火海',
       upgrades: [
-        { name: 'Hot Shells', cost: 330, desc: 'Explosions ignite meteors for 1 extra THERMAL damage over 1 s.',
+        { name: '炽热炮弹', cost: 330, desc: '爆炸点燃陨石，在 1 秒内额外造成 1 点热能灼烧伤害。',
           apply(s) { addOnHit(splash(s), { burn: { dps: 1, t: 1 } }); } },
-        { name: 'Thermite Fill', cost: 700, desc: 'Burn deals 2 damage per second for 1.5 s, and explosions are 15% wider.',
+        { name: '铝热剂填充', cost: 700, desc: '灼烧伤害提升至每秒 2 点持续 1.5 秒，爆炸范围扩大 15%。',
           apply(s) { const sp = splash(s); sp.onHit.burn = { dps: 2, t: 1.5 }; sp.radius += 8; } },
-        { name: 'Napalm Shells', cost: 1600, desc: 'Shells leave burning ground for 3 s that ignites up to 10 meteors at a time for 3 THERMAL damage per second, Magma included.',
+        { name: '凝固汽油弹', cost: 1600, desc: '炮弹落地后留下持续 3 秒的燃烧地带，同时点燃最多 10 个陨石（含熔岩陨石），每秒造成 3 点热能伤害。',
           apply(s) {
             const a = main(s);
             a.color = '#ff7a1a';
             const f = fx(s);
             f.patchTime = 3; f.patchScale = 0.85; f.patchDps = 3; f.patchBurnT = 1; f.patchMax = 10;
           } },
-        { name: 'Inferno Rounds', cost: 5800, desc: 'Blasts deal 2 damage and burn for 5 per second over 2 s; burning ground lasts 4 s, spreads 30% wider and ignites up to 16 meteors for 5 per second over 2 s.',
+        { name: '炼狱弹头', cost: 5800, desc: '爆炸伤害提升至 2 点并灼烧 2 秒（每秒 5 点）；燃烧地带持续 4 秒、范围扩大 30%，可同时点燃 16 个陨石。',
           apply(s) {
             const a = main(s), sp = a.splash;
             sp.damage += 1;
@@ -295,7 +267,7 @@ export default {
             const f = fx(s);
             f.patchTime = 4; f.patchScale = 1.1; f.patchDps = 5; f.patchBurnT = 2; f.patchMax = 16;
           } },
-        { name: 'Firestorm', cost: 26000, desc: 'Fires 3 shells per volley twice as fast; blasts deal 6 damage (40 to ships) and burn for 20 per second over 2.5 s, and burning ground lasts 6 s, spreads 9% wider and ignites up to 40 meteors for 20 per second over 2.5 s.',
+        { name: '火焰风暴', cost: 26000, desc: '每次齐射 3 发且射速翻倍；爆炸造成 6 点伤害（对战舰 40 点）并灼烧 2.5 秒（每秒 20 点）；火海持续 6 秒并同时点燃最多 40 个陨石。',
           apply(s) {
             const a = main(s), sp = a.splash;
             sp.damage += 4; sp.shipDamage = (sp.shipDamage || 0) + 34;
@@ -308,27 +280,27 @@ export default {
       ],
     },
     {
-      name: 'Rapid',
+      name: '急速连射',
       upgrades: [
-        { name: 'Quick Loader', cost: 260, desc: 'Fires 25% faster.',
+        { name: '快速装弹机', cost: 260, desc: '射击速度提升 25%。',
           apply(s) { main(s).cooldown *= 0.8; } },
-        { name: 'Fast Fuse', cost: 520, desc: 'Shells land 40% sooner, fire 33% faster and deal 2 damage.',
+        { name: '瞬发引信', cost: 520, desc: '炮弹飞行时间缩短 40%，射速提升 33%，爆炸伤害提升至 2 点。',
           apply(s) { const a = main(s); a.flightTime *= 0.6; a.cooldown *= 0.75; a.arc = 110; a.splash.damage += 1; } },
-        { name: 'Shock Shells', cost: 1300, desc: 'Fires 2 shells per volley for 3 damage each, and every blast stuns meteors for 0.5 s.',
+        { name: '震荡炮弹', cost: 1300, desc: '每次齐射 2 发炮弹，每发伤害提升至 3 点，且爆炸可眩晕陨石 0.5 秒。',
           apply(s) {
             const a = main(s);
             a.count = Math.max(2, a.count || 1); a.inaccuracy += 14; a.scale = 0.9; a.color = '#7fe9ff';
             a.splash.damage += 1;
             addOnHit(a.splash, { stun: { t: 0.5, shipT: 0 } });
           } },
-        { name: 'Autoloader', cost: 5600, desc: 'Fires 3 shells per volley 43% faster; blasts deal 4 damage and stun ships for 0.25 s.',
+        { name: '自动装填系统', cost: 5600, desc: '每次齐射 3 发炮弹且射速再快 43%，爆炸伤害提升至 4 点并可眩晕战舰 0.25 秒。',
           apply(s) {
             const a = main(s), sp = a.splash;
             a.count = Math.max(3, a.count || 1); a.cooldown *= 0.7;
             sp.damage += 1;
             addOnHit(sp, { stun: { t: 0.5, shipT: 0.25 } });
           } },
-        { name: 'Barrage Command', cost: 27000, desc: 'Fires 4 shells per volley 67% faster; wider blasts deal 7 damage (27 to ships) to up to 48 meteors and stun meteors for 0.8 s and ships for 0.3 s. Unlocks Barrage: 40 shells rain on the strongest ship.',
+        { name: '炮击指挥部', cost: 27000, desc: '每次齐射 4 发炮弹且射速提升 67%，更广爆炸对最多 48 个陨石造成 7 点伤害（对战舰 27 点），眩晕陨石 0.8 秒、战舰 0.3 秒。解锁技能“炮火覆盖”。',
           apply(s) {
             const a = main(s), sp = a.splash;
             a.count = Math.max(4, a.count || 1); a.cooldown *= 0.6; a.color = '#ffd23d';
