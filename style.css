@@ -146,3 +146,10 @@ canvas { background: #020617; border: 2px solid #334155; border-radius: 6px; max
   background: var(--accent);
   color: #0f172a;
 }
+
+/* 手机端全屏游戏时隐藏顶部冗余提示文字，给按钮留出空间 */
+@media (max-width: 768px) {
+  .fs-hint-text {
+    display: none;
+  }
+}
