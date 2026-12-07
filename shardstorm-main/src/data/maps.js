@@ -1,13 +1,10 @@
 // Map definitions (docs/DESIGN.md section 7). World is 1500 x 1000.
-// paths: one or more control-point polylines from spawn (off-screen) to the Core.
-// The engine smooths them with Catmull-Rom and samples them by arc length.
-// Every path of a map ends at the same Core point. tools/mapcheck.mjs validates this file.
 
 export const MAPS = {
   crater: {
     id: 'crater',
-    name: 'Crater Basin',
-    difficulty: 'Beginner',
+    name: '陨石坑盆地',
+    difficulty: '新手推荐',
     order: 1,
     background: 'map_crater',
     palette: { ground: '#3b4356', ground2: '#2a303e', channel: '#141925', edge: '#6ee7ff', glow: 'rgba(110,231,255,0.30)', accent: '#ffb347' },
@@ -30,8 +27,8 @@ export const MAPS = {
 
   frost: {
     id: 'frost',
-    name: 'Frostline',
-    difficulty: 'Intermediate',
+    name: '霜冻防线',
+    difficulty: '进阶难度',
     order: 2,
     background: 'map_frost',
     palette: { ground: '#274257', ground2: '#152633', channel: '#0c1822', edge: '#7ee8ff', glow: 'rgba(126,232,255,0.30)', accent: '#dff6ff' },
@@ -54,14 +51,13 @@ export const MAPS = {
 
   dock: {
     id: 'dock',
-    name: 'Orbital Dock',
-    difficulty: 'Intermediate',
+    name: '轨道船坞',
+    difficulty: '进阶难度',
     order: 3,
     background: 'map_dock',
     palette: { ground: '#3a4650', ground2: '#242d34', channel: '#12171b', edge: '#8fd0c9', glow: 'rgba(143,208,201,0.28)', accent: '#f4d35e' },
     pathWidth: 56,
     lanes: 'merge',
-    // two lanes until the merge split a young defense: early waves arrive 20% slower (Sim.paceAt)
     pace: { mult: 1.2, until: 30, fade: 10 },
     paths: [
       [[-80, 150], [150, 140], [360, 220], [200, 360], [430, 420], [660, 280], [500, 130], [760, 100], [970, 210], [810, 390], [750, 520],
@@ -82,18 +78,15 @@ export const MAPS = {
 
   ember: {
     id: 'ember',
-    name: 'Ember Rift',
-    difficulty: 'Advanced',
+    name: '余烬裂谷',
+    difficulty: '高难挑战',
     order: 4,
     background: 'map_ember',
     palette: { ground: '#3a1d18', ground2: '#24110e', channel: '#160a08', edge: '#ff7a3c', glow: 'rgba(255,122,60,0.30)', accent: '#ffb14e' },
     pathWidth: 56,
     lanes: 'alternate',
-    // two separate lanes split every defense: waves up to 35 arrive 40% slower (Sim.paceAt)
     pace: { mult: 1.4, until: 35, fade: 10 },
-    // The east rift opens gradually: every spawn uses the west lane before wave 10, then the
-    // east lane's share ramps to an even split by wave 20 (Sim._rampLanes).
-    laneOpen: { wave: 10, full: 20, tip: 'The east rift is opening: meteors now arrive from both edges. Build a second defense.' },
+    laneOpen: { wave: 10, full: 20, tip: '东侧裂谷已开启：陨石现在会从两侧同时涌入，请建立第二道防线。' },
     paths: [
       [[-146,100], [102,90], [329,176], [156,327], [404,392], [653,241], [480,79], [765,65], [988,120], [1150,150], [1230,300], [1080,380], [900,360], [750,500]],
       [[1646,900], [1398,910], [1171,824], [1344,673], [1096,608], [847,759], [1020,921], [735,935], [512,880], [350,850], [270,700], [420,620], [600,640], [750,500]],
@@ -110,8 +103,8 @@ export const MAPS = {
 
   prism: {
     id: 'prism',
-    name: 'Prism Fields',
-    difficulty: 'Expert',
+    name: '棱镜荒原',
+    difficulty: '专家难度',
     order: 5,
     background: 'map_prism',
     palette: { ground: '#2a1f45', ground2: '#19122c', channel: '#0e0a1c', edge: '#e06bff', glow: 'rgba(224,107,255,0.30)', accent: '#7cf7ff' },
