@@ -5,6 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Arcade Cloud</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .mobile-gamepad .pad-left {
+      display: grid !important;
+      grid-template-columns: repeat(3, 52px) !important;
+      grid-template-rows: repeat(2, 52px) !important;
+      grid-template-areas:
+        ". up ."
+        "left down right" !important;
+      gap: 6px !important;
+    }
+    .mobile-gamepad .pad-left .v-btn {
+      width: 52px !important;
+      height: 52px !important;
+    }
+    .mobile-gamepad .pad-left .d-up { grid-area: up !important; }
+    .mobile-gamepad .pad-left .d-left { grid-area: left !important; }
+    .mobile-gamepad .pad-left .d-down { grid-area: down !important; }
+    .mobile-gamepad .pad-left .d-right { grid-area: right !important; }
+  </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
