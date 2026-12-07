@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Arcade Cloud</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -96,6 +96,25 @@
         allowfullscreen
       ></iframe>
     </div>
+
+    <!-- 手机端虚拟手柄（玩马里奥时自动在触屏设备上浮现） -->
+    <div id="mobile-gamepad" class="mobile-gamepad">
+      <div class="pad-left">
+        <button type="button" class="v-btn" data-key="ArrowLeft" data-code="ArrowLeft" data-keycode="37">◀</button>
+        <button type="button" class="v-btn" data-key="ArrowDown" data-code="ArrowDown" data-keycode="40">▼</button>
+        <button type="button" class="v-btn" data-key="ArrowRight" data-code="ArrowRight" data-keycode="39">▶</button>
+      </div>
+      <div class="pad-right">
+        <button type="button" class="v-btn" data-key="a" data-code="KeyA" data-keycode="65">
+          <span>A</span>
+          <small data-i18n="pad_a">ダッシュ</small>
+        </button>
+        <button type="button" class="v-btn" data-key="s" data-code="KeyS" data-keycode="83">
+          <span>S</span>
+          <small data-i18n="pad_s">ジャンプ</small>
+        </button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -134,6 +153,7 @@
       const fsReloadBtn = document.getElementById('fs-reload-btn');
       const fsCloseBtn = document.getElementById('fs-close-btn');
       const langToggleBtn = document.getElementById('lang-toggle-btn');
+      const mobileGamepad = document.getElementById('mobile-gamepad');
 
       let currentSelectedGame = 'td';
       let currentLang = localStorage.getItem('arcade_lang') || 'ja';
@@ -158,6 +178,8 @@
           fs_native: '⛶ モニター全画面',
           fs_reload: '🔄 リセット',
           fs_close: '✕ ロビーへ戻る',
+          pad_a: 'ダッシュ',
+          pad_s: 'ジャンプ',
           toggle_label: '🌐 中文'
         },
         zh: {
@@ -178,6 +200,8 @@
           fs_native: '⛶ 显示器全屏',
           fs_reload: '🔄 重新开始',
           fs_close: '✕ 返回大厅',
+          pad_a: '加速/火',
+          pad_s: '跳跃/开始',
           toggle_label: '🌐 日本語'
         }
       };
@@ -225,13 +249,53 @@
         });
 
         langToggleBtn.textContent = dict.toggle_label;
-
-        // 同步更新当前选中游戏的标题与操作提示
         selectGameInLobby(currentSelectedGame);
       }
 
       langToggleBtn.addEventListener('click', function() {
         applyLanguage(currentLang === 'ja' ? 'zh' : 'ja');
+      });
+
+      // === 手机端马里奥虚拟手柄：按键事件模拟转发 ===
+      function dispatchMarioKey(type, btn) {
+        try {
+          const win = fsFrame.contentWindow;
+          const doc = fsFrame.contentDocument || win.document;
+          const key = btn.dataset.key;
+          const code = btn.dataset.code;
+          const keyCode = Number(btn.dataset.keycode);
+
+          const evt = new KeyboardEvent(type, {
+            key: key,
+            code: code,
+            keyCode: keyCode,
+            which: keyCode,
+            bubbles: true,
+            cancelable: true
+          });
+          Object.defineProperty(evt, 'keyCode', { get: () => keyCode });
+          Object.defineProperty(evt, 'which', { get: () => keyCode });
+
+          doc.dispatchEvent(evt);
+          win.dispatchEvent(evt);
+        } catch (e) {}
+      }
+
+      // 多点触控绑定（支持左手按方向、右手同时按跳跃）
+      mobileGamepad.querySelectorAll('.v-btn').forEach(btn => {
+        btn.addEventListener('touchstart', function(e) {
+          e.preventDefault();
+          this.classList.add('pressed');
+          dispatchMarioKey('keydown', this);
+        }, { passive: false });
+
+        const onRelease = function(e) {
+          e.preventDefault();
+          btn.classList.remove('pressed');
+          dispatchMarioKey('keyup', btn);
+        };
+        btn.addEventListener('touchend', onRelease, { passive: false });
+        btn.addEventListener('touchcancel', onRelease, { passive: false });
       });
 
       // === 塔防游戏 (SHARDSTORM) 全面简体中文化字典 ===
@@ -388,6 +452,9 @@
           clearInterval(Number(fsFrame.dataset.zhTimer));
         }
 
+        // 仅在玩马里奥时启用手机端虚拟手柄
+        mobileGamepad.classList.toggle('active', currentSelectedGame === 'mario');
+
         fsTitle.textContent = langData.title;
         fsHint.textContent = langData.hint;
         overlay.style.display = 'flex';
@@ -412,6 +479,7 @@
         if (fsFrame.dataset.zhTimer) {
           clearInterval(Number(fsFrame.dataset.zhTimer));
         }
+        mobileGamepad.classList.remove('active');
         overlay.style.display = 'none';
         document.body.style.overflow = '';
         fsFrame.src = 'about:blank';
@@ -451,7 +519,7 @@
 
       fsCloseBtn.addEventListener('click', closeFullscreenGame);
 
-      // 初始化语言状态（默认日文，刷新页面后保留上次选择）
+      // 初始化语言状态
       applyLanguage(currentLang);
     })();
   </script>

@@ -61,6 +61,24 @@ body {
 .user-area { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .user-name { color: var(--muted); font-size: 0.9rem; }
 
+/* 中/日语言切换按钮 */
+.lang-toggle-btn {
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--accent);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.lang-toggle-btn:hover {
+  background: var(--accent);
+  color: #0f172a;
+}
+
 button.primary { background: var(--accent); color: #0f172a; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; white-space: nowrap; }
 button.secondary { background: var(--hover); color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; white-space: nowrap; }
 button.danger { background: var(--danger); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
@@ -109,7 +127,6 @@ canvas { background: #020617; border: 2px solid #334155; border-radius: 6px; max
 .stat-num { font-size: 1.5rem; font-weight: bold; margin-top: 6px; }
 .hidden { display: none !important; }
 
-/* 街机模拟器 iframe 4:3 黄金比例大屏 */
 .external-wrapper {
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -129,27 +146,69 @@ canvas { background: #020617; border: 2px solid #334155; border-radius: 6px; max
   display: block;
 }
 
-/* 中/日语言切换按钮 */
-.lang-toggle-btn {
-  background: rgba(56, 189, 248, 0.12);
-  color: var(--accent);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  padding: 5px 12px;
-  border-radius: 6px;
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.2s;
-}
-.lang-toggle-btn:hover {
-  background: var(--accent);
-  color: #0f172a;
-}
-
 /* 手机端全屏游戏时隐藏顶部冗余提示文字，给按钮留出空间 */
 @media (max-width: 768px) {
   .fs-hint-text {
     display: none;
   }
+}
+
+/* === 手机端马里奥虚拟手柄 === */
+.mobile-gamepad {
+  display: none;
+  position: fixed;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  padding: 0 20px;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 10001;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 仅在触屏设备或手机/平板屏幕下显示 */
+@media (pointer: coarse), (max-width: 900px) {
+  .mobile-gamepad.active {
+    display: flex;
+  }
+}
+
+.pad-left, .pad-right {
+  display: flex;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.v-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  line-height: 1.1;
+  touch-action: none;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.v-btn small {
+  font-size: 0.6rem;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.v-btn.pressed {
+  background: rgba(56, 189, 248, 0.6);
+  border-color: #38bdf8;
+  transform: scale(0.93);
 }
