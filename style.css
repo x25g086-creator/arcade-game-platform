@@ -234,3 +234,77 @@ canvas { background: #020617; border: 2px solid #334155; border-radius: 6px; max
   border-color: #38bdf8;
   transform: scale(0.93);
 }
+
+/* === 登录/注册弹窗与云端同步状态 === */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10005;
+  padding: 16px;
+}
+
+.auth-modal {
+  background: var(--card);
+  border: 1px solid #334155;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 390px;
+  padding: 24px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+.auth-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #0f172a;
+  padding: 4px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.auth-tab {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  padding: 8px;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background: var(--accent);
+  color: #0f172a;
+}
+
+.quick-gen-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed #334155;
+  text-align: center;
+}
+
+.account-card-tip {
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  color: #bbf7d0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin-top: 12px;
+  line-height: 1.5;
+  word-break: break-all;
+}
