@@ -99,7 +99,6 @@
 
   <script>
     (function() {
-      // 1. 顶部视图切换（ロビー / システム概要）
       const navBtns = document.querySelectorAll('.nav-btn');
       const lobbyView = document.getElementById('view-lobby');
       const aboutView = document.getElementById('view-about');
@@ -118,7 +117,6 @@
         });
       });
 
-      // 2. 游戏目录配置
       const catalogItems = document.querySelectorAll('#game-catalog-list .menu-item');
       const stageTitle = document.getElementById('stage-game-title');
       const startExternalBtn = document.getElementById('start-external-btn');
@@ -154,27 +152,63 @@
         }
       };
 
-      // === 塔防游戏内部自动简体中文翻译字典与注入器 ===
+      // === 塔防游戏 (SHARDSTORM) 全面简体中文化字典 ===
       const tdZhDict = {
+        // 主菜单与开始界面
         "SHARDSTORM": "星陨塔防 SHARDSTORM",
         "PLAY": "开始游戏",
         "CONTINUE": "继续游戏",
         "NEW GAME": "新游戏",
+        "NEW RUN": "开始新战役",
+        "Choose a difficulty and a commander": "选择战役难度与出战指挥官",
         "SETTINGS": "游戏设置",
         "CODEX": "图鉴百科",
         "BACK": "返回",
         "DONE": "完成",
+        "START RUN": "开始战斗",
+        "CHANGE MAP": "切换地图",
         "MAP": "选择地图",
-        "DIFFICULTY": "选择难度",
-        "COMMANDER": "选择指挥官",
-        "EASY": "简单",
-        "NORMAL": "普通",
-        "HARD": "困难",
-        "CADET": "新兵（简单）",
-        "VETERAN": "老兵（普通）",
-        "ELITE": "精英（困难）",
-        "NIGHTMARE": "噩梦（1命）",
-        "ENDLESS": "无尽模式",
+        "BEGINNER": "新手推荐",
+        "INTERMEDIATE": "进阶",
+        "ADVANCED": "高难",
+        "EXPERT": "专家",
+        "SINGLE CHANNEL": "单通道",
+        "DUAL CHANNEL": "双通道",
+        "MULTI CHANNEL": "多通道",
+        "Crater Basin": "陨石坑盆地",
+        "One long winding channel. A good place to learn the storm.": "一条漫长蜿蜒的通道，非常适合熟悉星陨风暴的节奏。",
+        "BEST": "最高纪录",
+        "No record yet": "暂无记录",
+
+        // 难度选择
+        "CADET": "新兵难度",
+        "Cheaper towers and a sturdy Core. A good first storm.": "防御塔造价更低，核心耐久更高，适合初次体验。",
+        "15% CHEAPER": "造价降低 15%",
+        "PILOT": "飞行员难度（标准）",
+        "The standard storm. Standard costs and a solid Core.": "标准星陨风暴，常规造价与标准核心耐久。",
+        "STANDARD COSTS": "标准造价",
+        "VETERAN": "老兵难度",
+        "Pricier towers and a thinner Core.": "防御塔造价更高，核心耐久更脆弱。",
+        "8% PRICIER": "造价增加 8%",
+        "NIGHTMARE": "噩梦难度",
+        "A single leak ends the run. Towers cost the most.": "漏掉任意一个敌人即宣告失败，防御塔造价最高。",
+        "20% PRICIER": "造价增加 20%",
+        "CORE": "核心耐久",
+
+        // 指挥官选择
+        "COMMANDER": "指挥官",
+        "One per run. Levels up automatically as waves fall.": "每局可选一位指挥官，随波次推进自动升级。",
+        "No commander": "无指挥官",
+        "Spend every credit on towers.": "将所有资金全部投入防御塔建设。",
+        "Captain Vega": "维加队长",
+        "Rapid pulse rifle with detection. Overcharges nearby towers.": "配备反隐侦测的高速脉冲步枪，可超载强化周围防御塔。",
+        "Nova": "诺瓦",
+        "Chain lightning and an aura that extends nearby tower range.": "释放连锁闪电，光环可扩大周围防御塔的射程。",
+        "Brick": "布里克",
+        "Heavy mech with a BLAST cannon that cracks ships.": "重型机甲，配备重炮可轰碎敌方装甲舰艇。",
+        "Starting a new run replaces your saved run.": "开始新战役将覆盖当前的自动存档。",
+
+        // 战斗内界面、防御塔与操作
         "PAUSE": "暂停",
         "RESUME": "继续游戏",
         "RESTART": "重新开始",
@@ -199,6 +233,8 @@
         "STRONG": "最强敌人",
         "WEAK": "最弱敌人",
         "CLOSE": "最近敌人",
+
+        // 设置界面
         "AUDIO": "音频设置",
         "Sound effects": "音效音量",
         "Music": "背景音乐",
@@ -216,51 +252,40 @@
         "Floating credit text": "击杀金币飘字",
         "Show +credits where income appears.": "击杀敌人时在位置上显示获得资金。",
         "Show FPS": "显示帧率 (FPS)",
-        "CONTROLS": "按键说明",
-        "Pick a tower to place": "选择要建造的防御塔",
-        "Deploy or select your Commander": "部署或选中指挥官",
-        "Place, or select a tower": "建造或选中防御塔",
-        "Place and keep placing": "连续建造模式",
-        "Cancel or deselect": "取消或解除选中",
-        "Upgrade path A, B, C": "升级路线 A / B / C",
-        "Cycle targeting": "切换优先攻击目标",
-        "Sell (press twice)": "出售防御塔（连按两次）",
-        "Launch wave, or send the next one early": "开始波次 / 提前召唤下一波",
-        "Cycle game speed": "切换游戏倍速",
-        "Pause": "暂停游戏",
-        "Use an ability": "释放技能",
-        "Show every tower range": "显示所有防御塔射程",
-        "Zoom the map": "缩放地图",
-        "Pan a zoomed map": "拖动地图",
-        "Fit the whole map": "重置地图视野"
+        "CONTROLS": "按键说明"
       };
 
-      function injectChineseIntoGameFrame(frame) {
-        try {
-          const doc = frame.contentDocument || frame.contentWindow.document;
-          if (!doc || !doc.body) return;
+      function startLiveChineseTranslator(frame) {
+        let timer = setInterval(() => {
+          try {
+            const doc = frame.contentDocument || frame.contentWindow.document;
+            if (!doc || !doc.body) return;
 
-          const translateNode = (node) => {
-            if (node.nodeType === 3) {
-              const raw = node.nodeValue;
-              const trimmed = raw.trim();
-              if (trimmed && tdZhDict[trimmed]) {
-                node.nodeValue = raw.replace(trimmed, tdZhDict[trimmed]);
+            const walk = (node) => {
+              if (node.nodeType === 3) {
+                const raw = node.nodeValue;
+                const trimmed = raw.trim();
+                if (trimmed) {
+                  if (tdZhDict[trimmed]) {
+                    node.nodeValue = raw.replace(trimmed, tdZhDict[trimmed]);
+                  } else if (/^Best wave (\d+)$/.test(trimmed)) {
+                    node.nodeValue = raw.replace(trimmed, trimmed.replace(/^Best wave (\d+)$/, "最高波次 $1"));
+                  }
+                }
+              } else if (node.nodeType === 1 && node.tagName !== "SCRIPT" && node.tagName !== "STYLE") {
+                for (let i = 0; i < node.childNodes.length; i++) {
+                  walk(node.childNodes[i]);
+                }
               }
-            } else if (node.nodeType === 1 && node.tagName !== "SCRIPT" && node.tagName !== "STYLE") {
-              node.childNodes.forEach(translateNode);
-            }
-          };
+            };
 
-          translateNode(doc.body);
-          const observer = new MutationObserver((mutations) => {
-            mutations.forEach((m) => {
-              m.addedNodes.forEach(translateNode);
-              if (m.type === "characterData") translateNode(m.target);
-            });
-          });
-          observer.observe(doc.body, { childList: true, subtree: true, characterData: true });
-        } catch (err) {}
+            walk(doc.body);
+          } catch (e) {
+            clearInterval(timer);
+          }
+        }, 250);
+
+        frame.dataset.zhTimer = timer;
       }
 
       function selectGameInLobby(gameKey) {
@@ -282,6 +307,10 @@
         const cfg = gameConfigs[currentSelectedGame];
         if (!cfg) return;
 
+        if (fsFrame.dataset.zhTimer) {
+          clearInterval(Number(fsFrame.dataset.zhTimer));
+        }
+
         fsTitle.textContent = cfg.title;
         fsHint.textContent = cfg.hint;
         overlay.style.display = 'flex';
@@ -290,7 +319,7 @@
         fsFrame.src = cfg.src;
         fsFrame.onload = function() {
           if (currentSelectedGame === 'td') {
-            injectChineseIntoGameFrame(fsFrame);
+            startLiveChineseTranslator(fsFrame);
           }
           try {
             fsFrame.contentWindow.focus();
@@ -303,6 +332,9 @@
       }
 
       function closeFullscreenGame() {
+        if (fsFrame.dataset.zhTimer) {
+          clearInterval(Number(fsFrame.dataset.zhTimer));
+        }
         overlay.style.display = 'none';
         document.body.style.overflow = '';
         fsFrame.src = 'about:blank';
