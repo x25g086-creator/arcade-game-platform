@@ -27,10 +27,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+  <!-- 全屏交互式动态星空粒子背景 -->
+  <canvas id="global-bg-canvas"></canvas>
+
   <!-- 顶部导航栏 -->
   <header class="navbar">
     <div class="nav-left">
-      <div class="brand">⚡ ARCADE CLOUD</div>
+      <div class="brand">⚡ Arcade Cloud</div>
       <nav class="nav-links">
         <button class="nav-btn active" data-view="lobby" data-i18n="nav_lobby">🕹️ ゲームロビー</button>
         <button class="nav-btn" data-view="about" data-i18n="nav_about">📖 システム概要</button>
@@ -39,151 +42,84 @@
     </div>
 
     <div class="user-area">
-      <button id="lang-toggle-btn" class="lang-toggle-btn" title="言語切替 / 切换语言">🌐 中文</button>
+      <button id="lang-toggle-btn" class="lang-toggle-btn">🌐 中文</button>
       <!-- 未登录状态 -->
       <div id="guest-status-area" style="display:flex; align-items:center; gap:8px;">
-        <span class="user-name" style="color:#fbbf24;" data-i18n="mode_guest">● ゲスト（ローカル保存）</span>
-        <button id="open-auth-btn" class="primary" style="padding:6px 13px; font-size:0.84rem;" data-i18n="btn_login_reg">ログイン / 登録</button>
+        <span class="user-name" style="color:#fbbf24;" data-i18n="mode_guest">● ゲスト</span>
+        <button id="open-auth-btn" class="primary" style="padding:6px 14px; font-size:0.84rem;" data-i18n="btn_login_reg">ログイン / 登録</button>
       </div>
       <!-- 已登录状态 -->
       <div id="logged-status-area" class="hidden" style="display:flex; align-items:center; gap:8px;">
-        <button id="open-profile-btn" class="secondary" style="padding:5px 11px; font-size:0.86rem; border-color:rgba(56,189,248,0.45); color:#38bdf8; font-weight:700;">🚀 Player</button>
-        <button id="logout-btn" class="secondary" style="padding:5px 10px; font-size:0.82rem;" data-i18n="btn_logout">ログアウト</button>
+        <button id="open-profile-btn" class="secondary" style="padding:5px 12px; font-size:0.85rem; border-color:rgba(56,189,248,0.4); color:#7dd3fc;">🚀 Player</button>
+        <button id="logout-btn" class="secondary" style="padding:5px 11px; font-size:0.82rem;" data-i18n="btn_logout">ログアウト</button>
       </div>
     </div>
   </header>
 
-  <!-- 主视图：游戏大厅 -->
+  <!-- 主视图：极简游戏大厅 -->
   <main id="view-lobby" class="main-layout">
     <aside class="card">
-      <div class="sidebar-title" data-i18n="catalog_title">GAME CATALOG</div>
+      <div class="sidebar-title" data-i18n="catalog_title">ゲーム一覧</div>
       <ul class="menu-list" id="game-catalog-list">
-        <li class="menu-item active" data-game="td" data-i18n="menu_td">⚡ SHARDSTORM 战略塔防</li>
-        <li class="menu-item" data-game="mario" data-i18n="menu_mario">🔥 SUPER MARIO 经典街机</li>
+        <li class="menu-item active" data-game="td" data-i18n="menu_td">⚡ 星陨战略塔防</li>
+        <li class="menu-item" data-game="mario" data-i18n="menu_mario">🔥 超级马里奥</li>
       </ul>
     </aside>
 
+    <!-- 中央纯净启动舞台 -->
     <section class="card game-stage" id="game-stage-container" style="min-width:0;">
-      <div class="stage-header" style="flex-wrap:wrap; gap:8px;">
-        <h2 id="stage-game-title" style="font-size:1.12rem; margin:0;">SHARDSTORM // 战略塔防指挥部</h2>
-        <div style="display:flex; gap:8px; flex-shrink:0;">
-          <button id="start-external-btn" class="primary" data-i18n="btn_start">▶ ゲーム開始</button>
-        </div>
-      </div>
-
-      <!-- 3A 级动态粒子指挥舱预览舞台 -->
       <div id="external-preview-box" class="hero-stage-box">
-        <canvas id="stage-bg-canvas"></canvas>
-        <div class="hud-corner hud-tl"></div>
-        <div class="hud-corner hud-tr"></div>
-        <div class="hud-corner hud-bl"></div>
-        <div class="hud-corner hud-br"></div>
-
+        <div class="ambient-orb"></div>
         <div class="hero-stage-content">
-          <div id="hero-genre-tag" class="hero-badge-pill">● TACTICAL TOWER DEFENSE // LIVE ENGINE</div>
-          <div id="preview-title" class="hero-game-logo">SHARDSTORM</div>
-
-          <div class="hero-telemetry-bar">
-            <div class="telemetry-chip">
-              <span data-i18n="hud_status_label">SYNC STATUS</span>
-              <strong id="hud-sync-state">LOCAL</strong>
-            </div>
-            <div class="telemetry-chip">
-              <span data-i18n="hud_record_label">BEST RECORD</span>
-              <strong id="hud-best-wave">WAVE 0</strong>
-            </div>
-            <div class="telemetry-chip">
-              <span>ENGINE</span>
-              <strong>60 FPS WEBGL/2D</strong>
-            </div>
-          </div>
-
-          <p id="save-status-hint" style="margin:0 0 18px 0; font-size:0.83rem; color:#94a3b8; max-width:460px;">
-            未ログインでもこの端末に進行状況が自動保存されます
-          </p>
-          <button id="preview-center-start-btn" class="sci-submit-btn" style="width:auto; padding:12px 34px;" data-i18n="btn_start_full">▶ LAUNCH FULLSCREEN</button>
+          <div id="preview-title" class="hero-game-logo">星陨战略塔防</div>
+          <p id="preview-subtitle" class="hero-sub-desc">构建防线 · 抵御星陨风暴</p>
+          <button id="preview-center-start-btn" class="sci-submit-btn" data-i18n="btn_start_full">▶ 开始游戏</button>
         </div>
       </div>
-
-      <!-- 云端 3 槽位手动 S/L 备份面板 -->
-      <div class="sl-panel">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:0.85rem; color:#38bdf8;" data-i18n="sl_title">💾 クラウド手動セーブ枠 (S/Lバックアップ)</strong>
-          <span id="sl-status-tip" style="font-size:0.75rem; color:#94a3b8;" data-i18n="sl_login_req">ログインで利用可能</span>
-        </div>
-        <div class="sl-grid">
-          <div class="sl-slot-card">
-            <div style="font-weight:700; color:#e2e8f0;">SLOT 01</div>
-            <div id="slot-info-1" style="color:#64748b; margin-top:2px;">Empty</div>
-            <div class="sl-slot-actions">
-              <button type="button" class="sl-mini-btn" onclick="window.saveToSlot(1)" data-i18n="btn_slot_save">保存</button>
-              <button type="button" class="sl-mini-btn" onclick="window.loadFromSlot(1)" data-i18n="btn_slot_load">読込</button>
-            </div>
-          </div>
-          <div class="sl-slot-card">
-            <div style="font-weight:700; color:#e2e8f0;">SLOT 02</div>
-            <div id="slot-info-2" style="color:#64748b; margin-top:2px;">Empty</div>
-            <div class="sl-slot-actions">
-              <button type="button" class="sl-mini-btn" onclick="window.saveToSlot(2)" data-i18n="btn_slot_save">保存</button>
-              <button type="button" class="sl-mini-btn" onclick="window.loadFromSlot(2)" data-i18n="btn_slot_load">読込</button>
-            </div>
-          </div>
-          <div class="sl-slot-card">
-            <div style="font-weight:700; color:#e2e8f0;">SLOT 03</div>
-            <div id="slot-info-3" style="color:#64748b; margin-top:2px;">Empty</div>
-            <div class="sl-slot-actions">
-              <button type="button" class="sl-mini-btn" onclick="window.saveToSlot(3)" data-i18n="btn_slot_save">保存</button>
-              <button type="button" class="sl-mini-btn" onclick="window.loadFromSlot(3)" data-i18n="btn_slot_load">読込</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <div id="controls-hint" class="controls-hint">
-        操作方法：マウスでタワー建設・アップグレード / 戦略的に防衛線を構築せよ
+        鼠标点击建造与升级防御塔
       </div>
     </section>
 
     <!-- 右侧栏：全服排行榜 + 玩家留言板 -->
     <aside class="card">
       <div class="rank-header">
-        <h3 data-i18n="rank_title">🏆 ランキング (最高ウェーブ)</h3>
-        <button id="refresh-lb-btn" class="secondary" style="padding:4px 10px; font-size:0.8rem;" data-i18n="btn_refresh">更新</button>
+        <h3 data-i18n="rank_title">🏆 全服排行榜</h3>
+        <button id="refresh-lb-btn" class="secondary" style="padding:4px 11px; font-size:0.78rem;" data-i18n="btn_refresh">刷新</button>
       </div>
       <ul id="leaderboard-list" class="rank-list">
-        <li class="rank-item"><span data-i18n="rank_loading">読み込み中...</span></li>
+        <li class="rank-item"><span>加载中...</span></li>
       </ul>
 
-      <!-- 玩家留言板 / 攻略区 -->
       <div class="comment-box">
         <div class="rank-header">
-          <h3 style="font-size:0.96rem;" data-i18n="board_title">💬 プレイヤー掲示板</h3>
+          <h3 style="font-size:0.95rem;" data-i18n="board_title">💬 玩家留言板</h3>
         </div>
         <div class="comment-input-row">
-          <input type="text" id="comment-input" class="sci-input" maxlength="160" style="padding:7px 10px !important; font-size:0.82rem !important;" placeholder="攻略メモや感想を投稿..." />
-          <button type="button" id="post-comment-btn" class="primary" style="padding:6px 12px; font-size:0.82rem; white-space:nowrap;" data-i18n="btn_post">送信</button>
+          <input type="text" id="comment-input" class="sci-input" maxlength="160" style="padding:7px 11px !important; font-size:0.82rem !important;" placeholder="写下你的攻略或感想..." />
+          <button type="button" id="post-comment-btn" class="primary" style="padding:6px 13px; font-size:0.82rem;" data-i18n="btn_post">发送</button>
         </div>
         <ul id="comment-list" class="comment-list">
-          <li class="comment-item" style="color:#94a3b8;">読み込み中...</li>
+          <li class="comment-item" style="color:#94a3b8;">加载中...</li>
         </ul>
       </div>
     </aside>
   </main>
 
   <!-- 视图 2：系统概要 -->
-  <section id="view-about" class="card hidden" style="max-width:900px; margin:24px auto; width:92%;">
+  <section id="view-about" class="card hidden" style="position:relative; z-index:10; max-width:860px; margin:34px auto; width:92%;">
     <h2 data-i18n="about_title">📖 システム概要</h2>
-    <p style="margin-top:10px; color:var(--muted); font-size:0.92rem;" data-i18n="about_desc">
-      ブラウザのみで動作するクラウドアーケードプラットフォーム。ログイン不要でローカル保存、アカウント登録で別端末ともセーブデータを同期できます。
+    <p style="margin-top:12px; color:var(--muted); font-size:0.92rem; line-height:1.7;" data-i18n="about_desc">
+      ブラウザのみで動作するクラウドアーケードプラットフォーム。ログイン不要で自動セーブ、アカウント登録で別端末とも進行状況を同期できます。
     </p>
   </section>
 
-  <!-- 深空科幻风 登录 / 注册 / 头像设置弹窗 -->
+  <!-- 登录 / 注册 / 头像弹窗 -->
   <div id="auth-modal-backdrop" class="modal-backdrop hidden">
     <div class="auth-modal">
       <div class="auth-modal-header">
-        <h3 id="auth-modal-heading" data-i18n="auth_title">🛸 COMMANDER TERMINAL</h3>
-        <button id="close-auth-btn" class="secondary" style="padding:4px 10px; border-radius:8px;">✕</button>
+        <h3 data-i18n="auth_title">✨ 玩家账号中心</h3>
+        <button id="close-auth-btn" class="secondary" style="padding:4px 10px;">✕</button>
       </div>
 
       <div id="auth-tabs-bar" class="auth-tabs">
@@ -191,8 +127,8 @@
         <button type="button" id="tab-register" class="auth-tab" data-i18n="tab_register">新規登録</button>
       </div>
 
-      <div class="form-group" style="margin-bottom:14px;">
-        <label style="font-size:0.8rem; color:#94a3b8;" data-i18n="label_avatar">アバター選択（ランキング・掲示板に表示）</label>
+      <div class="form-group">
+        <label data-i18n="label_avatar">选择头像</label>
         <div class="avatar-picker" id="avatar-picker">
           <button type="button" class="avatar-opt selected" data-avatar="🚀">🚀</button>
           <button type="button" class="avatar-opt" data-avatar="🤖">🤖</button>
@@ -207,25 +143,25 @@
 
       <form id="auth-form">
         <div class="form-group">
-          <label style="font-size:0.82rem; color:#cbd5e1;" data-i18n="label_username">ユーザー名（メール不要・自由入力）</label>
-          <input type="text" id="auth-username" class="sci-input" required minlength="2" maxlength="20" placeholder="例: Commander_01" />
+          <label data-i18n="label_username">用户名（无需邮箱）</label>
+          <input type="text" id="auth-username" class="sci-input" required minlength="2" maxlength="20" placeholder="输入用户名" />
         </div>
         <div class="form-group">
-          <label style="font-size:0.82rem; color:#cbd5e1;" data-i18n="label_password">パスワード（6文字以上）</label>
+          <label data-i18n="label_password">密码（至少 6 位）</label>
           <input type="password" id="auth-password" class="sci-input" required minlength="6" placeholder="••••••" />
         </div>
-        <button type="submit" id="auth-submit-btn" class="sci-submit-btn" data-i18n="btn_do_login">▶ ターミナル接続・同期</button>
+        <button type="submit" id="auth-submit-btn" class="sci-submit-btn" style="width:100%;" data-i18n="btn_do_login">▶ 登录并同步</button>
       </form>
 
       <div id="profile-save-area" class="hidden" style="margin-top:10px;">
-        <button type="button" id="save-avatar-only-btn" class="sci-submit-btn" data-i18n="btn_update_avatar">✨ アバター変更を保存</button>
+        <button type="button" id="save-avatar-only-btn" class="sci-submit-btn" style="width:100%;" data-i18n="btn_update_avatar">✨ 保存头像</button>
       </div>
 
       <div id="auth-msg" class="msg" style="margin-top:10px; font-size:0.84rem; color:#f87171;"></div>
 
       <div id="quick-gen-section" class="quick-gen-box">
-        <button type="button" id="quick-gen-btn" class="secondary" style="width:100%; padding:9px; border-radius:8px; border-color:rgba(56,189,248,0.3); color:#bae6fd;" data-i18n="btn_quick_gen">
-          🎲 ワンクリックでランダムID発行＆接続
+        <button type="button" id="quick-gen-btn" class="secondary" style="width:100%; padding:9px;" data-i18n="btn_quick_gen">
+          🎲 一键生成随机账号
         </button>
         <div id="quick-gen-result" class="account-card-tip hidden"></div>
       </div>
@@ -234,15 +170,15 @@
 
   <!-- 全画面游戏覆盖层 -->
   <div id="fullscreen-game-overlay" style="display:none; position:fixed; inset:0; width:100vw; height:100dvh; background:#000; z-index:9999; flex-direction:column; touch-action:none; overscroll-behavior:none;">
-    <div style="min-height:48px; padding:6px 12px; background:rgba(7,11,25,0.96); border-bottom:1px solid rgba(56,189,248,0.25); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0;">
-      <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
-        <strong id="fs-game-title" style="color:#fff; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">SHARDSTORM // 战略塔防指挥部</strong>
-        <span id="fs-sync-badge" style="color:#38bdf8; font-size:0.78rem; white-space:nowrap;">💾 ローカル保存中</span>
+    <div style="min-height:48px; padding:6px 14px; background:rgba(5,10,24,0.95); border-bottom:1px solid rgba(255,255,255,0.08); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0;">
+      <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+        <strong id="fs-game-title" style="color:#fff; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">星陨战略塔防</strong>
+        <span id="fs-sync-badge" style="color:#38bdf8; font-size:0.78rem; white-space:nowrap;">💾 本地保存</span>
       </div>
       <div style="display:flex; gap:6px; flex-shrink:0;">
-        <button id="fs-native-btn" class="secondary" style="padding:5px 10px; font-size:0.82rem;" data-i18n="fs_native">⛶ モニター全画面</button>
-        <button id="fs-reload-btn" class="primary" style="padding:5px 10px; font-size:0.82rem;" data-i18n="fs_reload">🔄 リセット</button>
-        <button id="fs-close-btn" class="danger" style="padding:5px 10px; font-size:0.82rem;" data-i18n="fs_close">✕ 保存してロビーへ</button>
+        <button id="fs-native-btn" class="secondary" style="padding:5px 11px; font-size:0.82rem;" data-i18n="fs_native">⛶ 全屏</button>
+        <button id="fs-reload-btn" class="primary" style="padding:5px 11px; font-size:0.82rem;" data-i18n="fs_reload">🔄 重置</button>
+        <button id="fs-close-btn" class="danger" style="padding:5px 11px; font-size:0.82rem;" data-i18n="fs_close">✕ 返回大厅</button>
       </div>
     </div>
 
@@ -279,127 +215,137 @@
   <script>
     (function() {
       // ==========================================
-      // 0. 3A 级动态星云粒子 & 能量网格背景引擎
+      // 0. 全屏动态交互星空粒子 & 鼠标引力光晕引擎
       // ==========================================
-      const bgCanvas = document.getElementById('stage-bg-canvas');
-      const bgCtx = bgCanvas.getContext('2d');
-      let stageTheme = 'td';
-      let particles = [];
-      let pulseRadius = 0;
+      const canvas = document.getElementById('global-bg-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let stars = [];
+      const mouse = { x: -9999, y: -9999, active: false };
 
-      function resizeBgCanvas() {
-        const box = document.getElementById('external-preview-box');
-        if (!box) return;
+      function resizeGlobalCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        bgCanvas.width = box.clientWidth * dpr;
-        bgCanvas.height = box.clientHeight * dpr;
-        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      function initParticles() {
-        const box = document.getElementById('external-preview-box');
-        const w = box ? box.clientWidth : 600;
-        const h = box ? box.clientHeight : 360;
-        particles = Array.from({ length: 55 }, () => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.65,
-          vy: (Math.random() - 0.5) * 0.65,
-          r: Math.random() * 2.2 + 0.8,
-          alpha: Math.random() * 0.6 + 0.25
+      function createStars() {
+        const count = Math.min(95, Math.floor((width * height) / 14000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 1.8 + 0.7,
+          alpha: Math.random() * 0.55 + 0.25
         }));
       }
 
-      function animateStageBg() {
-        const box = document.getElementById('external-preview-box');
-        if (box) {
-          const w = box.clientWidth;
-          const h = box.clientHeight;
-          bgCtx.clearRect(0, 0, w, h);
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      });
 
-          const grad = bgCtx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, w * 0.75);
-          if (stageTheme === 'td') {
-            grad.addColorStop(0, '#172554');
-            grad.addColorStop(0.55, '#090d1f');
-            grad.addColorStop(1, '#02040a');
-          } else {
-            grad.addColorStop(0, '#3b0764');
-            grad.addColorStop(0.55, '#130724');
-            grad.addColorStop(1, '#030308');
+      window.addEventListener('mouseleave', () => {
+        mouse.active = false;
+      });
+
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) {
+          mouse.x = e.touches[0].clientX;
+          mouse.y = e.touches[0].clientY;
+          mouse.active = true;
+        }
+      }, { passive: true });
+
+      function renderGlobalBg() {
+        ctx.clearRect(0, 0, width, height);
+
+        // 深邃宇宙渐变底色
+        const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.35, 40, width * 0.5, height * 0.5, Math.max(width, height) * 0.85);
+        bgGrad.addColorStop(0, '#0b142c');
+        bgGrad.addColorStop(0.55, '#040814');
+        bgGrad.addColorStop(1, '#02040a');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // 鼠标跟随柔光光晕
+        if (mouse.active) {
+          const glow = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 260);
+          glow.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+          glow.addColorStop(0.5, 'rgba(99, 102, 241, 0.05)');
+          glow.addColorStop(1, 'transparent');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        // 粒子运动、鼠标引力微偏与星座连线
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.x += s.vx;
+          s.y += s.vy;
+
+          if (s.x < 0) s.x = width;
+          if (s.x > width) s.x = 0;
+          if (s.y < 0) s.y = height;
+          if (s.y > height) s.y = 0;
+
+          // 与鼠标产生轻微磁吸连线
+          if (mouse.active) {
+            const dxm = mouse.x - s.x;
+            const dym = mouse.y - s.y;
+            const distM = Math.sqrt(dxm * dxm + dym * dym);
+            if (distM < 175) {
+              s.x += dxm * 0.008;
+              s.y += dym * 0.008;
+              ctx.beginPath();
+              ctx.moveTo(s.x, s.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - distM / 175) * 0.35})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
           }
-          bgCtx.fillStyle = grad;
-          bgCtx.fillRect(0, 0, w, h);
 
-          bgCtx.strokeStyle = stageTheme === 'td' ? 'rgba(56, 189, 248, 0.08)' : 'rgba(232, 121, 249, 0.09)';
-          bgCtx.lineWidth = 1;
-          const step = 36;
-          for (let x = 0; x < w; x += step) {
-            bgCtx.beginPath();
-            bgCtx.moveTo(x, 0);
-            bgCtx.lineTo(x, h);
-            bgCtx.stroke();
-          }
-          for (let y = 0; y < h; y += step) {
-            bgCtx.beginPath();
-            bgCtx.moveTo(0, y);
-            bgCtx.lineTo(w, y);
-            bgCtx.stroke();
-          }
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(186, 230, 253, ${s.alpha})`;
+          ctx.fill();
 
-          pulseRadius += 0.9;
-          const maxR = Math.max(w, h) * 0.55;
-          if (pulseRadius > maxR) pulseRadius = 0;
-          const ringAlpha = (1 - pulseRadius / maxR) * 0.28;
-          bgCtx.beginPath();
-          bgCtx.arc(w * 0.5, h * 0.5, pulseRadius, 0, Math.PI * 2);
-          bgCtx.strokeStyle = stageTheme === 'td'
-            ? `rgba(56, 189, 248, ${ringAlpha})`
-            : `rgba(244, 114, 182, ${ringAlpha})`;
-          bgCtx.lineWidth = 1.5;
-          bgCtx.stroke();
-
-          for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
-            p.x += p.vx;
-            p.y += p.vy;
-            if (p.x < 0 || p.x > w) p.vx *= -1;
-            if (p.y < 0 || p.y > h) p.vy *= -1;
-
-            bgCtx.beginPath();
-            bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            bgCtx.fillStyle = stageTheme === 'td'
-              ? `rgba(125, 211, 252, ${p.alpha})`
-              : `rgba(240, 171, 252, ${p.alpha})`;
-            bgCtx.fill();
-
-            for (let j = i + 1; j < particles.length; j++) {
-              const p2 = particles[j];
-              const dx = p.x - p2.x;
-              const dy = p.y - p2.y;
-              const dist = Math.sqrt(dx * dx + dy * dy);
-              if (dist < 95) {
-                bgCtx.beginPath();
-                bgCtx.moveTo(p.x, p.y);
-                bgCtx.lineTo(p2.x, p2.y);
-                const lineAlpha = (1 - dist / 95) * 0.18;
-                bgCtx.strokeStyle = stageTheme === 'td'
-                  ? `rgba(56, 189, 248, ${lineAlpha})`
-                  : `rgba(217, 70, 239, ${lineAlpha})`;
-                bgCtx.stroke();
-              }
+          for (let j = i + 1; j < stars.length; j++) {
+            const s2 = stars[j];
+            const dx = s.x - s2.x;
+            const dy = s.y - s2.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.moveTo(s.x, s.y);
+              ctx.lineTo(s2.x, s2.y);
+              ctx.strokeStyle = `rgba(125, 211, 252, ${(1 - dist / 120) * 0.14})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
             }
           }
         }
-        requestAnimationFrame(animateStageBg);
+
+        requestAnimationFrame(renderGlobalBg);
       }
 
-      window.addEventListener('resize', resizeBgCanvas);
-      resizeBgCanvas();
-      initParticles();
-      animateStageBg();
+      window.addEventListener('resize', () => {
+        resizeGlobalCanvas();
+        createStars();
+      });
+      resizeGlobalCanvas();
+      createStars();
+      renderGlobalBg();
 
       // ==========================================
-      // 1. Supabase 初始化与云端同步引擎
+      // 1. Supabase 初始化与云端同步
       // ==========================================
       const SUPABASE_URL = 'https://tijekdtlvaukoftmwmip.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_gSiLVFW65_xnHw_u1Hv-TQ_1tF-orL0';
@@ -409,7 +355,6 @@
       let currentUsername = '';
       let currentAvatar = '🚀';
       let currentBestWave = 0;
-      let backupSlots = {};
       let authMode = 'login';
       let cloudSyncInterval = null;
       let lastSyncedSnapshot = '';
@@ -447,7 +392,6 @@
         });
       }
 
-      // 纯波次提取器（不改写游戏内任何文字）
       function extractBestWave(dump) {
         let maxWave = currentBestWave || 0;
 
@@ -487,86 +431,14 @@
         } catch (e) {}
 
         currentBestWave = maxWave;
-        const hudWave = document.getElementById('hud-best-wave');
-        if (hudWave) hudWave.textContent = `WAVE ${maxWave}`;
         return maxWave;
       }
-
-      function renderSlotsUI() {
-        const tip = document.getElementById('sl-status-tip');
-        if (!currentUser) {
-          tip.textContent = currentLang === 'zh' ? '登录后解锁 3 槽位云端备份' : 'ログインで利用可能';
-          [1, 2, 3].forEach(n => {
-            document.getElementById(`slot-info-${n}`).textContent = '---';
-          });
-          return;
-        }
-        tip.textContent = currentLang === 'zh' ? '随时备份防翻车，跨设备通用' : 'いつでも保存・復元可能';
-        [1, 2, 3].forEach(n => {
-          const slot = backupSlots[String(n)];
-          const el = document.getElementById(`slot-info-${n}`);
-          if (slot && slot.savedAt) {
-            el.style.color = '#38bdf8';
-            el.textContent = `Wave ${slot.wave || 0} (${slot.savedAt})`;
-          } else {
-            el.style.color = '#64748b';
-            el.textContent = currentLang === 'zh' ? '空槽位' : '空き';
-          }
-        });
-      }
-
-      window.saveToSlot = async function(slotNum) {
-        if (!currentUser) {
-          openAuthBtn.click();
-          return;
-        }
-        const dump = collectGameStorage();
-        const wave = extractBestWave(dump);
-        const now = new Date();
-        const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-        backupSlots[String(slotNum)] = {
-          wave: wave,
-          savedAt: timeStr,
-          data: dump
-        };
-
-        const { error } = await sb
-          .from('arcade_saves')
-          .update({ backup_slots: backupSlots, updated_at: new Date().toISOString() })
-          .eq('user_id', currentUser.id);
-
-        if (!error) {
-          renderSlotsUI();
-          alert(currentLang === 'zh' ? `✅ 已将当前进度存入云端槽位 ${slotNum}（Wave ${wave}）` : `✅ スロット ${slotNum} に保存しました`);
-        }
-      };
-
-      window.loadFromSlot = async function(slotNum) {
-        if (!currentUser) {
-          openAuthBtn.click();
-          return;
-        }
-        const slot = backupSlots[String(slotNum)];
-        if (!slot || !slot.data) {
-          alert(currentLang === 'zh' ? '该槽位还是空的' : 'このスロットは空です');
-          return;
-        }
-        const ok = confirm(currentLang === 'zh'
-          ? `确定读取槽位 ${slotNum}（Wave ${slot.wave}，${slot.savedAt}）覆盖当前进度吗？`
-          : `スロット ${slotNum} のデータを読み込みますか？`);
-        if (!ok) return;
-
-        applyGameStorage(slot.data);
-        await pushCloudSave(true);
-        alert(currentLang === 'zh' ? '✅ 读档成功！点击“启动游戏”即可从该备份继续游玩' : '✅ 復元完了！ゲームを開始してください');
-      };
 
       async function pullCloudSave() {
         if (!currentUser) return;
         const { data, error } = await sb
           .from('arcade_saves')
-          .select('save_data, best_wave, avatar, backup_slots')
+          .select('save_data, best_wave, avatar')
           .eq('user_id', currentUser.id)
           .maybeSingle();
 
@@ -574,7 +446,6 @@
         if (data) {
           if (data.avatar) currentAvatar = data.avatar;
           if (typeof data.best_wave === 'number') currentBestWave = Math.max(currentBestWave, data.best_wave);
-          if (data.backup_slots && typeof data.backup_slots === 'object') backupSlots = data.backup_slots;
 
           if (data.save_data && Object.keys(data.save_data).length > 0) {
             applyGameStorage(data.save_data);
@@ -585,7 +456,6 @@
         } else {
           await pushCloudSave(true);
         }
-        renderSlotsUI();
       }
 
       async function pushCloudSave(force = false) {
@@ -603,7 +473,6 @@
             avatar: currentAvatar,
             save_data: dump,
             best_wave: bestWave,
-            backup_slots: backupSlots,
             updated_at: new Date().toISOString()
           });
 
@@ -612,8 +481,8 @@
           const syncBadge = document.getElementById('fs-sync-badge');
           if (syncBadge) {
             syncBadge.textContent = currentLang === 'zh'
-              ? `☁️ 已云端同步 (${currentAvatar} ${currentUsername})`
-              : `☁️ クラウド同期済 (${currentAvatar} ${currentUsername})`;
+              ? `☁️ 已同步 (${currentAvatar} ${currentUsername})`
+              : `☁️ 同期済 (${currentAvatar} ${currentUsername})`;
           }
         }
       }
@@ -625,7 +494,7 @@
           .select('username, avatar, best_wave');
 
         if (error || !data || data.length === 0) {
-          listEl.innerHTML = `<li class="rank-item"><span>${currentLang === 'zh' ? '暂无云端记录，进入游戏即可上榜' : '記録なし（プレイすると記録されます）'}</span></li>`;
+          listEl.innerHTML = `<li class="rank-item"><span>${currentLang === 'zh' ? '暂无记录' : '記録なし'}</span></li>`;
           return;
         }
 
@@ -634,7 +503,7 @@
           return `
             <li class="rank-item">
               <span>${medal} ${row.avatar || '🚀'} ${row.username}</span>
-              <strong style="color:#38bdf8;">Wave ${row.best_wave}</strong>
+              <strong>Wave ${row.best_wave}</strong>
             </li>
           `;
         }).join('');
@@ -649,7 +518,7 @@
           .limit(20);
 
         if (error || !data || data.length === 0) {
-          listEl.innerHTML = `<li class="comment-item" style="color:#94a3b8;">${currentLang === 'zh' ? '还没有人留言，来抢沙发吧！' : 'まだ投稿がありません'}</li>`;
+          listEl.innerHTML = `<li class="comment-item" style="color:#94a3b8;">${currentLang === 'zh' ? '暂无留言' : '投稿なし'}</li>`;
           return;
         }
 
@@ -711,10 +580,7 @@
       const guestStatusArea = document.getElementById('guest-status-area');
       const loggedStatusArea = document.getElementById('logged-status-area');
       const openProfileBtn = document.getElementById('open-profile-btn');
-      const saveStatusHint = document.getElementById('save-status-hint');
       const fsSyncBadge = document.getElementById('fs-sync-badge');
-      const hudSyncState = document.getElementById('hud-sync-state');
-      const hudBestWave = document.getElementById('hud-best-wave');
 
       const authBackdrop = document.getElementById('auth-modal-backdrop');
       const openAuthBtn = document.getElementById('open-auth-btn');
@@ -747,35 +613,20 @@
 
       function updateAuthUI() {
         extractBestWave(collectGameStorage());
-        hudBestWave.textContent = `WAVE ${currentBestWave}`;
-
         if (currentUser) {
           guestStatusArea.classList.add('hidden');
           loggedStatusArea.classList.remove('hidden');
           openProfileBtn.textContent = `${currentAvatar} ${currentUsername}`;
-          hudSyncState.style.color = '#34d399';
-          hudSyncState.textContent = 'CLOUD LINKED';
-          saveStatusHint.style.color = '#bae6fd';
-          saveStatusHint.textContent = currentLang === 'zh'
-            ? `指挥官【${currentAvatar} ${currentUsername}】已连接星际云端，换手机或电脑登录可无缝继承波次进度`
-            : `指揮官【${currentAvatar} ${currentUsername}】クラウド接続中（別端末でも続きから遊べます）`;
           fsSyncBadge.textContent = currentLang === 'zh'
-            ? `☁️ 云端存档中 (${currentAvatar} ${currentUsername})`
-            : `☁️ クラウド保存中 (${currentAvatar} ${currentUsername})`;
+            ? `☁️ 云端存档 (${currentAvatar} ${currentUsername})`
+            : `☁️ クラウド保存 (${currentAvatar} ${currentUsername})`;
         } else {
           guestStatusArea.classList.remove('hidden');
           loggedStatusArea.classList.add('hidden');
-          hudSyncState.style.color = '#fbbf24';
-          hudSyncState.textContent = 'LOCAL CACHE';
-          saveStatusHint.style.color = '#94a3b8';
-          saveStatusHint.textContent = currentLang === 'zh'
-            ? '未登录也会自动保存进度在本机，连接指挥官账号可跨设备云端同步'
-            : '未ログインでもこの端末に進行状況が自動保存されます';
           fsSyncBadge.textContent = currentLang === 'zh'
-            ? '💾 本地自动存档中'
-            : '💾 ローカル自動保存中';
+            ? '💾 本地保存'
+            : '💾 ローカル保存';
         }
-        renderSlotsUI();
       }
 
       function switchAuthTab(mode) {
@@ -784,9 +635,9 @@
         tabLogin.classList.toggle('active', mode === 'login');
         tabRegister.classList.toggle('active', mode === 'register');
         if (mode === 'login') {
-          authSubmitBtn.textContent = currentLang === 'zh' ? '▶ 连接指挥舱并同步' : '▶ ターミナル接続・同期';
+          authSubmitBtn.textContent = currentLang === 'zh' ? '▶ 登录' : '▶ ログイン';
         } else {
-          authSubmitBtn.textContent = currentLang === 'zh' ? '▶ 创建指挥官档案' : '▶ 新規登録して同期';
+          authSubmitBtn.textContent = currentLang === 'zh' ? '▶ 注册并登录' : '▶ 新規登録';
         }
       }
 
@@ -830,7 +681,7 @@
         const password = document.getElementById('auth-password').value;
         if (!username) return;
 
-        authMsg.textContent = currentLang === 'zh' ? '正在建立云端连接...' : '接続中...';
+        authMsg.textContent = currentLang === 'zh' ? '连接中...' : '接続中...';
         const virtualEmail = usernameToEmail(username);
 
         if (authMode === 'register') {
@@ -840,7 +691,7 @@
             options: { data: { display_username: username } }
           });
           if (error) {
-            authMsg.textContent = (currentLang === 'zh' ? '注册失败（可能用户名已存在）：' : '登録失敗：') + error.message;
+            authMsg.textContent = (currentLang === 'zh' ? '注册失败：' : '登録失敗：') + error.message;
             return;
           }
           currentUser = data.user;
@@ -875,7 +726,7 @@
         const randUser = `Player_${randNum}`;
         const randPass = `ac${Math.floor(100000 + Math.random() * 900000)}`;
 
-        authMsg.textContent = currentLang === 'zh' ? '正在生成指挥官账号...' : 'アカウント生成中...';
+        authMsg.textContent = currentLang === 'zh' ? '生成中...' : '生成中...';
         const { data, error } = await sb.auth.signUp({
           email: usernameToEmail(randUser),
           password: randPass,
@@ -897,8 +748,8 @@
         authMsg.textContent = '';
         quickGenResult.classList.remove('hidden');
         quickGenResult.innerHTML = currentLang === 'zh'
-          ? `✅ 已自动注册并登录！请截图保存：<br><strong>账号：${randUser}</strong><br><strong>密码：${randPass}</strong>`
-          : `✅ 自動登録完了！別端末で引き継ぐためにメモしてください：<br><strong>ユーザー名：${randUser}</strong><br><strong>パスワード：${randPass}</strong>`;
+          ? `✅ 已注册并登录，请保存：<br><strong>账号：${randUser}</strong><br><strong>密码：${randPass}</strong>`
+          : `✅ 登録完了（メモしてください）：<br><strong>ID：${randUser}</strong><br><strong>PW：${randPass}</strong>`;
       });
 
       logoutBtn.addEventListener('click', async () => {
@@ -907,7 +758,6 @@
         currentUser = null;
         currentUsername = '';
         currentBestWave = 0;
-        backupSlots = {};
         updateAuthUI();
         loadComments();
       });
@@ -934,10 +784,8 @@
       });
 
       const catalogItems = document.querySelectorAll('#game-catalog-list .menu-item');
-      const stageTitle = document.getElementById('stage-game-title');
-      const startExternalBtn = document.getElementById('start-external-btn');
-      const heroGenreTag = document.getElementById('hero-genre-tag');
       const previewTitle = document.getElementById('preview-title');
+      const previewSubtitle = document.getElementById('preview-subtitle');
       const previewCenterStartBtn = document.getElementById('preview-center-start-btn');
       const controlsHint = document.getElementById('controls-hint');
 
@@ -959,38 +807,31 @@
           nav_lobby: '🕹️ ゲームロビー',
           nav_about: '📖 システム概要',
           nav_calendar: '📅 カレンダーへ戻る',
-          mode_guest: '● ゲスト（ローカル保存）',
+          mode_guest: '● ゲスト',
           btn_login_reg: 'ログイン / 登録',
           btn_logout: 'ログアウト',
-          catalog_title: 'GAME CATALOG',
-          menu_td: '⚡ SHARDSTORM 戦略防衛',
-          menu_mario: '🔥 SUPER MARIO クラシック',
-          btn_start: '▶ ゲーム開始',
-          btn_start_full: '▶ LAUNCH FULLSCREEN',
-          hud_status_label: 'SYNC STATUS',
-          hud_record_label: 'BEST RECORD',
-          sl_title: '💾 クラウド手動セーブ枠 (S/Lバックアップ)',
-          sl_login_req: 'ログインで利用可能',
-          btn_slot_save: '保存',
-          btn_slot_load: '読込',
-          rank_title: '🏆 ランキング (最高ウェーブ)',
+          catalog_title: 'ゲーム一覧',
+          menu_td: '⚡ キングダム・ディフェンス',
+          menu_mario: '🔥 スーパーマリオ',
+          btn_start_full: '▶ ゲーム開始',
+          rank_title: '🏆 ランキング',
           btn_refresh: '更新',
-          board_title: '💬 プレイヤー掲示板',
+          board_title: '💬 掲示板',
           btn_post: '送信',
           about_title: '📖 システム概要',
-          about_desc: 'ブラウザのみで動作するクラウドアーケードプラットフォーム。ログイン不要でローカル保存、アカウント登録で別端末ともセーブデータを同期できます。',
-          auth_title: '🛸 COMMANDER TERMINAL',
+          about_desc: 'ブラウザのみで動作するクラウドアーケードプラットフォーム。ログイン不要で自動セーブ、アカウント登録で別端末とも進行状況を同期できます。',
+          auth_title: '✨ アカウント',
           tab_login: 'ログイン',
           tab_register: '新規登録',
-          label_avatar: 'アバター選択（ランキング・掲示板に表示）',
-          label_username: 'ユーザー名（メール不要・自由入力）',
+          label_avatar: 'アバター選択',
+          label_username: 'ユーザー名（メール不要）',
           label_password: 'パスワード（6文字以上）',
-          btn_do_login: '▶ ターミナル接続・同期',
-          btn_update_avatar: '✨ アバター変更を保存',
-          btn_quick_gen: '🎲 ワンクリックでランダムID発行＆接続',
-          fs_native: '⛶ モニター全画面',
+          btn_do_login: '▶ ログイン',
+          btn_update_avatar: '✨ アバター保存',
+          btn_quick_gen: '🎲 ワンクリックID発行',
+          fs_native: '⛶ 全画面',
           fs_reload: '🔄 リセット',
-          fs_close: '✕ 保存してロビーへ',
+          fs_close: '✕ ロビーへ',
           pad_a: 'ダッシュ',
           pad_s: 'ジャンプ',
           toggle_label: '🌐 中文'
@@ -999,38 +840,31 @@
           nav_lobby: '🕹️ 游戏大厅',
           nav_about: '📖 系统概要',
           nav_calendar: '📅 返回日历',
-          mode_guest: '● 游客（本地自动存档）',
+          mode_guest: '● 游客',
           btn_login_reg: '登录 / 注册',
           btn_logout: '退出',
-          catalog_title: 'GAME CATALOG',
-          menu_td: '⚡ SHARDSTORM 星陨塔防',
-          menu_mario: '🔥 SUPER MARIO 超级马里奥',
-          btn_start: '▶ 开始游戏',
-          btn_start_full: '▶ LAUNCH FULLSCREEN // 启动',
-          hud_status_label: '云端状态',
-          hud_record_label: '最高波次',
-          sl_title: '💾 云端多槽位手动备份 (S/L 读档)',
-          sl_login_req: '登录后解锁 3 槽位云端备份',
-          btn_slot_save: '备份',
-          btn_slot_load: '读取',
-          rank_title: '🏆 全服排行榜 (最高波次)',
+          catalog_title: '游戏目录',
+          menu_td: '⚡ 星陨战略塔防',
+          menu_mario: '🔥 超级马里奥',
+          btn_start_full: '▶ 开始游戏',
+          rank_title: '🏆 全服排行榜',
           btn_refresh: '刷新',
-          board_title: '💬 玩家留言板 / 攻略区',
+          board_title: '💬 玩家留言板',
           btn_post: '发送',
           about_title: '📖 系统概要',
-          about_desc: '纯浏览器运行的云端街机平台。不登录也会在本地记住进度，注册账号即可在不同手机和电脑间云端同步存档、使用多槽位备份和留言板。',
-          auth_title: '🛸 COMMANDER TERMINAL',
+          about_desc: '纯浏览器运行的云端街机平台。无需登录即可本地自动存档，注册账号可跨设备同步进度与参与排行榜。',
+          auth_title: '✨ 玩家账号',
           tab_login: '账号登录',
           tab_register: '免费注册',
-          label_avatar: '选择指挥官头像（展示在排行榜与留言板）',
-          label_username: '用户名（支持中英文/数字，无需邮箱）',
+          label_avatar: '选择头像',
+          label_username: '用户名（无需邮箱）',
           label_password: '密码（至少 6 位）',
-          btn_do_login: '▶ 连接指挥舱并同步',
-          btn_update_avatar: '✨ 保存新头像',
-          btn_quick_gen: '🎲 一键生成随机账号并登录',
-          fs_native: '⛶ 显示器全屏',
-          fs_reload: '🔄 重新开始',
-          fs_close: '✕ 保存并返回大厅',
+          btn_do_login: '▶ 登录',
+          btn_update_avatar: '✨ 保存头像',
+          btn_quick_gen: '🎲 一键生成随机账号',
+          fs_native: '⛶ 全屏',
+          fs_reload: '🔄 重置',
+          fs_close: '✕ 返回大厅',
           pad_a: '加速/火',
           pad_s: '跳跃/开始',
           toggle_label: '🌐 日本語'
@@ -1039,35 +873,29 @@
 
       const gameConfigs = {
         td: {
-          theme: 'td',
           src: './shardstorm-main/index.html',
           ja: {
-            title: 'SHARDSTORM // キングダム・ディフェンス',
-            tag: '● TACTICAL TOWER DEFENSE // LIVE ENGINE',
-            logo: 'SHARDSTORM',
-            hint: '操作方法：マウスでタワー建設・アップグレード / 戦略的に防衛線を構築せよ'
+            logo: 'キングダム・ディフェンス',
+            sub: '防衛線を構築し、星陨の嵐を迎え撃て',
+            hint: 'マウスでタワー建設・アップグレード'
           },
           zh: {
-            title: 'SHARDSTORM // 星陨战略塔防',
-            tag: '● TACTICAL TOWER DEFENSE // LIVE ENGINE',
-            logo: 'SHARDSTORM',
-            hint: '操作方法：鼠标点击建造与升级防御塔 / 合理布局构建防线'
+            logo: '星陨战略塔防',
+            sub: '构建防线 · 抵御星陨风暴',
+            hint: '鼠标点击建造与升级防御塔'
           }
         },
         mario: {
-          theme: 'mario',
           src: './mario/main.html',
           ja: {
-            title: 'SUPER MARIO // クラシック・アーケード',
-            tag: '● RETRO PLATFORMER // 8-BIT NEON EDITION',
-            logo: 'SUPER MARIO',
-            hint: '操作方法：S スタート・ジャンプ / ← → 移動 / A ダッシュ・ファイア'
+            logo: 'スーパーマリオ',
+            sub: 'クラシック・アクションステージ',
+            hint: 'S ジャンプ / ← → 移動 / A ダッシュ'
           },
           zh: {
-            title: 'SUPER MARIO // 超级马里奥',
-            tag: '● RETRO PLATFORMER // 8-BIT NEON EDITION',
-            logo: 'SUPER MARIO',
-            hint: '操作方法：S 开始・跳跃 / ← → 移动 / A 冲刺・发射火球'
+            logo: '超级马里奥',
+            sub: '经典横版闯关冒险',
+            hint: 'S 开始·跳跃 / ← → 移动 / A 冲刺·火球'
           }
         }
       };
@@ -1084,7 +912,7 @@
         });
 
         document.getElementById('comment-input').placeholder = lang === 'zh'
-          ? '分享通关攻略或留下脚印...'
+          ? '写下你的攻略或感想...'
           : '攻略メモや感想を投稿...';
 
         langToggleBtn.textContent = dict.toggle_label;
@@ -1142,18 +970,16 @@
         const cfg = gameConfigs[gameKey];
         if (!cfg) return;
         currentSelectedGame = gameKey;
-        stageTheme = cfg.theme;
         const langData = cfg[currentLang] || cfg.ja;
 
         catalogItems.forEach(item => {
           item.classList.toggle('active', item.dataset.game === gameKey);
         });
 
-        stageTitle.textContent = langData.title;
-        controlsHint.textContent = langData.hint;
-        heroGenreTag.textContent = langData.tag;
         previewTitle.textContent = langData.logo;
-        fsTitle.textContent = langData.title;
+        previewSubtitle.textContent = langData.sub;
+        controlsHint.textContent = langData.hint;
+        fsTitle.textContent = langData.logo;
       }
 
       async function launchSelectedExternalGame() {
@@ -1167,7 +993,7 @@
 
         mobileGamepad.classList.toggle('active', currentSelectedGame === 'mario');
 
-        fsTitle.textContent = langData.title;
+        fsTitle.textContent = langData.logo;
         overlay.style.display = 'flex';
         document.body.style.overflow = 'hidden';
 
@@ -1178,7 +1004,6 @@
           } catch (e) {}
         };
 
-        // 每 5 秒静默同步云端进度与最高波次（不再修改游戏内文字）
         if (cloudSyncInterval) clearInterval(cloudSyncInterval);
         cloudSyncInterval = setInterval(() => {
           if (currentUser) pushCloudSave(false);
@@ -1217,7 +1042,6 @@
         });
       });
 
-      startExternalBtn.addEventListener('click', launchSelectedExternalGame);
       previewCenterStartBtn.addEventListener('click', launchSelectedExternalGame);
       refreshLbBtn.addEventListener('click', async () => {
         if (currentUser) await pushCloudSave(true);
