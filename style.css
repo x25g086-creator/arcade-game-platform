@@ -92,7 +92,7 @@ input { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #47556
 
 .main-layout {
   width: 100%; max-width: 1340px; margin: 20px auto; padding: 0 16px;
-  display: grid; grid-template-columns: 225px minmax(360px, 1fr) 250px; gap: 16px; align-items: start;
+  display: grid; grid-template-columns: 225px minmax(360px, 1fr) 280px; gap: 16px; align-items: start;
 }
 @media (max-width: 860px) { .main-layout { grid-template-columns: 1fr; } }
 
@@ -235,12 +235,12 @@ canvas { background: #020617; border: 2px solid #334155; border-radius: 6px; max
   transform: scale(0.93);
 }
 
-/* === 登录/注册弹窗与云端同步状态 === */
+/* === 深空科幻风登录弹窗、个人档案、多存档槽位与留言板 === */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(2, 6, 23, 0.8);
-  backdrop-filter: blur(4px);
+  background: radial-gradient(circle at center, rgba(15, 23, 42, 0.85) 0%, rgba(2, 6, 23, 0.94) 100%);
+  backdrop-filter: blur(8px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -249,62 +249,247 @@ canvas { background: #020617; border: 2px solid #334155; border-radius: 6px; max
 }
 
 .auth-modal {
-  background: var(--card);
-  border: 1px solid #334155;
-  border-radius: 14px;
+  position: relative;
+  background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 16px;
   width: 100%;
-  max-width: 390px;
-  padding: 24px;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+  max-width: 410px;
+  padding: 26px 24px;
+  box-shadow: 0 0 40px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.auth-modal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 15%;
+  right: 15%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #38bdf8, #a855f7, transparent);
 }
 
 .auth-modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+}
+
+.auth-modal-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  background: linear-gradient(90deg, #38bdf8, #c084fc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.5px;
 }
 
 .auth-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  background: #0f172a;
+  gap: 6px;
+  background: rgba(2, 6, 23, 0.7);
+  border: 1px solid rgba(56, 189, 248, 0.2);
   padding: 4px;
-  border-radius: 8px;
+  border-radius: 10px;
   margin-bottom: 16px;
 }
 
 .auth-tab {
   background: transparent;
   border: none;
-  color: var(--muted);
-  padding: 8px;
-  border-radius: 6px;
+  color: #94a3b8;
+  padding: 9px;
+  border-radius: 7px;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.2s;
 }
 
 .auth-tab.active {
-  background: var(--accent);
-  color: #0f172a;
+  background: linear-gradient(90deg, #0284c7, #6366f1);
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(56, 189, 248, 0.35);
+}
+
+.sci-input {
+  width: 100%;
+  background: rgba(2, 6, 23, 0.75) !important;
+  border: 1px solid rgba(148, 163, 184, 0.3) !important;
+  color: #f8fafc !important;
+  padding: 10px 12px !important;
+  border-radius: 8px !important;
+  font-size: 0.92rem !important;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.sci-input:focus {
+  outline: none;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+}
+
+.sci-submit-btn {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 9px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #020617;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.sci-submit-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(56, 189, 248, 0.5);
+}
+
+.avatar-picker {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.avatar-opt {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 6px 0;
+  font-size: 1.15rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+
+.avatar-opt.selected {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.2);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+  transform: scale(1.08);
 }
 
 .quick-gen-box {
-  margin-top: 14px;
+  margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px dashed #334155;
+  border-top: 1px dashed rgba(148, 163, 184, 0.25);
   text-align: center;
 }
 
 .account-card-tip {
-  background: rgba(74, 222, 128, 0.12);
-  border: 1px solid rgba(74, 222, 128, 0.4);
-  color: #bbf7d0;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
   padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 0.85rem;
+  border-radius: 9px;
+  font-size: 0.84rem;
   margin-top: 12px;
-  line-height: 1.5;
+  line-height: 1.55;
   word-break: break-all;
+}
+
+/* 大厅多存档 S/L 面板 */
+.sl-panel {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+}
+
+.sl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sl-slot-card {
+  background: #0b1120;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+  font-size: 0.78rem;
+}
+
+.sl-slot-actions {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.sl-mini-btn {
+  padding: 3px 7px;
+  font-size: 0.74rem;
+  border-radius: 5px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.sl-mini-btn:hover {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+/* 玩家留言板 */
+.comment-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #1e293b;
+}
+
+.comment-input-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.comment-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0 0;
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comment-item {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+}
+
+.comment-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  color: #94a3b8;
+  font-size: 0.76rem;
+}
+
+.wave-pill {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-left: 4px;
 }

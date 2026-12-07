@@ -47,7 +47,7 @@
       </div>
       <!-- 已登录状态 -->
       <div id="logged-status-area" class="hidden" style="display:flex; align-items:center; gap:8px;">
-        <span id="logged-user-badge" style="color:#4ade80; font-size:0.88rem; font-weight:700;">☁️ Player</span>
+        <button id="open-profile-btn" class="secondary" style="padding:4px 10px; font-size:0.86rem; border-color:rgba(56,189,248,0.45); color:#38bdf8; font-weight:700;">🚀 Player</button>
         <button id="logout-btn" class="secondary" style="padding:5px 10px; font-size:0.82rem;" data-i18n="btn_logout">ログアウト</button>
       </div>
     </div>
@@ -71,14 +71,48 @@
         </div>
       </div>
 
-      <!-- 游戏启动预览框 -->
-      <div id="external-preview-box" style="width:100%; height:400px; background:#070b14; border:1px solid #1e293b; border-radius:8px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:24px; margin:8px 0;">
-        <div id="preview-icon" style="font-size:3.5rem; margin-bottom:12px;">🏰</div>
-        <h3 id="preview-title" style="margin:0 0 10px 0; color:#f8fafc;">キングダム・ディフェンス (SHARDSTORM)</h3>
-        <p id="save-status-hint" style="margin:0 0 16px 0; font-size:0.84rem; color:#94a3b8;">
+      <!-- 游戏启动预览框（升级深空指挥舱背景） -->
+      <div id="external-preview-box" style="width:100%; height:340px; background:radial-gradient(circle at 50% 30%, #1e1b4b 0%, #070b14 75%); border:1px solid rgba(56,189,248,0.28); border-radius:10px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:24px; margin:8px 0; box-shadow:inset 0 0 30px rgba(56,189,248,0.08);">
+        <div id="preview-icon" style="font-size:3.5rem; margin-bottom:10px; filter:drop-shadow(0 0 12px rgba(56,189,248,0.5));">🏰</div>
+        <h3 id="preview-title" style="margin:0 0 8px 0; color:#f8fafc;">キングダム・ディフェンス (SHARDSTORM)</h3>
+        <p id="save-status-hint" style="margin:0 0 16px 0; font-size:0.84rem; color:#94a3b8; max-width:460px;">
           未ログインでもこの端末に進行状況が自動保存されます
         </p>
-        <button id="preview-center-start-btn" class="primary" style="padding:10px 24px; font-size:0.95rem;" data-i18n="btn_start_full">▶ ゲーム開始（全画面）</button>
+        <button id="preview-center-start-btn" class="sci-submit-btn" style="width:auto; padding:10px 28px;" data-i18n="btn_start_full">▶ ゲーム開始（全画面）</button>
+      </div>
+
+      <!-- 云端 3 槽位手动 S/L 备份面板 -->
+      <div class="sl-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:0.86rem; color:#38bdf8;" data-i18n="sl_title">💾 クラウド手動セーブ枠 (S/Lバックアップ)</strong>
+          <span id="sl-status-tip" style="font-size:0.75rem; color:#94a3b8;" data-i18n="sl_login_req">ログインで利用可能</span>
+        </div>
+        <div class="sl-grid">
+          <div class="sl-slot-card">
+            <div style="font-weight:700; color:#e2e8f0;">SLOT 1</div>
+            <div id="slot-info-1" style="color:#64748b; margin-top:2px;">Empty</div>
+            <div class="sl-slot-actions">
+              <button type="button" class="sl-mini-btn" onclick="window.saveToSlot(1)" data-i18n="btn_slot_save">保存</button>
+              <button type="button" class="sl-mini-btn" onclick="window.loadFromSlot(1)" data-i18n="btn_slot_load">読込</button>
+            </div>
+          </div>
+          <div class="sl-slot-card">
+            <div style="font-weight:700; color:#e2e8f0;">SLOT 2</div>
+            <div id="slot-info-2" style="color:#64748b; margin-top:2px;">Empty</div>
+            <div class="sl-slot-actions">
+              <button type="button" class="sl-mini-btn" onclick="window.saveToSlot(2)" data-i18n="btn_slot_save">保存</button>
+              <button type="button" class="sl-mini-btn" onclick="window.loadFromSlot(2)" data-i18n="btn_slot_load">読込</button>
+            </div>
+          </div>
+          <div class="sl-slot-card">
+            <div style="font-weight:700; color:#e2e8f0;">SLOT 3</div>
+            <div id="slot-info-3" style="color:#64748b; margin-top:2px;">Empty</div>
+            <div class="sl-slot-actions">
+              <button type="button" class="sl-mini-btn" onclick="window.saveToSlot(3)" data-i18n="btn_slot_save">保存</button>
+              <button type="button" class="sl-mini-btn" onclick="window.loadFromSlot(3)" data-i18n="btn_slot_load">読込</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div id="controls-hint" class="controls-hint">
@@ -86,6 +120,7 @@
       </div>
     </section>
 
+    <!-- 右侧栏：全服排行榜 + 玩家留言板 -->
     <aside class="card">
       <div class="rank-header">
         <h3 data-i18n="rank_title">🏆 ランキング (最高ウェーブ)</h3>
@@ -94,6 +129,20 @@
       <ul id="leaderboard-list" class="rank-list">
         <li class="rank-item"><span data-i18n="rank_loading">読み込み中...</span></li>
       </ul>
+
+      <!-- 玩家留言板 / 攻略区 -->
+      <div class="comment-box">
+        <div class="rank-header">
+          <h3 style="font-size:0.98rem;" data-i18n="board_title">💬 プレイヤー掲示板</h3>
+        </div>
+        <div class="comment-input-row">
+          <input type="text" id="comment-input" class="sci-input" maxlength="160" style="padding:7px 10px !important; font-size:0.82rem !important;" placeholder="攻略メモや感想を投稿..." />
+          <button type="button" id="post-comment-btn" class="primary" style="padding:6px 12px; font-size:0.82rem; white-space:nowrap;" data-i18n="btn_post">送信</button>
+        </div>
+        <ul id="comment-list" class="comment-list">
+          <li class="comment-item" style="color:#94a3b8;">読み込み中...</li>
+        </ul>
+      </div>
     </aside>
   </main>
 
@@ -105,36 +154,56 @@
     </p>
   </section>
 
-  <!-- 登录 / 注册弹窗 -->
+  <!-- 高颜值科幻风 登录 / 注册 / 头像设置弹窗 -->
   <div id="auth-modal-backdrop" class="modal-backdrop hidden">
     <div class="auth-modal">
       <div class="auth-modal-header">
-        <h3 style="margin:0; font-size:1.1rem;" data-i18n="auth_title">☁️ クラウドセーブ連携</h3>
-        <button id="close-auth-btn" class="secondary" style="padding:4px 10px;">✕</button>
+        <h3 id="auth-modal-heading" data-i18n="auth_title">🛸 COMMANDER TERMINAL</h3>
+        <button id="close-auth-btn" class="secondary" style="padding:4px 10px; border-radius:8px;">✕</button>
       </div>
 
-      <div class="auth-tabs">
+      <div id="auth-tabs-bar" class="auth-tabs">
         <button type="button" id="tab-login" class="auth-tab active" data-i18n="tab_login">ログイン</button>
         <button type="button" id="tab-register" class="auth-tab" data-i18n="tab_register">新規登録</button>
       </div>
 
+      <!-- 头像选择器 -->
+      <div class="form-group" style="margin-bottom:14px;">
+        <label style="font-size:0.8rem; color:#94a3b8;" data-i18n="label_avatar">アバター選択（ランキング・掲示板に表示）</label>
+        <div class="avatar-picker" id="avatar-picker">
+          <button type="button" class="avatar-opt selected" data-avatar="🚀">🚀</button>
+          <button type="button" class="avatar-opt" data-avatar="🤖">🤖</button>
+          <button type="button" class="avatar-opt" data-avatar="👾">👾</button>
+          <button type="button" class="avatar-opt" data-avatar="🛸">🛸</button>
+          <button type="button" class="avatar-opt" data-avatar="🐉">🐉</button>
+          <button type="button" class="avatar-opt" data-avatar="⚡">⚡</button>
+          <button type="button" class="avatar-opt" data-avatar="🔥">🔥</button>
+          <button type="button" class="avatar-opt" data-avatar="👑">👑</button>
+        </div>
+      </div>
+
       <form id="auth-form">
         <div class="form-group">
-          <label data-i18n="label_username">ユーザー名（英数字・記号など自由）</label>
-          <input type="text" id="auth-username" required minlength="2" maxlength="20" placeholder="例: player01" />
+          <label style="font-size:0.82rem; color:#cbd5e1;" data-i18n="label_username">ユーザー名（メール不要・自由入力）</label>
+          <input type="text" id="auth-username" class="sci-input" required minlength="2" maxlength="20" placeholder="例: Commander_01" />
         </div>
         <div class="form-group">
-          <label data-i18n="label_password">パスワード（6文字以上）</label>
-          <input type="password" id="auth-password" required minlength="6" placeholder="******" />
+          <label style="font-size:0.82rem; color:#cbd5e1;" data-i18n="label_password">パスワード（6文字以上）</label>
+          <input type="password" id="auth-password" class="sci-input" required minlength="6" placeholder="••••••" />
         </div>
-        <button type="submit" id="auth-submit-btn" class="primary" style="width:100%; padding:10px;" data-i18n="btn_do_login">ログインして同期</button>
+        <button type="submit" id="auth-submit-btn" class="sci-submit-btn" data-i18n="btn_do_login">▶ ターミナル接続・同期</button>
       </form>
 
-      <div id="auth-msg" class="msg"></div>
+      <!-- 已登录时的快捷保存头像按钮 -->
+      <div id="profile-save-area" class="hidden" style="margin-top:10px;">
+        <button type="button" id="save-avatar-only-btn" class="sci-submit-btn" data-i18n="btn_update_avatar">✨ アバター変更を保存</button>
+      </div>
 
-      <div class="quick-gen-box">
-        <button type="button" id="quick-gen-btn" class="secondary" style="width:100%; padding:9px;" data-i18n="btn_quick_gen">
-          🎲 ワンクリックでランダムID作成＆登録
+      <div id="auth-msg" class="msg" style="margin-top:10px; font-size:0.84rem; color:#f87171;"></div>
+
+      <div id="quick-gen-section" class="quick-gen-box">
+        <button type="button" id="quick-gen-btn" class="secondary" style="width:100%; padding:9px; border-radius:8px; border-color:rgba(56,189,248,0.3); color:#bae6fd;" data-i18n="btn_quick_gen">
+          🎲 ワンクリックでランダムID発行＆接続
         </button>
         <div id="quick-gen-result" class="account-card-tip hidden"></div>
       </div>
@@ -187,15 +256,15 @@
 
   <script>
     (function() {
-      // ==========================================
-      // 1. Supabase 初始化配置（已填入你的 Publishable Key）
-      // ==========================================
       const SUPABASE_URL = 'https://tijekdtlvaukoftmwmip.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_gSiLVFW65_xnHw_u1Hv-TQ_1tF-orL0';
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
       let currentUser = null;
       let currentUsername = '';
+      let currentAvatar = '🚀';
+      let currentBestWave = 0;
+      let backupSlots = {};
       let authMode = 'login';
       let cloudSyncInterval = null;
       let lastSyncedSnapshot = '';
@@ -233,54 +302,162 @@
         });
       }
 
+      // 增强版波次提取：同时递归扫描 JSON 字段与 iframe 画面上的最高波次文本
       function extractBestWave(dump) {
-        let maxWave = 0;
+        let maxWave = currentBestWave || 0;
+
+        const scanObj = (obj) => {
+          if (!obj || typeof obj !== 'object') return;
+          for (const [k, v] of Object.entries(obj)) {
+            if (typeof v === 'number' && /wave/i.test(k) && v > 0 && v < 10000) {
+              maxWave = Math.max(maxWave, Math.floor(v));
+            } else if (typeof v === 'object') {
+              scanObj(v);
+            }
+          }
+        };
+
         Object.values(dump).forEach(val => {
           try {
-            const obj = JSON.parse(val);
-            if (obj && typeof obj === 'object') {
-              if (typeof obj.bestWave === 'number') maxWave = Math.max(maxWave, obj.bestWave);
-              if (typeof obj.wave === 'number') maxWave = Math.max(maxWave, obj.wave);
-              if (obj.stats && typeof obj.stats.bestWave === 'number') {
-                maxWave = Math.max(maxWave, obj.stats.bestWave);
-              }
-            }
+            const parsed = JSON.parse(val);
+            scanObj(parsed);
           } catch (e) {}
         });
+
+        // 同步扫描当前运行中的游戏画面文本（例如 "最高波次 59" 或 "Best wave 59"）
+        try {
+          const frame = document.getElementById('fs-game-frame');
+          const doc = frame && (frame.contentDocument || frame.contentWindow.document);
+          if (doc && doc.body) {
+            const txt = doc.body.innerText || '';
+            const matches = txt.match(/(?:最高波次|Best wave|WAVE)\s*[:：]?\s*(\d+)/gi);
+            if (matches) {
+              matches.forEach(m => {
+                const num = parseInt(m.replace(/\D+/g, ''), 10);
+                if (!isNaN(num) && num > 0 && num < 10000) {
+                  maxWave = Math.max(maxWave, num);
+                }
+              });
+            }
+          }
+        } catch (e) {}
+
+        currentBestWave = maxWave;
         return maxWave;
       }
+
+      function renderSlotsUI() {
+        const tip = document.getElementById('sl-status-tip');
+        if (!currentUser) {
+          tip.textContent = currentLang === 'zh' ? '登录后解锁 3 槽位云端备份' : 'ログインで利用可能';
+          [1, 2, 3].forEach(n => {
+            document.getElementById(`slot-info-${n}`).textContent = '---';
+          });
+          return;
+        }
+        tip.textContent = currentLang === 'zh' ? '随时备份防翻车，跨设备通用' : 'いつでも保存・復元可能';
+        [1, 2, 3].forEach(n => {
+          const slot = backupSlots[String(n)];
+          const el = document.getElementById(`slot-info-${n}`);
+          if (slot && slot.savedAt) {
+            el.style.color = '#38bdf8';
+            el.textContent = `Wave ${slot.wave || 0} (${slot.savedAt})`;
+          } else {
+            el.style.color = '#64748b';
+            el.textContent = currentLang === 'zh' ? '空槽位' : '空き';
+          }
+        });
+      }
+
+      window.saveToSlot = async function(slotNum) {
+        if (!currentUser) {
+          openAuthBtn.click();
+          return;
+        }
+        const dump = collectGameStorage();
+        const wave = extractBestWave(dump);
+        const now = new Date();
+        const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        backupSlots[String(slotNum)] = {
+          wave: wave,
+          savedAt: timeStr,
+          data: dump
+        };
+
+        const { error } = await sb
+          .from('arcade_saves')
+          .update({ backup_slots: backupSlots, updated_at: new Date().toISOString() })
+          .eq('user_id', currentUser.id);
+
+        if (!error) {
+          renderSlotsUI();
+          alert(currentLang === 'zh' ? `✅ 已将当前进度存入云端槽位 ${slotNum}（Wave ${wave}）` : `✅ スロット ${slotNum} に保存しました`);
+        }
+      };
+
+      window.loadFromSlot = async function(slotNum) {
+        if (!currentUser) {
+          openAuthBtn.click();
+          return;
+        }
+        const slot = backupSlots[String(slotNum)];
+        if (!slot || !slot.data) {
+          alert(currentLang === 'zh' ? '该槽位还是空的' : 'このスロットは空です');
+          return;
+        }
+        const ok = confirm(currentLang === 'zh'
+          ? `确定读取槽位 ${slotNum}（Wave ${slot.wave}，${slot.savedAt}）覆盖当前进度吗？`
+          : `スロット ${slotNum} のデータを読み込みますか？`);
+        if (!ok) return;
+
+        applyGameStorage(slot.data);
+        await pushCloudSave(true);
+        alert(currentLang === 'zh' ? '✅ 读档成功！点击“开始游戏”即可从该备份继续游玩' : '✅ 復元完了！ゲームを開始してください');
+      };
 
       async function pullCloudSave() {
         if (!currentUser) return;
         const { data, error } = await sb
           .from('arcade_saves')
-          .select('save_data, best_wave')
+          .select('save_data, best_wave, avatar, backup_slots')
           .eq('user_id', currentUser.id)
           .maybeSingle();
 
         if (error) return;
-        if (data && data.save_data && Object.keys(data.save_data).length > 0) {
-          applyGameStorage(data.save_data);
-          lastSyncedSnapshot = JSON.stringify(data.save_data);
+        if (data) {
+          if (data.avatar) currentAvatar = data.avatar;
+          if (typeof data.best_wave === 'number') currentBestWave = data.best_wave;
+          if (data.backup_slots && typeof data.backup_slots === 'object') backupSlots = data.backup_slots;
+
+          if (data.save_data && Object.keys(data.save_data).length > 0) {
+            applyGameStorage(data.save_data);
+            lastSyncedSnapshot = JSON.stringify(data.save_data);
+          } else {
+            await pushCloudSave(true);
+          }
         } else {
           await pushCloudSave(true);
         }
+        renderSlotsUI();
       }
 
       async function pushCloudSave(force = false) {
         if (!currentUser) return;
         const dump = collectGameStorage();
-        const snap = JSON.stringify(dump);
+        const bestWave = extractBestWave(dump);
+        const snap = JSON.stringify({ dump, bestWave, currentAvatar });
         if (!force && snap === lastSyncedSnapshot) return;
 
-        const bestWave = extractBestWave(dump);
         const { error } = await sb
           .from('arcade_saves')
           .upsert({
             user_id: currentUser.id,
             username: currentUsername,
+            avatar: currentAvatar,
             save_data: dump,
             best_wave: bestWave,
+            backup_slots: backupSlots,
             updated_at: new Date().toISOString()
           });
 
@@ -289,8 +466,8 @@
           const syncBadge = document.getElementById('fs-sync-badge');
           if (syncBadge) {
             syncBadge.textContent = currentLang === 'zh'
-              ? `☁️ 已云端同步 (${currentUsername})`
-              : `☁️ クラウド同期済 (${currentUsername})`;
+              ? `☁️ 已云端同步 (${currentAvatar} ${currentUsername})`
+              : `☁️ クラウド同期済 (${currentAvatar} ${currentUsername})`;
           }
         }
       }
@@ -299,27 +476,96 @@
         const listEl = document.getElementById('leaderboard-list');
         const { data, error } = await sb
           .from('arcade_leaderboard')
-          .select('username, best_wave');
+          .select('username, avatar, best_wave');
 
         if (error || !data || data.length === 0) {
           listEl.innerHTML = `<li class="rank-item"><span>${currentLang === 'zh' ? '暂无云端记录，登录游玩即可上榜' : '記録なし（ログインして記録を残そう）'}</span></li>`;
           return;
         }
 
-        listEl.innerHTML = data.map((row, idx) => `
-          <li class="rank-item">
-            <span>#${idx + 1} ${row.username}</span>
-            <strong>Wave ${row.best_wave}</strong>
-          </li>
-        `).join('');
+        listEl.innerHTML = data.map((row, idx) => {
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+          return `
+            <li class="rank-item">
+              <span>${medal} ${row.avatar || '🚀'} ${row.username}</span>
+              <strong style="color:#38bdf8;">Wave ${row.best_wave}</strong>
+            </li>
+          `;
+        }).join('');
       }
 
+      // === 玩家留言板逻辑 ===
+      async function loadComments() {
+        const listEl = document.getElementById('comment-list');
+        const { data, error } = await sb
+          .from('arcade_comments')
+          .select('id, user_id, username, avatar, best_wave, content, created_at')
+          .order('created_at', { ascending: false })
+          .limit(20);
+
+        if (error || !data || data.length === 0) {
+          listEl.innerHTML = `<li class="comment-item" style="color:#94a3b8;">${currentLang === 'zh' ? '还没有人留言，来抢沙发吧！' : 'まだ投稿がありません'}</li>`;
+          return;
+        }
+
+        listEl.innerHTML = data.map(item => {
+          const dt = new Date(item.created_at);
+          const timeLabel = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+          const isMine = currentUser && currentUser.id === item.user_id;
+          const waveTag = item.best_wave > 0 ? `<span class="wave-pill">Wave ${item.best_wave}</span>` : '';
+          const delBtn = isMine
+            ? `<button type="button" onclick="window.deleteComment(${item.id})" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:0.74rem;">✕</button>`
+            : '';
+          const safeText = item.content.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          return `
+            <li class="comment-item">
+              <div class="comment-meta">
+                <span><strong style="color:#e2e8f0;">${item.avatar || '🚀'} ${item.username}</strong>${waveTag}</span>
+                <span>${timeLabel} ${delBtn}</span>
+              </div>
+              <div style="color:#cbd5e1; line-height:1.4; word-break:break-word;">${safeText}</div>
+            </li>
+          `;
+        }).join('');
+      }
+
+      window.deleteComment = async function(id) {
+        if (!currentUser) return;
+        await sb.from('arcade_comments').delete().eq('id', id);
+        loadComments();
+      };
+
+      document.getElementById('post-comment-btn').addEventListener('click', async () => {
+        if (!currentUser) {
+          openAuthBtn.click();
+          return;
+        }
+        const input = document.getElementById('comment-input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        input.disabled = true;
+        const { error } = await sb.from('arcade_comments').insert({
+          user_id: currentUser.id,
+          username: currentUsername,
+          avatar: currentAvatar,
+          best_wave: currentBestWave,
+          content: text
+        });
+        input.disabled = false;
+
+        if (!error) {
+          input.value = '';
+          loadComments();
+        }
+      });
+
       // ==========================================
-      // 2. 登录 / 注册界面交互逻辑
+      // 登录 / 注册 / 头像面板交互
       // ==========================================
       const guestStatusArea = document.getElementById('guest-status-area');
       const loggedStatusArea = document.getElementById('logged-status-area');
-      const loggedUserBadge = document.getElementById('logged-user-badge');
+      const openProfileBtn = document.getElementById('open-profile-btn');
       const saveStatusHint = document.getElementById('save-status-hint');
       const fsSyncBadge = document.getElementById('fs-sync-badge');
 
@@ -329,35 +575,54 @@
       const logoutBtn = document.getElementById('logout-btn');
       const tabLogin = document.getElementById('tab-login');
       const tabRegister = document.getElementById('tab-register');
+      const authTabsBar = document.getElementById('auth-tabs-bar');
       const authForm = document.getElementById('auth-form');
+      const profileSaveArea = document.getElementById('profile-save-area');
+      const quickGenSection = document.getElementById('quick-gen-section');
       const authSubmitBtn = document.getElementById('auth-submit-btn');
       const authMsg = document.getElementById('auth-msg');
       const quickGenBtn = document.getElementById('quick-gen-btn');
       const quickGenResult = document.getElementById('quick-gen-result');
 
+      // 头像点击选中
+      document.querySelectorAll('.avatar-opt').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.avatar-opt').forEach(b => b.classList.remove('selected'));
+          this.classList.add('selected');
+          currentAvatar = this.dataset.avatar;
+        });
+      });
+
+      function syncAvatarPickerSelection() {
+        document.querySelectorAll('.avatar-opt').forEach(b => {
+          b.classList.toggle('selected', b.dataset.avatar === currentAvatar);
+        });
+      }
+
       function updateAuthUI() {
         if (currentUser) {
           guestStatusArea.classList.add('hidden');
           loggedStatusArea.classList.remove('hidden');
-          loggedUserBadge.textContent = `☁️ ${currentUsername}`;
-          saveStatusHint.style.color = '#4ade80';
+          openProfileBtn.textContent = `${currentAvatar} ${currentUsername}`;
+          saveStatusHint.style.color = '#38bdf8';
           saveStatusHint.textContent = currentLang === 'zh'
-            ? `已登录账号【${currentUsername}】，进度自动云端同步，换设备登录可继续上次中断的游戏`
-            : `ログイン中【${currentUsername}】：進行状況はクラウドに自動同期され、別端末でも続きから遊べます`;
+            ? `指挥官【${currentAvatar} ${currentUsername}】已连接云端（最高纪录：Wave ${currentBestWave}），换设备登录可继续进度`
+            : `指揮官【${currentAvatar} ${currentUsername}】接続中（最高記録：Wave ${currentBestWave}）`;
           fsSyncBadge.textContent = currentLang === 'zh'
-            ? `☁️ 云端存档中 (${currentUsername})`
-            : `☁️ クラウド保存中 (${currentUsername})`;
+            ? `☁️ 云端存档中 (${currentAvatar} ${currentUsername})`
+            : `☁️ クラウド保存中 (${currentAvatar} ${currentUsername})`;
         } else {
           guestStatusArea.classList.remove('hidden');
           loggedStatusArea.classList.add('hidden');
           saveStatusHint.style.color = '#94a3b8';
           saveStatusHint.textContent = currentLang === 'zh'
-            ? '未登录也会自动保存进度在本机，登录后可将进度同步到云端跨设备游玩'
-            : '未ログインでもこの端末に進行状況が自動保存されます（ログインで別端末と同期可能）';
+            ? '未登录也会自动保存进度在本机，连接指挥官账号可跨设备云端同步'
+            : '未ログインでもこの端末に進行状況が自動保存されます';
           fsSyncBadge.textContent = currentLang === 'zh'
             ? '💾 本地自动存档中'
             : '💾 ローカル自動保存中';
         }
+        renderSlotsUI();
       }
 
       function switchAuthTab(mode) {
@@ -366,17 +631,43 @@
         tabLogin.classList.toggle('active', mode === 'login');
         tabRegister.classList.toggle('active', mode === 'register');
         if (mode === 'login') {
-          authSubmitBtn.textContent = currentLang === 'zh' ? '登录并同步存档' : 'ログインして同期';
+          authSubmitBtn.textContent = currentLang === 'zh' ? '▶ 连接指挥舱并同步' : '▶ ターミナル接続・同期';
         } else {
-          authSubmitBtn.textContent = currentLang === 'zh' ? '立即注册并保存进度' : '新規登録して保存';
+          authSubmitBtn.textContent = currentLang === 'zh' ? '▶ 创建指挥官档案' : '▶ 新規登録して同期';
         }
       }
 
       openAuthBtn.addEventListener('click', () => {
         authMsg.textContent = '';
         quickGenResult.classList.add('hidden');
+        authTabsBar.classList.remove('hidden');
+        authForm.classList.remove('hidden');
+        quickGenSection.classList.remove('hidden');
+        profileSaveArea.classList.add('hidden');
+        syncAvatarPickerSelection();
         authBackdrop.classList.remove('hidden');
       });
+
+      // 已登录用户点击自己名字，可随时切换头像
+      openProfileBtn.addEventListener('click', () => {
+        authMsg.textContent = '';
+        quickGenResult.classList.add('hidden');
+        authTabsBar.classList.add('hidden');
+        authForm.classList.add('hidden');
+        quickGenSection.classList.add('hidden');
+        profileSaveArea.classList.remove('hidden');
+        syncAvatarPickerSelection();
+        authBackdrop.classList.remove('hidden');
+      });
+
+      document.getElementById('save-avatar-only-btn').addEventListener('click', async () => {
+        await pushCloudSave(true);
+        updateAuthUI();
+        loadLeaderboard();
+        loadComments();
+        authBackdrop.classList.add('hidden');
+      });
+
       closeAuthBtn.addEventListener('click', () => authBackdrop.classList.add('hidden'));
       tabLogin.addEventListener('click', () => switchAuthTab('login'));
       tabRegister.addEventListener('click', () => switchAuthTab('register'));
@@ -387,7 +678,7 @@
         const password = document.getElementById('auth-password').value;
         if (!username) return;
 
-        authMsg.textContent = currentLang === 'zh' ? '正在处理...' : '処理中...';
+        authMsg.textContent = currentLang === 'zh' ? '正在建立云端连接...' : '接続中...';
         const virtualEmail = usernameToEmail(username);
 
         if (authMode === 'register') {
@@ -405,6 +696,7 @@
           await pushCloudSave(true);
           updateAuthUI();
           loadLeaderboard();
+          loadComments();
           authBackdrop.classList.add('hidden');
         } else {
           const { data, error } = await sb.auth.signInWithPassword({
@@ -418,8 +710,11 @@
           currentUser = data.user;
           currentUsername = (data.user.user_metadata && data.user.user_metadata.display_username) || username;
           await pullCloudSave();
+          // 如果用户在登录弹窗选了新头像，一并保存
+          await pushCloudSave(true);
           updateAuthUI();
           loadLeaderboard();
+          loadComments();
           authBackdrop.classList.add('hidden');
         }
       });
@@ -429,7 +724,7 @@
         const randUser = `Player_${randNum}`;
         const randPass = `ac${Math.floor(100000 + Math.random() * 900000)}`;
 
-        authMsg.textContent = currentLang === 'zh' ? '正在生成账号...' : 'アカウント生成中...';
+        authMsg.textContent = currentLang === 'zh' ? '正在生成指挥官账号...' : 'アカウント生成中...';
         const { data, error } = await sb.auth.signUp({
           email: usernameToEmail(randUser),
           password: randPass,
@@ -446,11 +741,12 @@
         await pushCloudSave(true);
         updateAuthUI();
         loadLeaderboard();
+        loadComments();
 
         authMsg.textContent = '';
         quickGenResult.classList.remove('hidden');
         quickGenResult.innerHTML = currentLang === 'zh'
-          ? `✅ 已自动注册并登录！请截图记住你的账号：<br><strong>账号：${randUser}</strong><br><strong>密码：${randPass}</strong>`
+          ? `✅ 已自动注册并登录！请截图保存：<br><strong>账号：${randUser}</strong><br><strong>密码：${randPass}</strong>`
           : `✅ 自動登録完了！別端末で引き継ぐためにメモしてください：<br><strong>ユーザー名：${randUser}</strong><br><strong>パスワード：${randPass}</strong>`;
       });
 
@@ -459,11 +755,14 @@
         await sb.auth.signOut();
         currentUser = null;
         currentUsername = '';
+        currentBestWave = 0;
+        backupSlots = {};
         updateAuthUI();
+        loadComments();
       });
 
       // ==========================================
-      // 3. 大厅导航、双语切换、全屏与虚拟手柄逻辑
+      // 大厅导航、双语切换、全屏与虚拟手柄逻辑
       // ==========================================
       const navBtns = document.querySelectorAll('.nav-btn');
       const lobbyView = document.getElementById('view-lobby');
@@ -517,17 +816,25 @@
           menu_mario: '🍄 スーパーマリオ',
           btn_start: '▶ ゲーム開始',
           btn_start_full: '▶ ゲーム開始（全画面）',
+          sl_title: '💾 クラウド手動セーブ枠 (S/Lバックアップ)',
+          sl_login_req: 'ログインで利用可能',
+          btn_slot_save: '保存',
+          btn_slot_load: '読込',
           rank_title: '🏆 ランキング (最高ウェーブ)',
           btn_refresh: '更新',
+          board_title: '💬 プレイヤー掲示板',
+          btn_post: '送信',
           about_title: '📖 システム概要',
           about_desc: 'ブラウザのみで動作するクラウドアーケードプラットフォーム。ログイン不要でローカル保存、アカウント登録で別端末ともセーブデータを同期できます。',
-          auth_title: '☁️ クラウドセーブ連携',
+          auth_title: '🛸 COMMANDER TERMINAL',
           tab_login: 'ログイン',
           tab_register: '新規登録',
-          label_username: 'ユーザー名（英数字・記号など自由）',
+          label_avatar: 'アバター選択（ランキング・掲示板に表示）',
+          label_username: 'ユーザー名（メール不要・自由入力）',
           label_password: 'パスワード（6文字以上）',
-          btn_do_login: 'ログインして同期',
-          btn_quick_gen: '🎲 ワンクリックでランダムID作成＆登録',
+          btn_do_login: '▶ ターミナル接続・同期',
+          btn_update_avatar: '✨ アバター変更を保存',
+          btn_quick_gen: '🎲 ワンクリックでランダムID発行＆接続',
           fs_native: '⛶ モニター全画面',
           fs_reload: '🔄 リセット',
           fs_close: '✕ 保存してロビーへ',
@@ -541,22 +848,30 @@
           nav_calendar: '📅 返回日历',
           mode_guest: '● 游客（本地自动存档）',
           btn_login_reg: '登录 / 注册',
-          btn_logout: '退出登录',
+          btn_logout: '退出',
           catalog_title: '游戏目录',
           menu_td: '🏰 王国保卫战 (SHARDSTORM)',
           menu_mario: '🍄 超级马里奥',
           btn_start: '▶ 开始游戏',
-          btn_start_full: '▶ 开始游戏（全屏）',
-          rank_title: '🏆 排行榜 (最高波次)',
+          btn_start_full: '▶ 启动游戏（全屏）',
+          sl_title: '💾 云端多槽位手动备份 (S/L 读档)',
+          sl_login_req: '登录后解锁 3 槽位云端备份',
+          btn_slot_save: '备份',
+          btn_slot_load: '读取',
+          rank_title: '🏆 全服排行榜 (最高波次)',
           btn_refresh: '刷新',
+          board_title: '💬 玩家留言板 / 攻略区',
+          btn_post: '发送',
           about_title: '📖 系统概要',
-          about_desc: '纯浏览器运行的云端街机平台。不登录也会在本地记住进度，注册账号即可在不同手机和电脑间云端同步存档。',
-          auth_title: '☁️ 云端存档账号',
+          about_desc: '纯浏览器运行的云端街机平台。不登录也会在本地记住进度，注册账号即可在不同手机和电脑间云端同步存档、使用多槽位备份和留言板。',
+          auth_title: '🛸 COMMANDER TERMINAL',
           tab_login: '账号登录',
           tab_register: '免费注册',
+          label_avatar: '选择指挥官头像（展示在排行榜与留言板）',
           label_username: '用户名（支持中英文/数字，无需邮箱）',
           label_password: '密码（至少 6 位）',
-          btn_do_login: '登录并同步存档',
+          btn_do_login: '▶ 连接指挥舱并同步',
+          btn_update_avatar: '✨ 保存新头像',
           btn_quick_gen: '🎲 一键生成随机账号并登录',
           fs_native: '⛶ 显示器全屏',
           fs_reload: '🔄 重新开始',
@@ -609,10 +924,15 @@
           if (dict[key]) el.textContent = dict[key];
         });
 
+        document.getElementById('comment-input').placeholder = lang === 'zh'
+          ? '分享通关攻略或留下脚印...'
+          : '攻略メモや感想を投稿...';
+
         langToggleBtn.textContent = dict.toggle_label;
         selectGameInLobby(currentSelectedGame);
         updateAuthUI();
         loadLeaderboard();
+        loadComments();
       }
 
       langToggleBtn.addEventListener('click', function() {
@@ -834,7 +1154,7 @@
         if (cloudSyncInterval) clearInterval(cloudSyncInterval);
         cloudSyncInterval = setInterval(() => {
           if (currentUser) pushCloudSave(false);
-        }, 10000);
+        }, 8000);
 
         if (overlay.requestFullscreen && !document.fullscreenElement) {
           overlay.requestFullscreen().catch(() => {});
@@ -842,17 +1162,18 @@
       }
 
       async function closeFullscreenGame() {
+        if (currentUser) {
+          await pushCloudSave(true);
+          updateAuthUI();
+          loadLeaderboard();
+        }
+
         if (fsFrame.dataset.zhTimer) {
           clearInterval(Number(fsFrame.dataset.zhTimer));
         }
         if (cloudSyncInterval) {
           clearInterval(cloudSyncInterval);
           cloudSyncInterval = null;
-        }
-
-        if (currentUser) {
-          await pushCloudSave(true);
-          loadLeaderboard();
         }
 
         mobileGamepad.classList.remove('active');
@@ -873,7 +1194,10 @@
 
       startExternalBtn.addEventListener('click', launchSelectedExternalGame);
       previewCenterStartBtn.addEventListener('click', launchSelectedExternalGame);
-      refreshLbBtn.addEventListener('click', loadLeaderboard);
+      refreshLbBtn.addEventListener('click', async () => {
+        if (currentUser) await pushCloudSave(true);
+        loadLeaderboard();
+      });
 
       fsNativeBtn.addEventListener('click', function() {
         if (!document.fullscreenElement) {
