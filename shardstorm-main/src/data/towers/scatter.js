@@ -1,7 +1,4 @@
-// Scatter Pod: short-range radial KINETIC shards. Pure data plus two small custom behaviors
-// (the orbiting blade ring and the Solar Flare burn stoker) that only use the Sim helpers.
-// Prices follow docs/ECONOMY.md 2.4 for base b = 280:
-//   T1 112..336, T2 224..700, T3 560..2240, T4 2240..8400, T5 11200..42000.
+// Scatter Pod: short-range radial KINETIC shards.
 
 const TAU = Math.PI * 2;
 const main = (s) => s.attacks.main;
@@ -11,12 +8,10 @@ const BLADE = '#b98cff';
 const CRYSTAL = '#4fe6ff';
 const FIRE = '#ff8a3d';
 
-// Shards fly just past the pod's range (they launch from the rim, about 15 units out).
 function fit(a, s) {
   a.lifetime = Math.max(0.08, (s.range - 4) / a.speed);
 }
 
-// Walk the split chain so splinters share the parent's on-hit effects and bypasses.
 function syncSplits(a) {
   let sp = a.split;
   while (sp && sp.attack) {
@@ -35,18 +30,8 @@ function splinter(damage, speed, lifetime, extra = {}) {
   };
 }
 
-// Custom behaviors run while anything is on the field. In real play that is exactly the wave
-// phase (the field is always empty in the build phase, so saves never hold blade projectiles);
-// tools/bench.mjs spawns enemies without launching a wave, which this also covers.
 function fieldLive(sim) { return sim.state.phase === 'wave' || sim.state.enemies.length > 0; }
 
-// ---------------------------------------------------------------- blade ring (path A)
-// Blades are real projectiles that the pod steers around itself every tick (towers update
-// before projectiles move, so each blade sweeps a chord of its orbit and collides normally).
-// A blade is re-spawned once per revolution, which resets its hit list and the immunity that
-// children of meteors it broke have against it. Each blade cuts at most `cuts` targets per
-// revolution; after that it goes dull (dimmer and harmless) until it re-sharpens on the next
-// revolution. State lives under a '_field_' key so the engine clears it when a wave ends.
 const DULL_SRC = { tower: null, attackKey: 'blades', dtype: 'KINETIC', bypass: null, shipDamage: 0, bonus: null, crit: null };
 function stormGrow(t, now) {
   const m = t.data._field_mael;
@@ -57,7 +42,6 @@ function stormGrow(t, now) {
   return g * g * (3 - 2 * g);
 }
 
-// Ring r: radius at storm growth g, and angular speed (rad/s). Ring 1 counter-rotates.
 function ringRadius(a, r, g) {
   const base = r === 1 ? a.orbit2 : a.orbit;
   return base + (a.stormOrbit - base) * g * (r === 1 ? 1 : 0.85);
@@ -101,7 +85,6 @@ function updateBlades(sim, t, a, dt) {
         visual: a.visual || 'blade', color: a.color || BLADE,
       });
       if (alive) {
-        // Carry over targets still touching the blade so the hand-over never double hits.
         for (const id of p.hit) {
           const e = sim.getEnemy(id);
           if (!e || e.dead) continue;
@@ -126,11 +109,11 @@ function updateBlades(sim, t, a, dt) {
 
 const maelstrom = {
   id: 'maelstrom',
-  name: 'Maelstrom',
+  name: '刀锋漩涡',
   icon: 'maelstrom',
   cooldown: 45,
   duration: 6,
-  desc: 'The blade rings fly out as far as 210 units and the pod attacks twice as fast for 6 s.',
+  desc: '旋转刀刃环向外扩张至 210 单位，且发射舱攻速翻倍，持续 6 秒。',
   activate(sim, tower) {
     const now = sim.state.time;
     tower.data._field_mael = { t0: now, until: now + 6 };
@@ -139,8 +122,6 @@ const maelstrom = {
   },
 };
 
-// ---------------------------------------------------------------- Solar Flare burn stacks (path B)
-// Every 0.5 s, burns this pod started on targets inside its ring grow by `step` up to `cap`.
 function updateStoke(sim, t, a, dt) {
   if (!fieldLive(sim)) return;
   let st = t.data._field_stoke;
@@ -164,12 +145,12 @@ function updateStoke(sim, t, a, dt) {
 
 export default {
   id: 'scatter',
-  name: 'Scatter Pod',
+  name: '散射发射舱',
   hotkey: 'w',
   cost: 280,
   radius: 22,
-  blurb: 'Sprays 8 shards in every direction at close range.',
-  desc: 'A short-range pod that bursts KINETIC shards in all directions whenever a meteor comes close. Cannot hurt Iron or frozen meteors until upgraded.',
+  blurb: '近距离向四周全方位喷射 8 枚动能破片。',
+  desc: '近程防御舱，每当陨石靠近便向四周全方位发射 8 枚动能破片。升级前无法击伤精钢陨石与冰冻陨石。',
   art: {
     sprite: 'tower_scatter', rotates: false, color: '#8f5bff', accent: '#c6a8ff', shape: 'oct', barrels: 8,
     variant(levels) { return levels[0] >= 3 ? 1 : levels[1] >= 3 ? 2 : levels[2] >= 3 ? 3 : 0; },
@@ -190,13 +171,13 @@ export default {
   },
   paths: [
     {
-      name: 'Blade Ring',
+      name: '旋转刀环',
       upgrades: [
-        { name: 'Spin Up', cost: 150, desc: 'Fires 25% faster.',
+        { name: '高速旋转', cost: 150, desc: '发射速度提升 25%。',
           apply(s) { main(s).cooldown *= 0.8; } },
-        { name: 'Twelve Point', cost: 260, desc: 'Fires 12 shards per volley, 11% faster.',
+        { name: '十二方位齐射', cost: 260, desc: '每次发射 12 枚破片，且射速加快 11%。',
           apply(s) { const a = main(s); a.count += 4; a.cooldown *= 0.9; } },
-        { name: 'Blade Ring', cost: 1000, desc: 'Three spinning blades circle the pod, each slicing up to 4 meteors per lap for 1 damage (then dull until the next lap), and shards pierce 1 more meteor.',
+        { name: '刀锋环绕', cost: 1000, desc: '3 把旋转飞刃环绕发射舱，每圈可切割最多 4 个陨石各造成 1 点伤害（磨钝后下圈恢复锋利），破片额外穿透 1 个陨石。',
           apply(s) {
             const a = main(s);
             a.pierce += 1; a.visual = 'blade'; a.color = BLADE;
@@ -206,7 +187,7 @@ export default {
               visual: 'blade', color: BLADE, update: updateBlades,
             };
           } },
-        { name: 'Razor Halo', cost: 3800, desc: 'Five blades spin 40% faster and slice up to 6 meteors per lap for 2 damage, shards pierce 1 more meteor, and blades and shards now cut frozen meteors.',
+        { name: '剃刀光环', cost: 3800, desc: '5 把飞刃转速加快 40%，每圈切割最多 6 个陨石各造成 2 点伤害；破片额外穿透 1 个陨石，飞刃与破片均可切割冰冻陨石。',
           apply(s) {
             const a = main(s), b = s.attacks.blades;
             b.blades = 5; b.spin *= 1.4; b.damage += 1; b.cuts = 6; b.bladeRadius = 13;
@@ -214,7 +195,7 @@ export default {
             a.bypass = [...(a.bypass || []), 'FROZEN'];
             a.pierce += 1;
           } },
-        { name: 'Maelstrom', cost: 17000, desc: 'Ten blades in two rings slice up to 10 meteors per lap for 5 damage (10 to ships), and the pod fires 20 shards per volley 25% faster that deal 2 damage (4 to ships) and pierce 1 more meteor. Unlocks Maelstrom: the blade rings fly out as far as 210 units for 6 s.',
+        { name: '刀锋大漩涡', cost: 17000, desc: '双层共 10 把飞刃每圈切割 10 个陨石造成 5 点伤害（对战舰 10 点）；每次发射 20 枚破片且射速加快 25%，造成 2 点伤害（对战舰 4 点）并额外穿透 1 个陨石。解锁技能“刀锋漩涡”。',
           apply(s) {
             const a = main(s), b = s.attacks.blades;
             b.blades = 10; b.rings = 2; b.cuts = 10; b.damage += 3; b.shipDamage = (b.shipDamage || 0) + 5; b.bladeRadius = 14; b.scale = 0.8;
@@ -224,17 +205,17 @@ export default {
       ],
     },
     {
-      name: 'Thermal Core',
+      name: '热能核心',
       upgrades: [
-        { name: 'Heat Sink', cost: 180, desc: 'Fires 20% faster.',
+        { name: '散热阵列', cost: 180, desc: '攻击速度提升 20%。',
           apply(s) { main(s).cooldown *= 0.83; } },
-        { name: 'Molten Shards', cost: 380, desc: 'Shards turn THERMAL: they hit Iron and frozen meteors and burn 1 damage per second for 1.5 s, but cannot hurt Prism.',
+        { name: '熔融破片', cost: 380, desc: '破片转为热能伤害：可击伤精钢与冰冻陨石并灼烧 1.5 秒（每秒 1 点伤害），但无法伤害棱镜陨石。',
           apply(s) {
             const a = main(s);
             a.dtype = 'THERMAL'; a.color = FIRE; a.visual = 'ember';
             a.onHit = { ...(a.onHit || {}), burn: { dps: 1, t: 1.5 } };
           } },
-        { name: 'Ring of Fire', cost: 1500, desc: 'Fires a THERMAL ring of fire that hits up to 20 meteors in range for 1 damage and burns them for 1 per second over 1.5 s, including Iron and frozen ones (never Prism).',
+        { name: '烈焰火环', cost: 1500, desc: '释放环形热能火焰冲击波，对射程内最多 20 个陨石造成 1 点伤害并灼烧 1.5 秒（每秒 1 点），可击伤精钢与冰冻陨石。',
           apply(s) {
             const a = main(s);
             a.kind = 'pulse'; a.dtype = 'THERMAL'; a.damage = 1; a.pierce = 20;
@@ -242,14 +223,14 @@ export default {
             a.onHit = { ...(a.onHit || {}), burn: { dps: 1, t: 1.5 } };
             delete a.radial; delete a.count; delete a.split; delete a.splitOn; delete a.lifetime;
           } },
-        { name: 'Inferno Core', cost: 3200, desc: 'The ring pulses 40% faster, reaches 25 units farther and hits up to 40 meteors for 4 damage (12 to ships), burning 2 per second for 2.5 s.',
+        { name: '地狱火核心', cost: 3200, desc: '火环脉冲频率加快 40%、射程 +25，对最多 40 个陨石造成 4 点伤害（对战舰 12 点）并灼烧 2.5 秒（每秒 2 点）。',
           apply(s) {
             const a = main(s);
             s.range += 25; a.damage += 3; a.pierce = 40; a.shipDamage = (a.shipDamage || 0) + 8;
             a.cooldown /= 1.4; a.color = '#ff6a2a';
             a.onHit = { ...(a.onHit || {}), burn: { dps: 2, t: 2.5 } };
           } },
-        { name: 'Solar Flare', cost: 20000, desc: 'Solar flares 45 units wider pulse 70% faster, hit up to 120 targets for 6 damage (200 to ships) and burn 6 per second for 3 s, growing by 3 every 0.5 s up to 30 per second on anything that stays inside.',
+        { name: '太阳耀斑', cost: 20000, desc: '耀斑半径 +45 且脉冲频率加快 70%，对最多 120 个目标造成 6 点伤害（对战舰 200 点）并灼烧 3 秒（每秒 6 点），留在圈内的敌人每 0.5 秒灼烧伤害叠加 3 点（最高每秒 30 点）。',
           apply(s) {
             const a = main(s);
             s.range += 45; a.damage += 2; a.pierce = 120; a.shipDamage = (a.shipDamage || 0) + 186;
@@ -260,11 +241,11 @@ export default {
       ],
     },
     {
-      name: 'Cluster Shards',
+      name: '集束晶簇',
       upgrades: [
-        { name: 'Long Shards', cost: 130, desc: 'Range +25 and shards fly 20% faster.',
+        { name: '远程破片', cost: 130, desc: '射程 +25，破片飞行速度加快 20%。',
           apply(s) { const a = main(s); s.range += 25; a.speed *= 1.2; fit(a, s); } },
-        { name: 'Splinters', cost: 440, desc: 'Range +10, and each shard bursts into 2 splinters when it hits or reaches the end of its flight.',
+        { name: '二次碎裂', cost: 440, desc: '射程 +10，每枚破片命中目标或飞行至终点时分裂出 2 枚次级破片。',
           apply(s) {
             const a = main(s);
             s.range += 10;
@@ -275,14 +256,14 @@ export default {
               syncSplits(a);
             }
           } },
-        { name: 'Cluster Shards', cost: 1200, desc: 'Range +15, and heavy crystals pierce 2 meteors and burst into 3 splinters on every hit and at the end of their flight.',
+        { name: '晶体弹簇', cost: 1200, desc: '射程 +15，重型晶体可穿透 2 个陨石，且每次命中和飞行终点都会爆裂出 3 枚次级破片。',
           apply(s) {
             const a = main(s);
             s.range += 15; a.pierce += 1; a.projRadius = 8; a.scale = 1.25; a.visual = 'crystal'; a.color = CRYSTAL;
             a.split.count = 3; a.splitOn = 'both';
             fit(a, s); syncSplits(a);
           } },
-        { name: 'Fracture Web', cost: 2600, desc: 'Fires 25% faster, crystals and splinters deal 2 damage, splinters that hit a meteor break into 2 more shards, and the pod gains detection.',
+        { name: '断裂之网', cost: 2600, desc: '射速加快 25%，晶体与次级破片伤害提升至 2 点，次级破片命中陨石后会再分裂出 2 枚小破片，同时获得反隐侦测能力。',
           apply(s) {
             const a = main(s);
             s.detection = true;
@@ -293,7 +274,7 @@ export default {
             sp.splitOn = 'hit';
             syncSplits(a);
           } },
-        { name: 'Shatterstorm', cost: 16000, desc: 'Fires 4 more crystals 2.5 times as fast with 15 more range, each crystal bursts into 4 splinters, and every shard deals 3 damage (8 to ships) and splits three generations deep.',
+        { name: '碎裂风暴', cost: 16000, desc: '每次多发射 4 枚晶体且射速提升至 2.5 倍，射程 +15，每枚晶体爆裂出 4 枚破片并引发三层连锁分裂，所有弹片均造成 3 点伤害（对战舰 8 点）。',
           apply(s) {
             const a = main(s);
             s.range += 15;

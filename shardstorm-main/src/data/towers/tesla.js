@@ -1,15 +1,7 @@
-// Tesla Coil: ENERGY chain lightning. Pure data plus pure behavior functions.
-// Prices follow docs/ECONOMY.md 2.4 for base b = 600:
-//   T1 240..720, T2 480..1500, T3 1200..4800, T4 4800..18000, T5 24000..90000.
-//
-// ENERGY hits Iron, Magma, Comets, Geodes and frozen meteors; Prism meteors are immune.
-// Answers: Overload (path C) adds detection at T2; Ball Lightning (path B) orbs shatter Prism
-// from T4 and their zaps reach Phantom meteors (area damage).
+// Tesla Coil: ENERGY chain lightning.
 
 const main = (s) => s.attacks.main;
 
-// Can `dtype` (with `bypass`) damage enemy e? Mirrors canDamage in src/sim/enemies.js for
-// the ENERGY/VOID cases this tower uses (no KINETIC frozen/shield rules needed).
 function hurts(e, dtype, bypass) {
   const imm = e.def.immune;
   if (imm.length && imm.indexOf(dtype) >= 0) {
@@ -20,16 +12,10 @@ function hurts(e, dtype, bypass) {
 
 function srcOf(atk) {
   const s = atk._src;
-  if (s && !s._norm) s._norm = true; // engine-normalized source: safe to pass to sim.damage
+  if (s && !s._norm) s._norm = true;
   return s;
 }
 
-// ------------------------------------------------------------------ Ball Lightning
-// The orb itself is a normal projectile attack ('orb') so bots, benches and the UI see it.
-// This companion custom attack ('orbfx') steers every live orb of the tower onto the channel
-// and rolls it upstream (against the flow of meteors), and zaps meteors around it.
-// Per-wave scratch lives in tower.data._field_orbs, which the engine deletes when the build
-// phase starts (so saves and replays never see it).
 const zapBuf = [];
 function orbUpdate(sim, tower, atk, dt) {
   const list = sim.state.projectiles;
@@ -51,8 +37,6 @@ function orbUpdate(sim, tower, atk, dt) {
       orbs.set(p.id, o);
     }
     o.seen = tick;
-    // steer: fly to the anchor point on the channel (also after drifting while the coil was
-    // stunned), then roll up the channel against the flow
     let gx, gy;
     const g = sim.pathPoint(o.lane, o.d);
     const dx = g.x - p.x, dy = g.y - p.y;
@@ -67,7 +51,6 @@ function orbUpdate(sim, tower, atk, dt) {
       gx = g2.x; gy = g2.y;
     }
     p.vx = (gx - p.x) / dt; p.vy = (gy - p.y) / dt;
-    // zap meteors around the orb (area damage: reaches Phantom meteors too)
     o.zt -= dt;
     if (o.zt > 0) continue;
     o.zt += atk.zapEvery;
@@ -91,13 +74,11 @@ function orbUpdate(sim, tower, atk, dt) {
       if (zapFx < 10) { zapFx++; sim.emit({ t: 'zap', points: [[p.x, p.y], [ex, ey]], tower: tower.id, type: 'tesla', dtype: atk.dtype, color: atk.color, visual: 'orbzap' }); }
     }
   }
-  // forget orbs that no longer exist (projectiles are pooled, so ids are the identity)
   if (orbs && orbs.size && (tick & 31) === 0) {
     for (const [id, o] of orbs) if (o.seen !== tick) orbs.delete(id);
   }
 }
 
-// ------------------------------------------------------------------ Wrath of Zeus
 function strongScore(e) {
   return (e.titan !== null ? 1e13 : 0) + (e.ship ? 1e12 : 0) + (e.hp + e.childMass + (e.titan ? e.titan.shield : 0)) * 1000 + e.d * 1e-3;
 }
@@ -117,17 +98,17 @@ const ZEUS_STRIKES = 6;
 const ZEUS_DAMAGE = 2500;
 const zeus = {
   id: 'zeus',
-  name: 'Wrath of Zeus',
+  name: '宙斯之怒',
   icon: 'zeus',
   cooldown: 50,
   duration: 1,
-  desc: 'Lightning strikes the 6 strongest enemies on the map (never Prism meteors) for 2,500 ENERGY damage each and stuns them for 1.5 s (Storm Titans half as long), and each strike\'s 110 unit blast deals 30 damage to up to 40 enemies around it.',
+  desc: '召唤天雷劈击全图最强的 6 个敌人（棱镜陨石除外），每道天雷造成 2,500 点能量伤害并眩晕 1.5 秒（风暴泰坦减半），同时在 110 范围内引发 30 点能量爆炸（最多命中 40 个目标）。',
   activate(sim, tower) {
     const struck = [];
     const src = { tower, attackKey: 'zeus', dtype: 'ENERGY' };
     for (let i = 0; i < ZEUS_STRIKES; i++) {
       sim.after(0.12 + i * 0.14, (s) => {
-        if (s.getTower(tower.id) !== tower) return; // coil sold mid-strike
+        if (s.getTower(tower.id) !== tower) return;
         const e = strongest(s, struck);
         if (!e) return;
         struck.push(e.id);
@@ -145,12 +126,12 @@ const zeus = {
 
 export default {
   id: 'tesla',
-  name: 'Tesla Coil',
+  name: '特斯拉线圈',
   hotkey: 'y',
   cost: 600,
   radius: 22,
-  blurb: 'Chain lightning that leaps between meteors.',
-  desc: 'Arcs of ENERGY lightning jump from meteor to meteor. Hits Iron and frozen meteors, but Prism meteors are immune.',
+  blurb: '释放可在陨石间连续跳跃的连锁闪电。',
+  desc: '发射在陨石之间跳跃传导的能量电弧。可击伤精钢陨石与冰冻陨石，但棱镜陨石免疫能量伤害。',
   art: {
     sprite: 'tower_tesla', rotates: false, color: '#6fd8ff', accent: '#e39a52', shape: 'circle', barrels: 0,
     variant(levels) { return levels[0] >= 3 ? 1 : levels[1] >= 3 ? 2 : levels[2] >= 3 ? 3 : 0; },
@@ -171,17 +152,17 @@ export default {
   },
   paths: [
     {
-      name: 'Chain',
+      name: '连锁电弧',
       upgrades: [
-        { name: 'Forked Arcs', cost: 250, desc: 'Arcs jump to 2 more meteors (6 per shot) and reach 15 units farther.',
+        { name: '分叉电弧', cost: 250, desc: '电弧可额外跳跃 2 个陨石（每次共命中 6 个），跳跃距离 +15。',
           apply(s) { const a = main(s); a.jumps += 2; a.jumpRange += 15; } },
-        { name: 'High Voltage', cost: 900, desc: 'Arcs deal 2 damage and fire 15% faster.',
+        { name: '高压电流', cost: 900, desc: '电弧伤害提升至 2 点，释放速度加快 15%。',
           apply(s) { const a = main(s); a.damage += 1; a.cooldown *= 0.87; } },
-        { name: 'Arc Web', cost: 1700, desc: 'Fires 2 chains per shot, each leaping through up to 9 meteors up to 125 units apart.',
+        { name: '电弧电网', cost: 1700, desc: '每次同时释放 2 条连锁闪电，每条最多在相距 125 单位内的 9 个陨石间跳跃。',
           apply(s) { const a = main(s); a.count = (a.count || 1) + 1; a.jumps += 3; a.jumpRange += 15; a.color = '#7fe3ff'; a.visual = 'arcweb'; } },
-        { name: 'Tempest Grid', cost: 7500, desc: 'Chains fire twice as fast and deal 5 damage (15 to ships). Range and arc reach +20.',
+        { name: '雷暴矩阵', cost: 7500, desc: '连锁闪电频率翻倍，造成 5 点伤害（对战舰 15 点），射程与跳跃距离各 +20。',
           apply(s) { const a = main(s); a.damage += 3; a.shipDamage = (a.shipDamage || 0) + 10; a.cooldown *= 0.5; a.jumpRange += 20; s.range += 20; } },
-        { name: 'Storm Crown', cost: 25000, desc: 'Chains fire 4 times as fast and deal 8 damage (30 to ships). Range +35.',
+        { name: '风暴王冠', cost: 25000, desc: '连锁闪电释放速度提升至 4 倍，造成 8 点伤害（对战舰 30 点），射程 +35。',
           apply(s) {
             const a = main(s);
             a.damage += 3; a.shipDamage = (a.shipDamage || 0) + 12; a.cooldown /= 4;
@@ -191,13 +172,13 @@ export default {
       ],
     },
     {
-      name: 'Ball Lightning',
+      name: '球状闪电',
       upgrades: [
-        { name: 'Wide Coil', cost: 250, desc: 'Range +25, and arcs jump to 2 more meteors.',
+        { name: '广域线圈', cost: 250, desc: '射程 +25，电弧额外跳跃 2 个陨石。',
           apply(s) { const a = main(s); s.range += 25; a.jumps += 2; } },
-        { name: 'Capacitors', cost: 1100, desc: 'Fires 33% faster and arcs deal 2 damage.',
+        { name: '蓄能电容器', cost: 1100, desc: '释放速度加快 33%，电弧伤害提升至 2 点。',
           apply(s) { const a = main(s); a.cooldown *= 0.75; a.damage += 1; } },
-        { name: 'Ball Lightning', cost: 1800, desc: 'Every 2 s launches a ball of lightning that rolls up the channel through 40 meteors for 1 damage each, and every 0.3 s zaps the 3 nearest meteors within 75 units (Phantoms too) for 1 damage.',
+        { name: '球状闪电', cost: 1800, desc: '每 2 秒发射一颗逆流沿航道滚动的球状闪电，碾压最多 40 个陨石各造成 1 点伤害，并每 0.3 秒电击 75 范围内最近的 3 个陨石（含幽灵隐形目标）。',
           apply(s) {
             s.attacks.orb = {
               kind: 'projectile', cooldown: 2, damage: 1, pierce: 40, dtype: 'ENERGY', speed: 380, projRadius: 11,
@@ -208,7 +189,7 @@ export default {
               approach: 380, roll: 95, zapEvery: 0.3, zapCount: 3, zapRadius: 75, update: orbUpdate,
             };
           } },
-        { name: 'Plasma Orbs', cost: 7400, desc: 'Orbs launch every second, hit 80 meteors for 2 damage, zap 5 meteors for 2 damage every 0.25 s and can shatter Prism meteors.',
+        { name: '等离子电球', cost: 7400, desc: '每秒发射一颗电球，穿透 80 个陨石造成 2 点伤害，每 0.25 秒电击 5 个陨石造成 2 点伤害，并可击碎棱镜陨石。',
           apply(s) {
             const o = s.attacks.orb, fx = s.attacks.orbfx;
             o.cooldown *= 0.5; o.pierce += 40; o.damage += 1; o.projRadius = 14; o.color = '#d08cff';
@@ -216,7 +197,7 @@ export default {
             fx.damage += 1; fx.zapCount += 2; fx.zapEvery = 0.25;
             fx.bypass = [...(fx.bypass || []), 'prism'];
           } },
-        { name: 'Plasma Tempest', cost: 50000, desc: 'Launches huge, slower-rolling plasma orbs every 0.6 s that hit 180 meteors for 5 damage and zap 6 meteors within 150 units for 5 damage.',
+        { name: '等离子大风暴', cost: 50000, desc: '每 0.6 秒释放巨大且缓行的等离子电球，穿透 180 个陨石造成 5 点伤害，并电击 150 范围内 6 个陨石各造成 5 点伤害。',
           apply(s) {
             const o = s.attacks.orb, fx = s.attacks.orbfx;
             o.cooldown = 0.6; o.pierce += 100; o.damage += 3; o.projRadius = 24; o.lifetime = 7; o.color = '#c070ff'; o.visual = 'plasma orb';
@@ -226,28 +207,27 @@ export default {
       ],
     },
     {
-      name: 'Overload',
+      name: '过载雷击',
       upgrades: [
-        { name: 'Hot Coils', cost: 420, desc: 'Arcs deal 2 damage.',
+        { name: '高热线圈', cost: 420, desc: '电弧伤害提升至 2 点。',
           apply(s) { main(s).damage += 1; } },
-        { name: 'Scanner Coil', cost: 480, desc: 'Detection: arcs can target Phantom meteors. Range +20.',
+        { name: '扫描线圈', cost: 480, desc: '获得反隐侦测能力（电弧可锁定幽灵隐形陨石），射程 +20。',
           apply(s) { s.detection = true; s.range += 20; } },
-        { name: 'Overload', cost: 2400, desc: 'Arcs become heavy overload bolts that deal 12 damage (40 to ships) to one target and stun it for 0.5 s (ships 0.15 s).',
+        { name: '过载雷击', cost: 2400, desc: '电弧凝聚为高能单体雷击，对单个目标造成 12 点伤害（对战舰 40 点）并眩晕 0.5 秒（战舰 0.15 秒）。',
           apply(s) {
             const a = main(s);
-            // one target: also drops the extra jumps of Forked Arcs or Wide Coil crosspaths
             a.jumps = 0; a.damage += 10; a.shipDamage = (a.shipDamage || 0) + 28;
             a.onHit = { ...(a.onHit || {}), stun: { t: 0.5, shipT: 0.15 } };
             a.color = '#ffe14d'; a.visual = 'overload';
           } },
-        { name: 'Thunderstrike', cost: 8800, desc: 'Bolts deal 30 damage (130 to ships), fire 25% faster and stun ships for 0.25 s.',
+        { name: '雷霆一击', cost: 8800, desc: '雷击造成 30 点伤害（对战舰 130 点），射速加快 25% 且眩晕战舰 0.25 秒。',
           apply(s) {
             const a = main(s);
             a.damage += 18; a.shipDamage = (a.shipDamage || 0) + 72; a.cooldown *= 0.8;
             a.onHit = { ...(a.onHit || {}), stun: { t: 0.5, shipT: 0.25 } };
             a.color = '#fff08a';
           } },
-        { name: 'Zeus Array', cost: 43000, desc: 'Fires 2 bolts per shot, 67% faster, for 80 damage (500 to ships). Unlocks Wrath of Zeus: lightning strikes the 6 strongest enemies for 2,500 damage.',
+        { name: '宙斯阵列', cost: 43000, desc: '每次齐射 2 道雷击且射速加快 67%，每道造成 80 点伤害（对战舰 500 点）。解锁技能“宙斯之怒”：召唤天雷轰击 6 个最强敌人。',
           apply(s) {
             const a = main(s);
             a.damage += 50; a.shipDamage = (a.shipDamage || 0) + 320; a.cooldown *= 0.6; a.count = (a.count || 1) + 1;
