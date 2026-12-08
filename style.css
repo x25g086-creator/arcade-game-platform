@@ -923,3 +923,30 @@ label { display: block; margin-bottom: 6px; font-size: 0.82rem; color: #cbd5e1; 
   .hero-game-logo { font-size: 1.55rem; letter-spacing: 1px; }
   .hero-sub-desc { font-size: 0.82rem; margin-bottom: 18px; }
 }
+
+/* 游戏目录长名称自适应无缝滚动 */
+.menu-item .marquee-wrap {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+}
+
+.menu-item .marquee-text {
+  display: inline-block;
+  padding-right: 24px;
+}
+
+.menu-item.is-overflowing .marquee-text {
+  animation: gameTitleMarquee 7s linear infinite;
+}
+
+.menu-item:hover .marquee-text {
+  animation-play-state: paused;
+}
+
+@keyframes gameTitleMarquee {
+  0%, 15% { transform: translateX(0); }
+  85%, 100% { transform: translateX(-50%); }
+}
