@@ -29,14 +29,14 @@
 <body>
   <canvas id="global-bg-canvas"></canvas>
 
-  <!-- 顶部导航栏（手机竖屏支持横向平滑滑动） -->
+  <!-- 顶部导航栏 -->
   <header class="navbar">
     <div class="nav-left">
       <div class="brand">⚡ Arcade Cloud</div>
       <nav class="nav-links">
-        <button class="nav-btn active" data-view="lobby" data-i18n="nav_lobby">🕹️ 游戏大厅</button>
-        <button class="nav-btn" data-view="about" data-i18n="nav_about">📖 系统概要</button>
-        <a href="https://x25g086-creator.github.io/calendar-app/" class="calendar-link-btn" style="text-decoration:none;" data-i18n="nav_calendar">📅 返回日历</a>
+        <button class="nav-btn active" data-view="lobby" data-i18n="nav_lobby">游戏大厅</button>
+        <button class="nav-btn" data-view="about" data-i18n="nav_about">系统概要</button>
+        <a href="https://x25g086-creator.github.io/calendar-app/" class="calendar-link-btn" style="text-decoration:none;" data-i18n="nav_calendar">返回日历</a>
       </nav>
     </div>
 
@@ -47,7 +47,7 @@
         <button id="open-auth-btn" class="primary" style="padding:6px 13px; font-size:0.82rem;" data-i18n="btn_login_reg">登录 / 注册</button>
       </div>
       <div id="logged-status-area" class="hidden" style="display:flex; align-items:center; gap:8px;">
-        <button id="open-profile-btn" class="secondary" style="padding:4px 11px; font-size:0.82rem; border-color:rgba(56,189,248,0.45); color:#7dd3fc; display:inline-flex; align-items:center;">🚀 Player</button>
+        <button id="open-profile-btn" class="secondary" style="padding:4px 12px; font-size:0.82rem; border-color:rgba(56,189,248,0.45); color:#7dd3fc; display:inline-flex; align-items:center;">Player</button>
         <button id="logout-btn" class="secondary" style="padding:5px 10px; font-size:0.8rem;" data-i18n="btn_logout">退出</button>
       </div>
     </div>
@@ -64,7 +64,7 @@
     </aside>
 
     <!-- 中央舞台 + 直播大厅 -->
-    <section class="card game-stage" id="game-stage-container" style="min-width:0;">
+    <section class="card game-stage" id="game-stage-container">
       <div id="external-preview-box" class="hero-stage-box">
         <div class="holo-ring"></div>
         <div class="hero-stage-content">
@@ -72,7 +72,7 @@
           <p id="preview-subtitle" class="hero-sub-desc">坚守核心，风暴永不停歇。</p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
             <button id="preview-center-start-btn" class="sci-submit-btn" data-i18n="btn_start_full">▶ 开始游戏</button>
-            <button id="preview-live-start-btn" class="secondary" style="padding:11px 20px; font-size:0.88rem; border-color:rgba(244,63,94,0.55); color:#fda4af;" data-i18n="btn_start_live">📡 开播 & 联机</button>
+            <button id="preview-live-start-btn" class="secondary" style="padding:11px 18px; font-size:0.86rem; border-color:rgba(244,63,94,0.55); color:#fda4af;" data-i18n="btn_start_live">📡 开播 & 联机</button>
           </div>
         </div>
       </div>
@@ -141,7 +141,7 @@
       <div class="form-group">
         <label data-i18n="label_avatar">设置头像（支持上传本地相册照片）</label>
         <div class="avatar-upload-bar">
-          <div id="avatar-preview-badge" class="avatar-preview-badge">🚀</div>
+          <div id="avatar-preview-badge"></div>
           <div style="flex:1; min-width:0;">
             <input type="file" id="avatar-file-input" accept="image/*" class="hidden" />
             <button type="button" id="trigger-avatar-upload-btn" class="secondary" style="width:100%; padding:7px 12px; font-size:0.82rem; border-color:rgba(56,189,248,0.5); color:#7dd3fc;" data-i18n="btn_upload_avatar">
@@ -151,15 +151,14 @@
           </div>
         </div>
 
+        <!-- 6 款高清科幻矢量核心徽章 -->
         <div class="avatar-picker" id="avatar-picker">
-          <button type="button" class="avatar-opt selected" data-avatar="🚀">🚀</button>
-          <button type="button" class="avatar-opt" data-avatar="🤖">🤖</button>
-          <button type="button" class="avatar-opt" data-avatar="👾">👾</button>
-          <button type="button" class="avatar-opt" data-avatar="🛸">🛸</button>
-          <button type="button" class="avatar-opt" data-avatar="🐉">🐉</button>
-          <button type="button" class="avatar-opt" data-avatar="⚡">⚡</button>
-          <button type="button" class="avatar-opt" data-avatar="🔥">🔥</button>
-          <button type="button" class="avatar-opt" data-avatar="👑">👑</button>
+          <button type="button" class="avatar-opt selected" data-avatar="crest_nova"></button>
+          <button type="button" class="avatar-opt" data-avatar="crest_prism"></button>
+          <button type="button" class="avatar-opt" data-avatar="crest_vortex"></button>
+          <button type="button" class="avatar-opt" data-avatar="crest_cyber"></button>
+          <button type="button" class="avatar-opt" data-avatar="crest_crown"></button>
+          <button type="button" class="avatar-opt" data-avatar="crest_bolt"></button>
         </div>
       </div>
 
@@ -215,7 +214,6 @@
         style="width:100%; height:100%; border:none; display:block; background:#000; touch-action:none;"
         allowfullscreen
       ></iframe>
-      <!-- 沉浸全屏模式下用于恢复顶栏的迷你悬浮按钮 -->
       <button id="fs-restore-bar-btn" class="secondary hidden" style="position:fixed; top:10px; right:10px; z-index:10030; padding:5px 11px; font-size:0.76rem; background:rgba(5,10,24,0.75); border-color:rgba(56,189,248,0.5);">
         ↙ 退出沉浸全屏
       </button>
@@ -272,7 +270,6 @@
     </div>
   </div>
 
-  <!-- 摄像头画中画 -->
   <div id="cam-pip-box" class="cam-pip-box">
     <video id="cam-video" autoplay playsinline muted></video>
     <div id="cam-pip-label" class="cam-pip-label">📷 LIVE CAM</div>
@@ -469,28 +466,54 @@
       renderGlobalBg();
 
       // ==========================================
-      // 1. Supabase 初始化、头像渲染器与云端同步
+      // 1. 高级科幻 SVG 勋章库 & Supabase 初始化
       // ==========================================
       const SUPABASE_URL = 'https://tijekdtlvaukoftmwmip.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_gSiLVFW65_xnHw_u1Hv-TQ_1tF-orL0';
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+      // 6 款高清晶体渐变 SVG 徽章（完全取代系统 Emoji，零廉价感）
+      const svgCrests = {
+        crest_nova: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="url(#g1)"/><defs><linearGradient id="g1" x1="2" y1="2" x2="22" y2="22"><stop stop-color="#5EEAD4"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs></svg>`,
+        crest_prism: `<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#67E8F9" stroke-width="2" fill="rgba(56,189,248,0.22)"/><circle cx="12" cy="12" r="3.5" fill="#C084FC"/></svg>`,
+        crest_vortex: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#38BDF8" stroke-width="2" stroke-dasharray="10 4"/><circle cx="12" cy="12" r="4" fill="#5EEAD4"/></svg>`,
+        crest_cyber: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3L20 8V16L12 21L4 16V8L12 3Z" fill="rgba(192,132,252,0.25)" stroke="#C084FC" stroke-width="2"/><path d="M8 12H16M12 8V16" stroke="#67E8F9" stroke-width="2" stroke-linecap="round"/></svg>`,
+        crest_crown: `<svg viewBox="0 0 24 24" fill="none"><path d="M3 17L5 7L10 12L12 5L14 12L19 7L21 17H3Z" fill="#FDE047" stroke="#F59E0B" stroke-width="1.4"/></svg>`,
+        crest_bolt: `<svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1.2"/></svg>`
+      };
+
       let currentUser = null;
       let currentUsername = '';
-      let currentAvatar = '🚀';
+      let currentAvatar = 'crest_nova';
       let currentBestWave = 0;
       let authMode = 'login';
       let cloudSyncInterval = null;
       let lastSyncedSnapshot = '';
 
-      // 渲染头像（兼容 Emoji 和本地上传的 Base64 图像）
+      // 渲染赛博发光徽章头像（兼容旧数据、本地上传照片、以及科幻 SVG 徽章）
       function renderAvatarHtml(av, large = false) {
-        const val = av || '🚀';
+        const val = av || 'crest_nova';
+        const cls = large ? 'cyber-avatar-badge lg' : 'cyber-avatar-badge';
         if (val.startsWith('data:image/') || val.startsWith('http')) {
-          return `<img src="${val}" class="${large ? 'avatar-img-lg' : 'avatar-img'}" alt="avatar" />`;
+          return `<span class="${cls}"><img src="${val}" alt="avatar" /></span>`;
         }
-        return `<span>${val}</span>`;
+        const svg = svgCrests[val] || svgCrests.crest_nova;
+        return `<span class="${cls}">${svg}</span>`;
       }
+
+      // 渲染排行榜名次流光徽章
+      function renderRankCrest(idx) {
+        if (idx === 0) return `<span class="rank-crest gold">I</span>`;
+        if (idx === 1) return `<span class="rank-crest silver">II</span>`;
+        if (idx === 2) return `<span class="rank-crest bronze">III</span>`;
+        return `<span class="rank-crest normal">${idx + 1}</span>`;
+      }
+
+      // 初始化头像选择器里的 SVG 图标
+      document.querySelectorAll('#avatar-picker .avatar-opt').forEach(btn => {
+        const key = btn.dataset.avatar;
+        btn.innerHTML = `<span class="cyber-avatar-badge" style="margin:0;">${svgCrests[key] || svgCrests.crest_nova}</span>`;
+      });
 
       function updateAvatarPreviewBadge() {
         const badge = document.getElementById('avatar-preview-badge');
@@ -498,7 +521,6 @@
         badge.innerHTML = renderAvatarHtml(currentAvatar, true);
       }
 
-      // 压缩裁剪本地上传的照片为 128x128 正方形头像
       function compressImageFile(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -651,15 +673,12 @@
           return;
         }
 
-        listEl.innerHTML = data.map((row, idx) => {
-          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-          return `
-            <li class="rank-item">
-              <span>${medal}&nbsp;${renderAvatarHtml(row.avatar)}&nbsp;${row.username}</span>
-              <strong>Wave ${row.best_wave}</strong>
-            </li>
-          `;
-        }).join('');
+        listEl.innerHTML = data.map((row, idx) => `
+          <li class="rank-item ${idx === 0 ? 'top-1' : ''}">
+            <span class="player-cell">${renderRankCrest(idx)}${renderAvatarHtml(row.avatar)}${row.username}</span>
+            <strong>WAVE ${row.best_wave}</strong>
+          </li>
+        `).join('');
       }
 
       async function loadComments() {
@@ -679,7 +698,7 @@
           const dt = new Date(item.created_at);
           const timeLabel = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
           const isMine = currentUser && currentUser.id === item.user_id;
-          const waveTag = item.best_wave > 0 ? `<span class="wave-pill">Wave ${item.best_wave}</span>` : '';
+          const waveTag = item.best_wave > 0 ? `<span class="wave-pill">WAVE ${item.best_wave}</span>` : '';
           const delBtn = isMine
             ? `<button type="button" onclick="window.deleteComment(${item.id})" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:0.74rem;">✕</button>`
             : '';
@@ -687,10 +706,10 @@
           return `
             <li class="comment-item">
               <div class="comment-meta">
-                <span style="display:inline-flex; align-items:center;"><strong style="color:#e2e8f0; display:inline-flex; align-items:center;">${renderAvatarHtml(item.avatar)} ${item.username}</strong>${waveTag}</span>
+                <span style="display:inline-flex; align-items:center;"><strong style="color:#e2e8f0; display:inline-flex; align-items:center;">${renderAvatarHtml(item.avatar)}${item.username}</strong>${waveTag}</span>
                 <span>${timeLabel} ${delBtn}</span>
               </div>
-              <div style="color:#cbd5e1; line-height:1.4; word-break:break-word;">${safeText}</div>
+              <div style="color:#cbd5e1; line-height:1.45; word-break:break-word;">${safeText}</div>
             </li>
           `;
         }).join('');
@@ -776,7 +795,7 @@
         grid.innerHTML = data.map(r => `
           <div class="room-card">
             <div class="room-card-top">
-              <span style="display:inline-flex; align-items:center;">${renderAvatarHtml(r.host_avatar)} ${r.host_name}</span>
+              <span style="display:inline-flex; align-items:center;">${renderAvatarHtml(r.host_avatar)}${r.host_name}</span>
               <span class="room-tag">LIVE · 可联机</span>
             </div>
             <div class="room-card-game">🎮 ${r.game_title}</div>
@@ -1109,7 +1128,7 @@
         if (currentUser) {
           guestStatusArea.classList.add('hidden');
           loggedStatusArea.classList.remove('hidden');
-          openProfileBtn.innerHTML = `${renderAvatarHtml(currentAvatar)} ${currentUsername}`;
+          openProfileBtn.innerHTML = `${renderAvatarHtml(currentAvatar)}${currentUsername}`;
           fsSyncBadge.innerHTML = currentLang === 'zh'
             ? `☁️ 已同步 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`
             : `☁️ 同期済 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`;
@@ -1247,7 +1266,7 @@
       });
 
       // ==========================================
-      // 4. 大厅导航、双语切换、全屏（手机兼容）与手柄逻辑
+      // 4. 大厅导航、双语切换、全屏与手柄逻辑
       // ==========================================
       const navBtns = document.querySelectorAll('.nav-btn');
       const lobbyView = document.getElementById('view-lobby');
@@ -1287,9 +1306,9 @@
 
       const uiI18n = {
         ja: {
-          nav_lobby: '🕹️ ゲームロビー',
-          nav_about: '📖 システム概要',
-          nav_calendar: '📅 カレンダーへ戻る',
+          nav_lobby: 'ゲームロビー',
+          nav_about: 'システム概要',
+          nav_calendar: 'カレンダーへ',
           mode_guest: '● ゲスト',
           btn_login_reg: 'ログイン / 登録',
           btn_logout: 'ログアウト',
@@ -1324,9 +1343,9 @@
           toggle_label: '🌐 中文'
         },
         zh: {
-          nav_lobby: '🕹️ 游戏大厅',
-          nav_about: '📖 系统概要',
-          nav_calendar: '📅 返回日历',
+          nav_lobby: '游戏大厅',
+          nav_about: '系统概要',
+          nav_calendar: '返回日历',
           mode_guest: '● 游客',
           btn_login_reg: '登录 / 注册',
           btn_logout: '退出',
@@ -1441,7 +1460,6 @@
         fsTitle.textContent = langData.logo;
       }
 
-      // 手机/桌面通用全屏与沉浸满屏切换（解决手机浏览器原生 requestFullscreen 无反应问题）
       function enterMobileOrNativeFullscreen() {
         const docEl = document.documentElement;
         const reqFs = overlay.requestFullscreen || overlay.webkitRequestFullscreen || docEl.requestFullscreen || docEl.webkitRequestFullscreen;
@@ -1452,7 +1470,6 @@
               screen.orientation.lock('landscape').catch(() => {});
             }
           }).catch(() => {
-            // 若 iOS Safari 等拒绝原生全屏 API，降级为无顶栏沉浸满屏模式
             enableImmersiveFallback(true);
           });
         } else if (document.fullscreenElement || document.webkitFullscreenElement) {
