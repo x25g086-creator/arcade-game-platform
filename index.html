@@ -27,10 +27,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <!-- 全屏 3D 螺旋星系 + 未来科技动态交互画布 -->
   <canvas id="global-bg-canvas"></canvas>
 
-  <!-- 顶部导航栏 -->
+  <!-- 顶部导航栏（手机竖屏支持横向平滑滑动） -->
   <header class="navbar">
     <div class="nav-left">
       <div class="brand">⚡ Arcade Cloud</div>
@@ -45,16 +44,16 @@
       <button id="lang-toggle-btn" class="lang-toggle-btn">🌐 日本語</button>
       <div id="guest-status-area" style="display:flex; align-items:center; gap:8px;">
         <span class="user-name" data-i18n="mode_guest">● 游客</span>
-        <button id="open-auth-btn" class="primary" style="padding:6px 14px; font-size:0.84rem;" data-i18n="btn_login_reg">登录 / 注册</button>
+        <button id="open-auth-btn" class="primary" style="padding:6px 13px; font-size:0.82rem;" data-i18n="btn_login_reg">登录 / 注册</button>
       </div>
       <div id="logged-status-area" class="hidden" style="display:flex; align-items:center; gap:8px;">
-        <button id="open-profile-btn" class="secondary" style="padding:5px 12px; font-size:0.85rem; border-color:rgba(56,189,248,0.45); color:#7dd3fc;">🚀 Player</button>
-        <button id="logout-btn" class="secondary" style="padding:5px 11px; font-size:0.82rem;" data-i18n="btn_logout">退出</button>
+        <button id="open-profile-btn" class="secondary" style="padding:4px 11px; font-size:0.82rem; border-color:rgba(56,189,248,0.45); color:#7dd3fc; display:inline-flex; align-items:center;">🚀 Player</button>
+        <button id="logout-btn" class="secondary" style="padding:5px 10px; font-size:0.8rem;" data-i18n="btn_logout">退出</button>
       </div>
     </div>
   </header>
 
-  <!-- 主视图：游戏与直播大厅 -->
+  <!-- 主视图 -->
   <main id="view-lobby" class="main-layout">
     <aside class="card">
       <div class="sidebar-title" data-i18n="catalog_title">游戏目录</div>
@@ -64,28 +63,27 @@
       </ul>
     </aside>
 
-    <!-- 中央全息星系启动舞台 + 直播大厅 -->
+    <!-- 中央舞台 + 直播大厅 -->
     <section class="card game-stage" id="game-stage-container" style="min-width:0;">
       <div id="external-preview-box" class="hero-stage-box">
         <div class="holo-ring"></div>
         <div class="hero-stage-content">
           <div id="preview-title" class="hero-game-logo">星陨战略塔防</div>
           <p id="preview-subtitle" class="hero-sub-desc">坚守核心，风暴永不停歇。</p>
-          <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
             <button id="preview-center-start-btn" class="sci-submit-btn" data-i18n="btn_start_full">▶ 开始游戏</button>
-            <button id="preview-live-start-btn" class="secondary" style="padding:12px 24px; font-size:0.92rem; border-color:rgba(244,63,94,0.55); color:#fda4af;" data-i18n="btn_start_live">📡 开播 & 创建联机房</button>
+            <button id="preview-live-start-btn" class="secondary" style="padding:11px 20px; font-size:0.88rem; border-color:rgba(244,63,94,0.55); color:#fda4af;" data-i18n="btn_start_live">📡 开播 & 联机</button>
           </div>
         </div>
       </div>
 
-      <!-- 正在直播 / 可加入联机的房间列表 -->
       <div class="live-rooms-section">
         <div class="live-section-header">
-          <strong style="font-size:0.9rem; color:#e2e8f0;"><span class="live-dot"></span><span data-i18n="live_hall_title">正在直播 & 联机大厅</span></strong>
+          <strong style="font-size:0.88rem; color:#e2e8f0;"><span class="live-dot"></span><span data-i18n="live_hall_title">正在直播 & 联机大厅</span></strong>
           <button id="refresh-rooms-btn" class="secondary" style="padding:3px 10px; font-size:0.75rem;" data-i18n="btn_refresh">刷新</button>
         </div>
         <div id="live-rooms-grid" class="rooms-grid">
-          <div style="font-size:0.82rem; color:#64748b;" data-i18n="no_live_rooms">当前暂无直播房间，点击上方按钮即可开启第一场直播！</div>
+          <div style="font-size:0.82rem; color:#64748b;">当前暂无直播房间，点击上方按钮即可开启第一场直播！</div>
         </div>
       </div>
 
@@ -119,15 +117,15 @@
     </aside>
   </main>
 
-  <!-- 视图 2：系统概要 -->
-  <section id="view-about" class="card hidden" style="position:relative; z-index:10; max-width:860px; margin:34px auto; width:92%;">
+  <!-- 系统概要 -->
+  <section id="view-about" class="card hidden" style="position:relative; z-index:10; max-width:860px; margin:24px auto; width:92%;">
     <h2 data-i18n="about_title">📖 系统概要</h2>
     <p style="margin-top:12px; color:var(--muted); font-size:0.92rem; line-height:1.7;" data-i18n="about_desc">
       集云端存档、全服排行榜、实时游戏直播、摄像头连麦与多人远程联机于一体的浏览器互动游戏平台。
     </p>
   </section>
 
-  <!-- 登录 / 注册 / 头像弹窗 -->
+  <!-- 登录 / 注册 / 本地头像上传弹窗 -->
   <div id="auth-modal-backdrop" class="modal-backdrop hidden">
     <div class="auth-modal">
       <div class="auth-modal-header">
@@ -141,7 +139,18 @@
       </div>
 
       <div class="form-group">
-        <label data-i18n="label_avatar">选择头像</label>
+        <label data-i18n="label_avatar">设置头像（支持上传本地相册照片）</label>
+        <div class="avatar-upload-bar">
+          <div id="avatar-preview-badge" class="avatar-preview-badge">🚀</div>
+          <div style="flex:1; min-width:0;">
+            <input type="file" id="avatar-file-input" accept="image/*" class="hidden" />
+            <button type="button" id="trigger-avatar-upload-btn" class="secondary" style="width:100%; padding:7px 12px; font-size:0.82rem; border-color:rgba(56,189,248,0.5); color:#7dd3fc;" data-i18n="btn_upload_avatar">
+              📷 上传本地照片头像
+            </button>
+            <div style="font-size:0.72rem; color:#94a3b8; margin-top:4px;" data-i18n="avatar_upload_hint">自动压缩同步至全服排行榜与留言板</div>
+          </div>
+        </div>
+
         <div class="avatar-picker" id="avatar-picker">
           <button type="button" class="avatar-opt selected" data-avatar="🚀">🚀</button>
           <button type="button" class="avatar-opt" data-avatar="🤖">🤖</button>
@@ -183,32 +192,35 @@
 
   <!-- 主播全画面游戏覆盖层 -->
   <div id="fullscreen-game-overlay" style="display:none; position:fixed; inset:0; width:100vw; height:100dvh; background:#000; z-index:9999; flex-direction:column; touch-action:none; overscroll-behavior:none;">
-    <div style="min-height:48px; padding:6px 14px; background:rgba(5,10,24,0.95); border-bottom:1px solid rgba(56,189,248,0.22); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0;">
-      <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
-        <strong id="fs-game-title" style="color:#fff; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">星陨战略塔防</strong>
-        <span id="fs-sync-badge" style="color:#38bdf8; font-size:0.78rem; white-space:nowrap;">💾 本地保存</span>
-        <span id="fs-live-status" class="hidden" style="color:#fda4af; font-size:0.78rem; font-weight:700; white-space:nowrap;">🔴 直播联机中</span>
+    <div id="fs-top-bar" style="min-height:46px; padding:6px 12px; background:rgba(5,10,24,0.96); border-bottom:1px solid rgba(56,189,248,0.22); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; flex-shrink:0;">
+      <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+        <strong id="fs-game-title" style="color:#fff; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">星陨战略塔防</strong>
+        <span id="fs-sync-badge" style="color:#38bdf8; font-size:0.75rem; white-space:nowrap; display:inline-flex; align-items:center;">💾 本地保存</span>
+        <span id="fs-live-status" class="hidden" style="color:#fda4af; font-size:0.75rem; font-weight:700; white-space:nowrap;">🔴 直播中</span>
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; flex-shrink:0;">
-        <button id="fs-broadcast-btn" class="secondary" style="padding:5px 11px; font-size:0.82rem; border-color:rgba(244,63,94,0.5); color:#fda4af;">📡 开启直播/联机</button>
-        <button id="fs-cam-btn" class="secondary" style="padding:5px 11px; font-size:0.82rem;">📷 摄像头</button>
-        <button id="fs-invite-btn" class="secondary hidden" style="padding:5px 11px; font-size:0.82rem; border-color:rgba(56,189,248,0.5); color:#7dd3fc;">🔗 复制邀请链接</button>
-        <button id="fs-native-btn" class="secondary" style="padding:5px 11px; font-size:0.82rem;" data-i18n="fs_native">⛶ 全屏</button>
-        <button id="fs-reload-btn" class="primary" style="padding:5px 11px; font-size:0.82rem;" data-i18n="fs_reload">🔄 重置</button>
-        <button id="fs-close-btn" class="danger" style="padding:5px 11px; font-size:0.82rem;" data-i18n="fs_close">✕ 返回大厅</button>
+      <div style="display:flex; gap:5px; flex-wrap:wrap; flex-shrink:0;">
+        <button id="fs-broadcast-btn" class="secondary" style="padding:4px 9px; font-size:0.78rem; border-color:rgba(244,63,94,0.5); color:#fda4af;">📡 直播/联机</button>
+        <button id="fs-cam-btn" class="secondary" style="padding:4px 9px; font-size:0.78rem;">📷 摄像头</button>
+        <button id="fs-invite-btn" class="secondary hidden" style="padding:4px 9px; font-size:0.78rem; border-color:rgba(56,189,248,0.5); color:#7dd3fc;">🔗 邀请</button>
+        <button id="fs-native-btn" class="secondary" style="padding:4px 9px; font-size:0.78rem;" data-i18n="fs_native">⛶ 全屏</button>
+        <button id="fs-reload-btn" class="primary" style="padding:4px 9px; font-size:0.78rem;" data-i18n="fs_reload">🔄 重置</button>
+        <button id="fs-close-btn" class="danger" style="padding:4px 9px; font-size:0.78rem;" data-i18n="fs_close">✕ 退出</button>
       </div>
     </div>
 
-    <div style="flex:1; width:100%; min-height:0; display:flex; justify-content:center; align-items:center; overflow:hidden; background:#000; touch-action:none;">
+    <div style="flex:1; width:100%; min-height:0; display:flex; justify-content:center; align-items:center; overflow:hidden; background:#000; touch-action:none; position:relative;">
       <iframe
         id="fs-game-frame"
         src="about:blank"
         style="width:100%; height:100%; border:none; display:block; background:#000; touch-action:none;"
         allowfullscreen
       ></iframe>
+      <!-- 沉浸全屏模式下用于恢复顶栏的迷你悬浮按钮 -->
+      <button id="fs-restore-bar-btn" class="secondary hidden" style="position:fixed; top:10px; right:10px; z-index:10030; padding:5px 11px; font-size:0.76rem; background:rgba(5,10,24,0.75); border-color:rgba(56,189,248,0.5);">
+        ↙ 退出沉浸全屏
+      </button>
     </div>
 
-    <!-- 手机端虚拟手柄 -->
     <div id="mobile-gamepad" class="mobile-gamepad">
       <div class="pad-left">
         <button type="button" class="v-btn d-up" data-key="ArrowUp" data-code="ArrowUp" data-keycode="38">▲</button>
@@ -229,20 +241,20 @@
     </div>
   </div>
 
-  <!-- 观众观战 & 多人远程联机影院覆盖层 -->
+  <!-- 观众观战 & 联机层 -->
   <div id="watch-room-overlay" class="watch-overlay">
     <div style="min-height:48px; padding:6px 14px; background:rgba(5,10,24,0.96); border-bottom:1px solid rgba(56,189,248,0.22); display:flex; justify-content:space-between; align-items:center; gap:8px;">
       <div style="display:flex; align-items:center; gap:10px;">
         <span class="live-dot"></span>
-        <strong id="watch-room-title" style="color:#fff; font-size:0.95rem;">正在连接直播间...</strong>
+        <strong id="watch-room-title" style="color:#fff; font-size:0.9rem;">正在连接直播间...</strong>
       </div>
       <div style="display:flex; gap:8px;">
-        <button id="watch-copy-link-btn" class="secondary" style="padding:5px 11px; font-size:0.82rem;">🔗 分享房间</button>
-        <button id="watch-leave-btn" class="danger" style="padding:5px 12px; font-size:0.82rem;">✕ 退出观战</button>
+        <button id="watch-copy-link-btn" class="secondary" style="padding:5px 11px; font-size:0.8rem;">🔗 分享</button>
+        <button id="watch-leave-btn" class="danger" style="padding:5px 11px; font-size:0.8rem;">✕ 退出</button>
       </div>
     </div>
     <div class="watch-stage">
-      <div id="coop-status-banner" class="coop-banner">🎮 远程同乐已就绪：可直接使用键盘或下方手柄参与联机控制！</div>
+      <div id="coop-status-banner" class="coop-banner">🎮 远程同乐已就绪：可直接参与联机操作</div>
       <video id="remote-game-video" autoplay playsinline controls></video>
     </div>
 
@@ -254,19 +266,13 @@
         <button type="button" class="v-btn d-right" data-key="ArrowRight" data-code="ArrowRight" data-keycode="39">▶</button>
       </div>
       <div class="pad-right">
-        <button type="button" class="v-btn" data-key="a" data-code="KeyA" data-keycode="65">
-          <span>A</span>
-          <small>P2 动作</small>
-        </button>
-        <button type="button" class="v-btn" data-key="s" data-code="KeyS" data-keycode="83">
-          <span>S</span>
-          <small>P2 跳跃</small>
-        </button>
+        <button type="button" class="v-btn" data-key="a" data-code="KeyA" data-keycode="65"><span>A</span><small>P2 动作</small></button>
+        <button type="button" class="v-btn" data-key="s" data-code="KeyS" data-keycode="83"><span>S</span><small>P2 跳跃</small></button>
       </div>
     </div>
   </div>
 
-  <!-- 摄像头画中画悬浮窗 -->
+  <!-- 摄像头画中画 -->
   <div id="cam-pip-box" class="cam-pip-box">
     <video id="cam-video" autoplay playsinline muted></video>
     <div id="cam-pip-label" class="cam-pip-label">📷 LIVE CAM</div>
@@ -275,23 +281,17 @@
   <script>
     (function() {
       // ==========================================
-      // 0. 多层次 3D 旋转螺旋星系 + 未来科技六边形矩阵 + 鼠标引力场引擎
+      // 0. 3D 螺旋星系 + 未来科技动态背景
       // ==========================================
       const canvas = document.getElementById('global-bg-canvas');
       const ctx = canvas.getContext('2d');
       let width = window.innerWidth;
       let height = window.innerHeight;
       let tick = 0;
-
-      // 鼠标交互状态（带平滑阻尼跟随）
       const mouse = { x: width * 0.5, y: height * 0.45, tx: width * 0.5, ty: height * 0.45, active: false };
-      let ripples = []; // 鼠标点击/滑动能量波纹
-
-      // 层次 1：深空背景恒星（远景）
+      let ripples = [];
       let bgStars = [];
-      // 层次 2：3D 旋转螺旋星系粒子（中景）
       let galaxyStars = [];
-      // 层次 3：近景未来科技悬浮光点（可与鼠标互动连线）
       let techNodes = [];
 
       function resizeGlobalCanvas() {
@@ -304,51 +304,43 @@
       }
 
       function initCosmos() {
-        // 1. 远景微光星辰
-        bgStars = Array.from({ length: 160 }, () => ({
+        bgStars = Array.from({ length: 140 }, () => ({
           x: Math.random() * width,
           y: Math.random() * height,
           r: Math.random() * 1.3 + 0.3,
-          twinkleSpeed: Math.random() * 0.03 + 0.01,
           phase: Math.random() * Math.PI * 2
         }));
 
-        // 2. 中景 4 旋臂螺旋星系（680 颗彩色恒星 + 星尘）
         const arms = 4;
         const maxR = Math.min(width, height) * 0.58;
         const palette = [
-          { r: 94, g: 234, b: 212 },  // 青碧晶体
-          { r: 56, g: 189, b: 248 },  // 霓虹天蓝
-          { r: 192, g: 132, b: 252 }, // 星云紫
-          { r: 244, g: 114, b: 182 }, // 脉冲粉
-          { r: 253, g: 224, b: 71 }   // 核心金
+          { r: 94, g: 234, b: 212 },
+          { r: 56, g: 189, b: 248 },
+          { r: 192, g: 132, b: 252 },
+          { r: 244, g: 114, b: 182 },
+          { r: 253, g: 224, b: 71 }
         ];
 
-        galaxyStars = Array.from({ length: 680 }, (_, idx) => {
+        galaxyStars = Array.from({ length: 620 }, (_, idx) => {
           const armIndex = idx % arms;
-          // 越靠近核心越密集
           const distRatio = Math.pow(Math.random(), 1.45);
           const radius = distRatio * maxR;
           const spinAngle = distRatio * 4.6;
           const baseAngle = (armIndex / arms) * Math.PI * 2 + spinAngle;
           const scatter = (Math.random() - 0.5) * (0.35 + distRatio * 0.55);
-          const color = distRatio < 0.16
-            ? palette[4]
-            : palette[Math.floor(Math.random() * 4)];
-
+          const color = distRatio < 0.16 ? palette[4] : palette[Math.floor(Math.random() * 4)];
           return {
             radius,
             angle: baseAngle + scatter,
             speed: (0.0018 / (distRatio + 0.25)) * 0.45,
-            size: (1 - distRatio * 0.55) * (Math.random() * 2.2 + 0.8),
+            size: (1 - distRatio * 0.55) * (Math.random() * 2.1 + 0.8),
             alpha: (1 - distRatio * 0.65) * (Math.random() * 0.65 + 0.3),
-            zOffset: (Math.random() - 0.5) * 28 * (1 - distRatio),
+            zOffset: (Math.random() - 0.5) * 26 * (1 - distRatio),
             color
           };
         });
 
-        // 3. 近景未来科技传感器节点
-        techNodes = Array.from({ length: 42 }, () => ({
+        techNodes = Array.from({ length: 36 }, () => ({
           x: Math.random() * width,
           y: Math.random() * height,
           vx: (Math.random() - 0.5) * 0.4,
@@ -357,17 +349,9 @@
         }));
       }
 
-      window.addEventListener('mousemove', (e) => {
-        mouse.tx = e.clientX;
-        mouse.ty = e.clientY;
-        mouse.active = true;
-      });
-      window.addEventListener('mouseleave', () => {
-        mouse.active = false;
-      });
-      window.addEventListener('mousedown', (e) => {
-        ripples.push({ x: e.clientX, y: e.clientY, r: 8, alpha: 0.65 });
-      });
+      window.addEventListener('mousemove', (e) => { mouse.tx = e.clientX; mouse.ty = e.clientY; mouse.active = true; });
+      window.addEventListener('mouseleave', () => { mouse.active = false; });
+      window.addEventListener('mousedown', (e) => { ripples.push({ x: e.clientX, y: e.clientY, r: 8, alpha: 0.65 }); });
       window.addEventListener('touchmove', (e) => {
         if (e.touches && e.touches[0]) {
           mouse.tx = e.touches[0].clientX;
@@ -376,51 +360,12 @@
         }
       }, { passive: true });
 
-      // 绘制未来科技微光六边形蜂巢网格（仅在鼠标周围与星系边缘若隐若现）
-      function drawSciFiHexGrid() {
-        const hexR = 38;
-        const hexH = Math.sqrt(3) * hexR;
-        ctx.lineWidth = 0.7;
-
-        const startCol = Math.max(0, Math.floor((mouse.x - 260) / (hexR * 1.5)));
-        const endCol = Math.min(Math.ceil(width / (hexR * 1.5)), Math.ceil((mouse.x + 260) / (hexR * 1.5)));
-        const startRow = Math.max(0, Math.floor((mouse.y - 260) / hexH));
-        const endRow = Math.min(Math.ceil(height / hexH), Math.ceil((mouse.y + 260) / hexH));
-
-        if (!mouse.active) return;
-
-        for (let col = startCol; col <= endCol; col++) {
-          for (let row = startRow; row <= endRow; row++) {
-            const cx = col * hexR * 1.5;
-            const cy = row * hexH + (col % 2 === 1 ? hexH * 0.5 : 0);
-            const dist = Math.hypot(cx - mouse.x, cy - mouse.y);
-            if (dist > 230) continue;
-
-            const alpha = (1 - dist / 230) * 0.22;
-            ctx.beginPath();
-            for (let i = 0; i < 6; i++) {
-              const ang = (Math.PI / 3) * i;
-              const px = cx + (hexR - 2) * Math.cos(ang);
-              const py = cy + (hexR - 2) * Math.sin(ang);
-              if (i === 0) ctx.moveTo(px, py);
-              else ctx.lineTo(px, py);
-            }
-            ctx.closePath();
-            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
-            ctx.stroke();
-          }
-        }
-      }
-
       function renderGlobalBg() {
         tick += 0.016;
-        // 鼠标位置平滑插值
         mouse.x += (mouse.tx - mouse.x) * 0.08;
         mouse.y += (mouse.ty - mouse.y) * 0.08;
-
         ctx.clearRect(0, 0, width, height);
 
-        // 1. 深空星云多层次底色
         const baseGrad = ctx.createRadialGradient(width * 0.5, height * 0.42, 30, width * 0.5, height * 0.5, Math.max(width, height) * 0.85);
         baseGrad.addColorStop(0, '#131b42');
         baseGrad.addColorStop(0.45, '#070b1e');
@@ -428,7 +373,6 @@
         ctx.fillStyle = baseGrad;
         ctx.fillRect(0, 0, width, height);
 
-        // 2. 远景闪烁群星
         for (let i = 0; i < bgStars.length; i++) {
           const s = bgStars[i];
           const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(tick * 2 + s.phase));
@@ -438,13 +382,9 @@
           ctx.fill();
         }
 
-        // 3. 中景 3D 倾斜旋转螺旋星系（随鼠标产生轻微视差偏移）
-        const parallaxX = (mouse.x - width * 0.5) * 0.04;
-        const parallaxY = (mouse.y - height * 0.5) * 0.04;
-        const gx = width * 0.5 - parallaxX;
-        const gy = height * 0.46 - parallaxY;
+        const gx = width * 0.5 - (mouse.x - width * 0.5) * 0.04;
+        const gy = height * 0.46 - (mouse.y - height * 0.5) * 0.04;
 
-        // 星系外围星云光晕
         const nebulaGrad = ctx.createRadialGradient(gx, gy, 10, gx, gy, Math.min(width, height) * 0.52);
         nebulaGrad.addColorStop(0, 'rgba(94, 234, 212, 0.22)');
         nebulaGrad.addColorStop(0.28, 'rgba(56, 189, 248, 0.14)');
@@ -453,32 +393,7 @@
         ctx.fillStyle = nebulaGrad;
         ctx.fillRect(0, 0, width, height);
 
-        // 未来科技双层星轨刻度环（围绕星系倾斜旋转）
-        ctx.save();
-        ctx.translate(gx, gy);
-        ctx.scale(1, 0.48); // 3D 倾角透视压缩
-        ctx.rotate(-0.22);
-
-        // 外轨道精密刻线
-        ctx.beginPath();
-        ctx.arc(0, 0, Math.min(width, height) * 0.44, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([12, 18, 3, 18]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // 内轨道旋转弧线
-        ctx.rotate(tick * 0.12);
-        ctx.beginPath();
-        ctx.arc(0, 0, Math.min(width, height) * 0.26, 0, Math.PI * 1.35);
-        ctx.strokeStyle = 'rgba(192, 132, 252, 0.28)';
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-        ctx.restore();
-
-        // 渲染 680 颗旋臂恒星
-        const tilt = 0.46; // 纵深倾斜比例
+        const tilt = 0.46;
         const rotBias = -0.22;
         const cosB = Math.cos(rotBias);
         const sinB = Math.sin(rotBias);
@@ -486,14 +401,11 @@
         for (let i = 0; i < galaxyStars.length; i++) {
           const st = galaxyStars[i];
           st.angle += st.speed;
-
           const rawX = Math.cos(st.angle) * st.radius;
           const rawY = Math.sin(st.angle) * st.radius * tilt + st.zOffset;
-
           let sx = gx + (rawX * cosB - rawY * sinB);
           let sy = gy + (rawX * sinB + rawY * cosB);
 
-          // 鼠标引力扰动：靠近鼠标的星系粒子会被轻微推开/吸引产生涟漪
           if (mouse.active) {
             const dx = sx - mouse.x;
             const dy = sy - mouse.y;
@@ -511,30 +423,6 @@
           ctx.fill();
         }
 
-        // 星系中心白热奇点核
-        const coreGlow = ctx.createRadialGradient(gx, gy, 0, gx, gy, 55);
-        coreGlow.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-        coreGlow.addColorStop(0.25, 'rgba(103, 232, 249, 0.45)');
-        coreGlow.addColorStop(0.65, 'rgba(168, 85, 247, 0.15)');
-        coreGlow.addColorStop(1, 'transparent');
-        ctx.fillStyle = coreGlow;
-        ctx.beginPath();
-        ctx.arc(gx, gy, 55, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 4. 近景未来科技六边形蜂巢感应区
-        drawSciFiHexGrid();
-
-        // 5. 鼠标能量光晕与科技节点星座连线
-        if (mouse.active) {
-          const mGlow = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 210);
-          mGlow.addColorStop(0, 'rgba(45, 212, 191, 0.16)');
-          mGlow.addColorStop(0.5, 'rgba(139, 92, 246, 0.06)');
-          mGlow.addColorStop(1, 'transparent');
-          ctx.fillStyle = mGlow;
-          ctx.fillRect(0, 0, width, height);
-        }
-
         for (let i = 0; i < techNodes.length; i++) {
           const n = techNodes[i];
           n.x += n.vx;
@@ -545,9 +433,7 @@
           if (n.y > height) n.y = 0;
 
           if (mouse.active) {
-            const dxm = mouse.x - n.x;
-            const dym = mouse.y - n.y;
-            const distM = Math.hypot(dxm, dym);
+            const distM = Math.hypot(mouse.x - n.x, mouse.y - n.y);
             if (distM < 190) {
               ctx.beginPath();
               ctx.moveTo(n.x, n.y);
@@ -557,29 +443,23 @@
               ctx.stroke();
             }
           }
-
           ctx.beginPath();
           ctx.arc(n.x, n.y, n.size, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(125, 211, 252, 0.55)';
           ctx.fill();
         }
 
-        // 6. 点击释放的能量扩散波纹
         for (let i = ripples.length - 1; i >= 0; i--) {
           const rp = ripples[i];
           rp.r += 5.5;
           rp.alpha -= 0.018;
-          if (rp.alpha <= 0) {
-            ripples.splice(i, 1);
-            continue;
-          }
+          if (rp.alpha <= 0) { ripples.splice(i, 1); continue; }
           ctx.beginPath();
           ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
           ctx.strokeStyle = `rgba(94, 234, 212, ${rp.alpha})`;
           ctx.lineWidth = 1.6;
           ctx.stroke();
         }
-
         requestAnimationFrame(renderGlobalBg);
       }
 
@@ -589,7 +469,7 @@
       renderGlobalBg();
 
       // ==========================================
-      // 1. Supabase 初始化与云端同步
+      // 1. Supabase 初始化、头像渲染器与云端同步
       // ==========================================
       const SUPABASE_URL = 'https://tijekdtlvaukoftmwmip.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_gSiLVFW65_xnHw_u1Hv-TQ_1tF-orL0';
@@ -603,6 +483,47 @@
       let cloudSyncInterval = null;
       let lastSyncedSnapshot = '';
 
+      // 渲染头像（兼容 Emoji 和本地上传的 Base64 图像）
+      function renderAvatarHtml(av, large = false) {
+        const val = av || '🚀';
+        if (val.startsWith('data:image/') || val.startsWith('http')) {
+          return `<img src="${val}" class="${large ? 'avatar-img-lg' : 'avatar-img'}" alt="avatar" />`;
+        }
+        return `<span>${val}</span>`;
+      }
+
+      function updateAvatarPreviewBadge() {
+        const badge = document.getElementById('avatar-preview-badge');
+        if (!badge) return;
+        badge.innerHTML = renderAvatarHtml(currentAvatar, true);
+      }
+
+      // 压缩裁剪本地上传的照片为 128x128 正方形头像
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const size = 128;
+              const cvs = document.createElement('canvas');
+              cvs.width = size;
+              cvs.height = size;
+              const c = cvs.getContext('2d');
+              const minSide = Math.min(img.width, img.height);
+              const sx = (img.width - minSide) / 2;
+              const sy = (img.height - minSide) / 2;
+              c.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+              resolve(cvs.toDataURL('image/jpeg', 0.78));
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
       function usernameToEmail(rawName) {
         const clean = rawName.trim();
         const hex = Array.from(new TextEncoder().encode(clean))
@@ -615,8 +536,7 @@
         const dump = {};
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (!k) continue;
-          if (k.startsWith('sb-') || k === 'arcade_lang') continue;
+          if (!k || k.startsWith('sb-') || k === 'arcade_lang') continue;
           dump[k] = localStorage.getItem(k);
         }
         return dump;
@@ -713,9 +633,9 @@
           lastSyncedSnapshot = snap;
           const syncBadge = document.getElementById('fs-sync-badge');
           if (syncBadge) {
-            syncBadge.textContent = currentLang === 'zh'
-              ? `☁️ 已同步 (${currentAvatar} ${currentUsername})`
-              : `☁️ 同期済 (${currentAvatar} ${currentUsername})`;
+            syncBadge.innerHTML = currentLang === 'zh'
+              ? `☁️ 已同步 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`
+              : `☁️ 同期済 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`;
           }
         }
       }
@@ -735,7 +655,7 @@
           const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
           return `
             <li class="rank-item">
-              <span>${medal} ${row.avatar || '🚀'} ${row.username}</span>
+              <span>${medal}&nbsp;${renderAvatarHtml(row.avatar)}&nbsp;${row.username}</span>
               <strong>Wave ${row.best_wave}</strong>
             </li>
           `;
@@ -767,7 +687,7 @@
           return `
             <li class="comment-item">
               <div class="comment-meta">
-                <span><strong style="color:#e2e8f0;">${item.avatar || '🚀'} ${item.username}</strong>${waveTag}</span>
+                <span style="display:inline-flex; align-items:center;"><strong style="color:#e2e8f0; display:inline-flex; align-items:center;">${renderAvatarHtml(item.avatar)} ${item.username}</strong>${waveTag}</span>
                 <span>${timeLabel} ${delBtn}</span>
               </div>
               <div style="color:#cbd5e1; line-height:1.4; word-break:break-word;">${safeText}</div>
@@ -800,12 +720,13 @@
       });
 
       // ==========================================
-      // 2. WebRTC 多人联机 + 游戏画面直播 + 摄像头连麦引擎
+      // 2. WebRTC 多人联机 + 直播 + 摄像头
       // ==========================================
       const rtcConfig = {
         iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' }
+          { urls: 'stun:stun.miwifi.com:3478' },
+          { urls: 'stun:stun.qq.com:3478' },
+          { urls: 'stun:stun.l.google.com:19302' }
         ]
       };
 
@@ -855,7 +776,7 @@
         grid.innerHTML = data.map(r => `
           <div class="room-card">
             <div class="room-card-top">
-              <span>${r.host_avatar || '🚀'} ${r.host_name}</span>
+              <span style="display:inline-flex; align-items:center;">${renderAvatarHtml(r.host_avatar)} ${r.host_name}</span>
               <span class="room-tag">LIVE · 可联机</span>
             </div>
             <div class="room-card-game">🎮 ${r.game_title}</div>
@@ -903,11 +824,7 @@
       }
 
       async function toggleBroadcast() {
-        if (activeRoomId) {
-          await stopBroadcast();
-          return;
-        }
-
+        if (activeRoomId) { await stopBroadcast(); return; }
         const stream = await captureGameStream();
         if (!stream) {
           alert(currentLang === 'zh' ? '当前浏览器不支持捕获游戏画面' : '画面キャプチャに対応していません');
@@ -931,17 +848,11 @@
 
         roomHeartbeat = setInterval(() => {
           if (activeRoomId) {
-            sb.from('arcade_rooms')
-              .update({ updated_at: new Date().toISOString() })
-              .eq('room_id', activeRoomId)
-              .then(() => {});
+            sb.from('arcade_rooms').update({ updated_at: new Date().toISOString() }).eq('room_id', activeRoomId).then(() => {});
           }
         }, 15000);
 
-        roomChannel = sb.channel(`rtc_${activeRoomId}`, {
-          config: { broadcast: { self: false } }
-        });
-
+        roomChannel = sb.channel(`rtc_${activeRoomId}`, { config: { broadcast: { self: false } } });
         roomChannel.on('broadcast', { event: 'signal' }, async ({ payload }) => {
           if (payload.to !== myPeerId && payload.to !== 'host') return;
           const fromId = payload.from;
@@ -952,51 +863,34 @@
             dc.onmessage = (ev) => {
               try {
                 const msg = JSON.parse(ev.data);
-                if (msg.type === 'keydown' || msg.type === 'keyup') {
-                  injectRemoteKeyToGame(msg);
-                }
+                if (msg.type === 'keydown' || msg.type === 'keyup') injectRemoteKeyToGame(msg);
               } catch (e) {}
             };
 
-            if (gameMediaStream) {
-              gameMediaStream.getTracks().forEach(track => pc.addTrack(track, gameMediaStream));
-            }
-            if (camMediaStream) {
-              camMediaStream.getTracks().forEach(track => pc.addTrack(track, camMediaStream));
-            }
+            if (gameMediaStream) gameMediaStream.getTracks().forEach(track => pc.addTrack(track, gameMediaStream));
+            if (camMediaStream) camMediaStream.getTracks().forEach(track => pc.addTrack(track, camMediaStream));
 
             pc.onicecandidate = (e) => {
               if (e.candidate) {
-                roomChannel.send({
-                  type: 'broadcast',
-                  event: 'signal',
-                  payload: { from: myPeerId, to: fromId, kind: 'ice', candidate: e.candidate }
-                });
+                roomChannel.send({ type: 'broadcast', event: 'signal', payload: { from: myPeerId, to: fromId, kind: 'ice', candidate: e.candidate } });
               }
             };
 
             hostPeers.set(fromId, { pc, dc });
             const offer = await pc.createOffer();
             await pc.setLocalDescription(offer);
-            roomChannel.send({
-              type: 'broadcast',
-              event: 'signal',
-              payload: { from: myPeerId, to: fromId, kind: 'offer', sdp: offer }
-            });
+            roomChannel.send({ type: 'broadcast', event: 'signal', payload: { from: myPeerId, to: fromId, kind: 'offer', sdp: offer } });
           } else if (payload.kind === 'answer') {
             const peer = hostPeers.get(fromId);
             if (peer) await peer.pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
           } else if (payload.kind === 'ice') {
             const peer = hostPeers.get(fromId);
-            if (peer && payload.candidate) {
-              await peer.pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
-            }
+            if (peer && payload.candidate) await peer.pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
           }
         });
 
         await roomChannel.subscribe();
-
-        fsBroadcastBtn.textContent = currentLang === 'zh' ? '⏹ 停止直播' : '⏹ 配信終了';
+        fsBroadcastBtn.textContent = currentLang === 'zh' ? '⏹ 停播' : '⏹ 終了';
         fsLiveStatus.classList.remove('hidden');
         fsInviteBtn.classList.remove('hidden');
         loadLiveRooms();
@@ -1011,11 +905,8 @@
         if (roomChannel) { await sb.removeChannel(roomChannel); roomChannel = null; }
         hostPeers.forEach(({ pc }) => pc.close());
         hostPeers.clear();
-        if (gameMediaStream) {
-          gameMediaStream.getTracks().forEach(t => t.stop());
-          gameMediaStream = null;
-        }
-        fsBroadcastBtn.textContent = currentLang === 'zh' ? '📡 开启直播/联机' : '📡 配信・マルチ開始';
+        if (gameMediaStream) { gameMediaStream.getTracks().forEach(t => t.stop()); gameMediaStream = null; }
+        fsBroadcastBtn.textContent = currentLang === 'zh' ? '📡 直播/联机' : '📡 配信/マルチ';
         fsLiveStatus.classList.add('hidden');
         fsInviteBtn.classList.add('hidden');
         loadLiveRooms();
@@ -1037,7 +928,7 @@
           camVideo.muted = true;
           camPipLabel.textContent = `📷 ${currentUsername || 'LIVE CAM'}`;
           camPipBox.style.display = 'block';
-          fsCamBtn.textContent = currentLang === 'zh' ? '📷 关闭摄像头' : '📷 カメラOFF';
+          fsCamBtn.textContent = currentLang === 'zh' ? '📷 关摄像头' : '📷 カメラOFF';
 
           hostPeers.forEach(({ pc }) => {
             camMediaStream.getTracks().forEach(track => pc.addTrack(track, camMediaStream));
@@ -1054,9 +945,7 @@
         if (!activeRoomId) return;
         const url = `${location.origin}${location.pathname}?room=${activeRoomId}`;
         navigator.clipboard.writeText(url).then(() => {
-          alert(currentLang === 'zh'
-            ? `✅ 联机直播间链接已复制！发给朋友即可直接观战或一起操作：\n${url}`
-            : `✅ 招待リンクをコピーしました：\n${url}`);
+          alert(currentLang === 'zh' ? `✅ 联机直播间链接已复制：\n${url}` : `✅ 招待リンクをコピーしました：\n${url}`);
         });
       });
 
@@ -1084,9 +973,7 @@
           }
         };
 
-        viewerPc.ondatachannel = (event) => {
-          viewerDc = event.channel;
-        };
+        viewerPc.ondatachannel = (event) => { viewerDc = event.channel; };
 
         const ch = sb.channel(`rtc_${roomId}`, { config: { broadcast: { self: false } } });
         let hostPeerId = null;
@@ -1099,11 +986,7 @@
             await viewerPc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
             const answer = await viewerPc.createAnswer();
             await viewerPc.setLocalDescription(answer);
-            ch.send({
-              type: 'broadcast',
-              event: 'signal',
-              payload: { from: myPeerId, to: hostPeerId, kind: 'answer', sdp: answer }
-            });
+            ch.send({ type: 'broadcast', event: 'signal', payload: { from: myPeerId, to: hostPeerId, kind: 'answer', sdp: answer } });
           } else if (payload.kind === 'ice' && payload.candidate) {
             await viewerPc.addIceCandidate(new RTCIceCandidate(payload.candidate));
           }
@@ -1111,20 +994,12 @@
 
         viewerPc.onicecandidate = (e) => {
           if (e.candidate && hostPeerId) {
-            ch.send({
-              type: 'broadcast',
-              event: 'signal',
-              payload: { from: myPeerId, to: hostPeerId, kind: 'ice', candidate: e.candidate }
-            });
+            ch.send({ type: 'broadcast', event: 'signal', payload: { from: myPeerId, to: hostPeerId, kind: 'ice', candidate: e.candidate } });
           }
         };
 
         await ch.subscribe();
-        ch.send({
-          type: 'broadcast',
-          event: 'signal',
-          payload: { from: myPeerId, to: 'host', kind: 'join' }
-        });
+        ch.send({ type: 'broadcast', event: 'signal', payload: { from: myPeerId, to: 'host', kind: 'join' } });
         watchOverlay.dataset.roomId = roomId;
         watchOverlay._channel = ch;
       };
@@ -1135,16 +1010,8 @@
         }
       }
 
-      window.addEventListener('keydown', (e) => {
-        if (watchOverlay.style.display === 'flex') {
-          sendCoopKey('keydown', e.key, e.code, e.keyCode);
-        }
-      });
-      window.addEventListener('keyup', (e) => {
-        if (watchOverlay.style.display === 'flex') {
-          sendCoopKey('keyup', e.key, e.code, e.keyCode);
-        }
-      });
+      window.addEventListener('keydown', (e) => { if (watchOverlay.style.display === 'flex') sendCoopKey('keydown', e.key, e.code, e.keyCode); });
+      window.addEventListener('keyup', (e) => { if (watchOverlay.style.display === 'flex') sendCoopKey('keyup', e.key, e.code, e.keyCode); });
 
       document.getElementById('coop-mobile-gamepad').querySelectorAll('.v-btn').forEach(btn => {
         btn.addEventListener('touchstart', function(e) {
@@ -1170,10 +1037,7 @@
       watchLeaveBtn.addEventListener('click', async () => {
         if (viewerPc) { viewerPc.close(); viewerPc = null; }
         viewerDc = null;
-        if (watchOverlay._channel) {
-          await sb.removeChannel(watchOverlay._channel);
-          watchOverlay._channel = null;
-        }
+        if (watchOverlay._channel) { await sb.removeChannel(watchOverlay._channel); watchOverlay._channel = null; }
         remoteGameVideo.srcObject = null;
         camVideo.srcObject = null;
         camPipBox.style.display = 'none';
@@ -1182,7 +1046,7 @@
       });
 
       // ==========================================
-      // 3. 登录 / 注册 / 头像面板交互
+      // 3. 登录 / 注册 / 本地头像上传交互
       // ==========================================
       const guestStatusArea = document.getElementById('guest-status-area');
       const loggedStatusArea = document.getElementById('logged-status-area');
@@ -1204,11 +1068,32 @@
       const quickGenBtn = document.getElementById('quick-gen-btn');
       const quickGenResult = document.getElementById('quick-gen-result');
 
+      const avatarFileInput = document.getElementById('avatar-file-input');
+      const triggerAvatarUploadBtn = document.getElementById('trigger-avatar-upload-btn');
+
+      triggerAvatarUploadBtn.addEventListener('click', () => {
+        avatarFileInput.click();
+      });
+
+      avatarFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const base64Avatar = await compressImageFile(file);
+          currentAvatar = base64Avatar;
+          document.querySelectorAll('.avatar-opt').forEach(b => b.classList.remove('selected'));
+          updateAvatarPreviewBadge();
+        } catch (err) {
+          authMsg.textContent = currentLang === 'zh' ? '图片读取失败，请换一张照片' : '画像の読み込みに失敗しました';
+        }
+      });
+
       document.querySelectorAll('.avatar-opt').forEach(btn => {
         btn.addEventListener('click', function() {
           document.querySelectorAll('.avatar-opt').forEach(b => b.classList.remove('selected'));
           this.classList.add('selected');
           currentAvatar = this.dataset.avatar;
+          updateAvatarPreviewBadge();
         });
       });
 
@@ -1216,6 +1101,7 @@
         document.querySelectorAll('.avatar-opt').forEach(b => {
           b.classList.toggle('selected', b.dataset.avatar === currentAvatar);
         });
+        updateAvatarPreviewBadge();
       }
 
       function updateAuthUI() {
@@ -1223,10 +1109,10 @@
         if (currentUser) {
           guestStatusArea.classList.add('hidden');
           loggedStatusArea.classList.remove('hidden');
-          openProfileBtn.textContent = `${currentAvatar} ${currentUsername}`;
-          fsSyncBadge.textContent = currentLang === 'zh'
-            ? `☁️ 云端存档 (${currentAvatar} ${currentUsername})`
-            : `☁️ クラウド保存 (${currentAvatar} ${currentUsername})`;
+          openProfileBtn.innerHTML = `${renderAvatarHtml(currentAvatar)} ${currentUsername}`;
+          fsSyncBadge.innerHTML = currentLang === 'zh'
+            ? `☁️ 已同步 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`
+            : `☁️ 同期済 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`;
         } else {
           guestStatusArea.classList.remove('hidden');
           loggedStatusArea.classList.add('hidden');
@@ -1312,7 +1198,9 @@
           }
           currentUser = data.user;
           currentUsername = (data.user.user_metadata && data.user.user_metadata.display_username) || username;
+          const uploadedAvatar = currentAvatar.startsWith('data:image/') ? currentAvatar : null;
           await pullCloudSave();
+          if (uploadedAvatar) currentAvatar = uploadedAvatar;
           await pushCloudSave(true);
           updateAuthUI();
           loadLeaderboard();
@@ -1359,7 +1247,7 @@
       });
 
       // ==========================================
-      // 4. 大厅导航、双语切换、全屏与虚拟手柄逻辑
+      // 4. 大厅导航、双语切换、全屏（手机兼容）与手柄逻辑
       // ==========================================
       const navBtns = document.querySelectorAll('.nav-btn');
       const lobbyView = document.getElementById('view-lobby');
@@ -1382,6 +1270,8 @@
       const controlsHint = document.getElementById('controls-hint');
 
       const overlay = document.getElementById('fullscreen-game-overlay');
+      const fsTopBar = document.getElementById('fs-top-bar');
+      const fsRestoreBarBtn = document.getElementById('fs-restore-bar-btn');
       const fsTitle = document.getElementById('fs-game-title');
       const fsFrame = document.getElementById('fs-game-frame');
       const fsNativeBtn = document.getElementById('fs-native-btn');
@@ -1393,6 +1283,7 @@
 
       let currentSelectedGame = 'td';
       let currentLang = localStorage.getItem('arcade_lang') || 'zh';
+      let isImmersiveMode = false;
 
       const uiI18n = {
         ja: {
@@ -1406,7 +1297,7 @@
           menu_td: '⚡ キングダム・ディフェンス',
           menu_mario: '🔥 スーパーマリオ',
           btn_start_full: '▶ ゲーム開始',
-          btn_start_live: '📡 配信 & マルチ部屋作成',
+          btn_start_live: '📡 配信 & マルチ',
           live_hall_title: '配信中 & マルチプレイロビー',
           rank_title: '🏆 ランキング',
           btn_refresh: '更新',
@@ -1417,7 +1308,9 @@
           auth_title: '✨ アカウント',
           tab_login: 'ログイン',
           tab_register: '新規登録',
-          label_avatar: 'アバター選択',
+          label_avatar: 'アバター設定（写真アップロード対応）',
+          btn_upload_avatar: '📷 端末の写真をアップロード',
+          avatar_upload_hint: '自動で正方形に最適化しクラウドへ同期',
           label_username: 'ユーザー名（メール不要）',
           label_password: 'パスワード（6文字以上）',
           btn_do_login: '▶ ログイン',
@@ -1425,7 +1318,7 @@
           btn_quick_gen: '🎲 ワンクリックID発行',
           fs_native: '⛶ 全画面',
           fs_reload: '🔄 リセット',
-          fs_close: '✕ ロビーへ',
+          fs_close: '✕ 退出',
           pad_a: 'ダッシュ',
           pad_s: 'ジャンプ',
           toggle_label: '🌐 中文'
@@ -1441,7 +1334,7 @@
           menu_td: '⚡ 星陨战略塔防',
           menu_mario: '🔥 超级马里奥',
           btn_start_full: '▶ 开始游戏',
-          btn_start_live: '📡 开播 & 创建联机房',
+          btn_start_live: '📡 开播 & 联机',
           live_hall_title: '正在直播 & 联机大厅',
           rank_title: '🏆 全服排行榜',
           btn_refresh: '刷新',
@@ -1452,7 +1345,9 @@
           auth_title: '✨ 玩家账号',
           tab_login: '账号登录',
           tab_register: '免费注册',
-          label_avatar: '选择头像',
+          label_avatar: '设置头像（支持上传本地相册照片）',
+          btn_upload_avatar: '📷 上传本地照片头像',
+          avatar_upload_hint: '自动压缩同步至全服排行榜与留言板',
           label_username: '用户名（无需邮箱）',
           label_password: '密码（至少 6 位）',
           btn_do_login: '▶ 登录',
@@ -1460,7 +1355,7 @@
           btn_quick_gen: '🎲 一键生成随机账号',
           fs_native: '⛶ 全屏',
           fs_reload: '🔄 重置',
-          fs_close: '✕ 返回大厅',
+          fs_close: '✕ 退出',
           pad_a: '加速/火',
           pad_s: '跳跃/开始',
           toggle_label: '🌐 日本語'
@@ -1546,6 +1441,47 @@
         fsTitle.textContent = langData.logo;
       }
 
+      // 手机/桌面通用全屏与沉浸满屏切换（解决手机浏览器原生 requestFullscreen 无反应问题）
+      function enterMobileOrNativeFullscreen() {
+        const docEl = document.documentElement;
+        const reqFs = overlay.requestFullscreen || overlay.webkitRequestFullscreen || docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+
+        if (reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) {
+          reqFs.call(overlay).then(() => {
+            if (screen.orientation && screen.orientation.lock) {
+              screen.orientation.lock('landscape').catch(() => {});
+            }
+          }).catch(() => {
+            // 若 iOS Safari 等拒绝原生全屏 API，降级为无顶栏沉浸满屏模式
+            enableImmersiveFallback(true);
+          });
+        } else if (document.fullscreenElement || document.webkitFullscreenElement) {
+          const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exitFs) exitFs.call(document).catch(() => {});
+          enableImmersiveFallback(false);
+        } else {
+          enableImmersiveFallback(!isImmersiveMode);
+        }
+      }
+
+      function enableImmersiveFallback(enable) {
+        isImmersiveMode = enable;
+        if (enable) {
+          fsTopBar.classList.add('hidden');
+          fsRestoreBarBtn.classList.remove('hidden');
+          window.scrollTo(0, 1);
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        } else {
+          fsTopBar.classList.remove('hidden');
+          fsRestoreBarBtn.classList.add('hidden');
+        }
+      }
+
+      fsNativeBtn.addEventListener('click', enterMobileOrNativeFullscreen);
+      fsRestoreBarBtn.addEventListener('click', () => enableImmersiveFallback(false));
+
       async function launchSelectedExternalGame(autoGoLive = false) {
         const cfg = gameConfigs[currentSelectedGame];
         if (!cfg) return;
@@ -1553,6 +1489,7 @@
 
         if (currentUser) await pullCloudSave();
         mobileGamepad.classList.toggle('active', currentSelectedGame === 'mario');
+        enableImmersiveFallback(false);
 
         fsTitle.textContent = langData.logo;
         overlay.style.display = 'flex';
@@ -1575,6 +1512,7 @@
       async function closeFullscreenGame() {
         await stopBroadcast();
         if (camMediaStream) await toggleCamera();
+        enableImmersiveFallback(false);
 
         if (currentUser) {
           await pushCloudSave(true);
@@ -1588,8 +1526,9 @@
         document.body.style.overflow = '';
         fsFrame.src = 'about:blank';
 
-        if (document.fullscreenElement && document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
+        const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+        if ((document.fullscreenElement || document.webkitFullscreenElement) && exitFs) {
+          exitFs.call(document).catch(() => {});
         }
       }
 
@@ -1603,11 +1542,6 @@
       refreshLbBtn.addEventListener('click', async () => {
         if (currentUser) await pushCloudSave(true);
         loadLeaderboard();
-      });
-
-      fsNativeBtn.addEventListener('click', () => {
-        if (!document.fullscreenElement) overlay.requestFullscreen().catch(() => {});
-        else document.exitFullscreen().catch(() => {});
       });
 
       fsReloadBtn.addEventListener('click', () => {
