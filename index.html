@@ -5,25 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Arcade Cloud</title>
   <link rel="stylesheet" href="style.css" />
-  <style>
-    .mobile-gamepad .pad-left {
-      display: grid !important;
-      grid-template-columns: repeat(3, 52px) !important;
-      grid-template-rows: repeat(2, 52px) !important;
-      grid-template-areas:
-        ". up ."
-        "left down right" !important;
-      gap: 6px !important;
-    }
-    .mobile-gamepad .pad-left .v-btn {
-      width: 52px !important;
-      height: 52px !important;
-    }
-    .mobile-gamepad .pad-left .d-up { grid-area: up !important; }
-    .mobile-gamepad .pad-left .d-left { grid-area: left !important; }
-    .mobile-gamepad .pad-left .d-down { grid-area: down !important; }
-    .mobile-gamepad .pad-left .d-right { grid-area: right !important; }
-  </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -87,9 +68,7 @@
         </div>
       </div>
 
-      <div id="controls-hint" class="controls-hint">
-        鼠标点击建造与升级防御塔
-      </div>
+      <div id="controls-hint" class="controls-hint">鼠标点击建造与升级防御塔</div>
     </section>
 
     <!-- 右侧栏：全服排行榜 + 玩家留言板 -->
@@ -125,19 +104,17 @@
     </p>
   </section>
 
-  <!-- 登录 / 注册 / 本地头像上传弹窗 -->
+  <!-- 账号中心弹窗 -->
   <div id="auth-modal-backdrop" class="modal-backdrop hidden">
     <div class="auth-modal">
       <div class="auth-modal-header">
         <h3 data-i18n="auth_title">✨ 玩家账号中心</h3>
         <button id="close-auth-btn" class="secondary" style="padding:4px 10px;">✕</button>
       </div>
-
       <div id="auth-tabs-bar" class="auth-tabs">
         <button type="button" id="tab-login" class="auth-tab active" data-i18n="tab_login">账号登录</button>
         <button type="button" id="tab-register" class="auth-tab" data-i18n="tab_register">免费注册</button>
       </div>
-
       <div class="form-group">
         <label data-i18n="label_avatar">设置头像（支持上传本地相册照片）</label>
         <div class="avatar-upload-bar">
@@ -150,8 +127,6 @@
             <div style="font-size:0.72rem; color:#94a3b8; margin-top:4px;" data-i18n="avatar_upload_hint">自动压缩同步至全服排行榜与留言板</div>
           </div>
         </div>
-
-        <!-- 6 款高清科幻矢量核心徽章 -->
         <div class="avatar-picker" id="avatar-picker">
           <button type="button" class="avatar-opt selected" data-avatar="crest_nova"></button>
           <button type="button" class="avatar-opt" data-avatar="crest_prism"></button>
@@ -161,7 +136,6 @@
           <button type="button" class="avatar-opt" data-avatar="crest_bolt"></button>
         </div>
       </div>
-
       <form id="auth-form">
         <div class="form-group">
           <label data-i18n="label_username">用户名（无需邮箱）</label>
@@ -173,17 +147,12 @@
         </div>
         <button type="submit" id="auth-submit-btn" class="sci-submit-btn" style="width:100%;" data-i18n="btn_do_login">▶ 登录并同步</button>
       </form>
-
       <div id="profile-save-area" class="hidden" style="margin-top:10px;">
         <button type="button" id="save-avatar-only-btn" class="sci-submit-btn" style="width:100%;" data-i18n="btn_update_avatar">✨ 保存头像</button>
       </div>
-
       <div id="auth-msg" class="msg" style="margin-top:10px; font-size:0.84rem; color:#f87171;"></div>
-
       <div id="quick-gen-section" class="quick-gen-box">
-        <button type="button" id="quick-gen-btn" class="secondary" style="width:100%; padding:9px;" data-i18n="btn_quick_gen">
-          🎲 一键生成随机账号
-        </button>
+        <button type="button" id="quick-gen-btn" class="secondary" style="width:100%; padding:9px;" data-i18n="btn_quick_gen">🎲 一键生成随机账号</button>
         <div id="quick-gen-result" class="account-card-tip hidden"></div>
       </div>
     </div>
@@ -206,19 +175,10 @@
         <button id="fs-close-btn" class="danger" style="padding:4px 9px; font-size:0.78rem;" data-i18n="fs_close">✕ 退出</button>
       </div>
     </div>
-
     <div style="flex:1; width:100%; min-height:0; display:flex; justify-content:center; align-items:center; overflow:hidden; background:#000; touch-action:none; position:relative;">
-      <iframe
-        id="fs-game-frame"
-        src="about:blank"
-        style="width:100%; height:100%; border:none; display:block; background:#000; touch-action:none;"
-        allowfullscreen
-      ></iframe>
-      <button id="fs-restore-bar-btn" class="secondary hidden" style="position:fixed; top:10px; right:10px; z-index:10030; padding:5px 11px; font-size:0.76rem; background:rgba(5,10,24,0.75); border-color:rgba(56,189,248,0.5);">
-        ↙ 退出沉浸全屏
-      </button>
+      <iframe id="fs-game-frame" src="about:blank" style="width:100%; height:100%; border:none; display:block; background:#000; touch-action:none;" allowfullscreen></iframe>
+      <button id="fs-restore-bar-btn" class="secondary hidden" style="position:fixed; top:10px; right:10px; z-index:10030; padding:5px 11px; font-size:0.76rem; background:rgba(5,10,24,0.75); border-color:rgba(56,189,248,0.5);">↙ 退出沉浸全屏</button>
     </div>
-
     <div id="mobile-gamepad" class="mobile-gamepad">
       <div class="pad-left">
         <button type="button" class="v-btn d-up" data-key="ArrowUp" data-code="ArrowUp" data-keycode="38">▲</button>
@@ -227,14 +187,8 @@
         <button type="button" class="v-btn d-right" data-key="ArrowRight" data-code="ArrowRight" data-keycode="39">▶</button>
       </div>
       <div class="pad-right">
-        <button type="button" class="v-btn" data-key="a" data-code="KeyA" data-keycode="65">
-          <span>A</span>
-          <small data-i18n="pad_a">加速/火</small>
-        </button>
-        <button type="button" class="v-btn" data-key="s" data-code="KeyS" data-keycode="83">
-          <span>S</span>
-          <small data-i18n="pad_s">跳跃/开始</small>
-        </button>
+        <button type="button" class="v-btn" data-key="a" data-code="KeyA" data-keycode="65"><span>A</span><small data-i18n="pad_a">加速/火</small></button>
+        <button type="button" class="v-btn" data-key="s" data-code="KeyS" data-keycode="83"><span>S</span><small data-i18n="pad_s">跳跃/开始</small></button>
       </div>
     </div>
   </div>
@@ -255,7 +209,6 @@
       <div id="coop-status-banner" class="coop-banner">🎮 远程同乐已就绪：可直接参与联机操作</div>
       <video id="remote-game-video" autoplay playsinline controls></video>
     </div>
-
     <div id="coop-mobile-gamepad" class="mobile-gamepad active">
       <div class="pad-left">
         <button type="button" class="v-btn d-up" data-key="ArrowUp" data-code="ArrowUp" data-keycode="38">▲</button>
@@ -275,1131 +228,41 @@
     <div id="cam-pip-label" class="cam-pip-label">📷 LIVE CAM</div>
   </div>
 
+  <!-- 4 个独立功能模块按顺序挂载 -->
+  <script src="./js/cosmos-bg.js"></script>
+  <script src="./js/i18n-assets.js"></script>
+  <script src="./js/cloud-data.js"></script>
+  <script src="./js/live-coop.js"></script>
+
+  <!-- 轻量总控脚本（仅负责页面切换与游戏舞台启停） -->
   <script>
-    (function() {
-      // ==========================================
-      // 0. 3D 螺旋星系 + 未来科技动态背景
-      // ==========================================
-      const canvas = document.getElementById('global-bg-canvas');
-      const ctx = canvas.getContext('2d');
-      let width = window.innerWidth;
-      let height = window.innerHeight;
-      let tick = 0;
-      const mouse = { x: width * 0.5, y: height * 0.45, tx: width * 0.5, ty: height * 0.45, active: false };
-      let ripples = [];
-      let bgStars = [];
-      let galaxyStars = [];
-      let techNodes = [];
-
-      function resizeGlobalCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function initCosmos() {
-        bgStars = Array.from({ length: 140 }, () => ({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: Math.random() * 1.3 + 0.3,
-          phase: Math.random() * Math.PI * 2
-        }));
-
-        const arms = 4;
-        const maxR = Math.min(width, height) * 0.58;
-        const palette = [
-          { r: 94, g: 234, b: 212 },
-          { r: 56, g: 189, b: 248 },
-          { r: 192, g: 132, b: 252 },
-          { r: 244, g: 114, b: 182 },
-          { r: 253, g: 224, b: 71 }
-        ];
-
-        galaxyStars = Array.from({ length: 620 }, (_, idx) => {
-          const armIndex = idx % arms;
-          const distRatio = Math.pow(Math.random(), 1.45);
-          const radius = distRatio * maxR;
-          const spinAngle = distRatio * 4.6;
-          const baseAngle = (armIndex / arms) * Math.PI * 2 + spinAngle;
-          const scatter = (Math.random() - 0.5) * (0.35 + distRatio * 0.55);
-          const color = distRatio < 0.16 ? palette[4] : palette[Math.floor(Math.random() * 4)];
-          return {
-            radius,
-            angle: baseAngle + scatter,
-            speed: (0.0018 / (distRatio + 0.25)) * 0.45,
-            size: (1 - distRatio * 0.55) * (Math.random() * 2.1 + 0.8),
-            alpha: (1 - distRatio * 0.65) * (Math.random() * 0.65 + 0.3),
-            zOffset: (Math.random() - 0.5) * 26 * (1 - distRatio),
-            color
-          };
-        });
-
-        techNodes = Array.from({ length: 36 }, () => ({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.4,
-          vy: (Math.random() - 0.5) * 0.4,
-          size: Math.random() * 2 + 1.2
-        }));
-      }
-
-      window.addEventListener('mousemove', (e) => { mouse.tx = e.clientX; mouse.ty = e.clientY; mouse.active = true; });
-      window.addEventListener('mouseleave', () => { mouse.active = false; });
-      window.addEventListener('mousedown', (e) => { ripples.push({ x: e.clientX, y: e.clientY, r: 8, alpha: 0.65 }); });
-      window.addEventListener('touchmove', (e) => {
-        if (e.touches && e.touches[0]) {
-          mouse.tx = e.touches[0].clientX;
-          mouse.ty = e.touches[0].clientY;
-          mouse.active = true;
-        }
-      }, { passive: true });
-
-      function renderGlobalBg() {
-        tick += 0.016;
-        mouse.x += (mouse.tx - mouse.x) * 0.08;
-        mouse.y += (mouse.ty - mouse.y) * 0.08;
-        ctx.clearRect(0, 0, width, height);
-
-        const baseGrad = ctx.createRadialGradient(width * 0.5, height * 0.42, 30, width * 0.5, height * 0.5, Math.max(width, height) * 0.85);
-        baseGrad.addColorStop(0, '#131b42');
-        baseGrad.addColorStop(0.45, '#070b1e');
-        baseGrad.addColorStop(1, '#020308');
-        ctx.fillStyle = baseGrad;
-        ctx.fillRect(0, 0, width, height);
-
-        for (let i = 0; i < bgStars.length; i++) {
-          const s = bgStars[i];
-          const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(tick * 2 + s.phase));
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(224, 242, 254, ${a})`;
-          ctx.fill();
-        }
-
-        const gx = width * 0.5 - (mouse.x - width * 0.5) * 0.04;
-        const gy = height * 0.46 - (mouse.y - height * 0.5) * 0.04;
-
-        const nebulaGrad = ctx.createRadialGradient(gx, gy, 10, gx, gy, Math.min(width, height) * 0.52);
-        nebulaGrad.addColorStop(0, 'rgba(94, 234, 212, 0.22)');
-        nebulaGrad.addColorStop(0.28, 'rgba(56, 189, 248, 0.14)');
-        nebulaGrad.addColorStop(0.62, 'rgba(168, 85, 247, 0.09)');
-        nebulaGrad.addColorStop(1, 'transparent');
-        ctx.fillStyle = nebulaGrad;
-        ctx.fillRect(0, 0, width, height);
-
-        const tilt = 0.46;
-        const rotBias = -0.22;
-        const cosB = Math.cos(rotBias);
-        const sinB = Math.sin(rotBias);
-
-        for (let i = 0; i < galaxyStars.length; i++) {
-          const st = galaxyStars[i];
-          st.angle += st.speed;
-          const rawX = Math.cos(st.angle) * st.radius;
-          const rawY = Math.sin(st.angle) * st.radius * tilt + st.zOffset;
-          let sx = gx + (rawX * cosB - rawY * sinB);
-          let sy = gy + (rawX * sinB + rawY * cosB);
-
-          if (mouse.active) {
-            const dx = sx - mouse.x;
-            const dy = sy - mouse.y;
-            const d = Math.hypot(dx, dy);
-            if (d < 140 && d > 1) {
-              const force = (1 - d / 140) * 14;
-              sx += (dx / d) * force;
-              sy += (dy / d) * force;
-            }
-          }
-
-          ctx.beginPath();
-          ctx.arc(sx, sy, st.size, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${st.color.r}, ${st.color.g}, ${st.color.b}, ${st.alpha})`;
-          ctx.fill();
-        }
-
-        for (let i = 0; i < techNodes.length; i++) {
-          const n = techNodes[i];
-          n.x += n.vx;
-          n.y += n.vy;
-          if (n.x < 0) n.x = width;
-          if (n.x > width) n.x = 0;
-          if (n.y < 0) n.y = height;
-          if (n.y > height) n.y = 0;
-
-          if (mouse.active) {
-            const distM = Math.hypot(mouse.x - n.x, mouse.y - n.y);
-            if (distM < 190) {
-              ctx.beginPath();
-              ctx.moveTo(n.x, n.y);
-              ctx.lineTo(mouse.x, mouse.y);
-              ctx.strokeStyle = `rgba(94, 234, 212, ${(1 - distM / 190) * 0.42})`;
-              ctx.lineWidth = 1;
-              ctx.stroke();
-            }
-          }
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, n.size, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(125, 211, 252, 0.55)';
-          ctx.fill();
-        }
-
-        for (let i = ripples.length - 1; i >= 0; i--) {
-          const rp = ripples[i];
-          rp.r += 5.5;
-          rp.alpha -= 0.018;
-          if (rp.alpha <= 0) { ripples.splice(i, 1); continue; }
-          ctx.beginPath();
-          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(94, 234, 212, ${rp.alpha})`;
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-        }
-        requestAnimationFrame(renderGlobalBg);
-      }
-
-      window.addEventListener('resize', () => { resizeGlobalCanvas(); initCosmos(); });
-      resizeGlobalCanvas();
-      initCosmos();
-      renderGlobalBg();
-
-      // ==========================================
-      // 1. 高级科幻 SVG 勋章库 & Supabase 初始化
-      // ==========================================
-      const SUPABASE_URL = 'https://tijekdtlvaukoftmwmip.supabase.co';
-      const SUPABASE_ANON_KEY = 'sb_publishable_gSiLVFW65_xnHw_u1Hv-TQ_1tF-orL0';
-      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-      // 6 款高清晶体渐变 SVG 徽章（完全取代系统 Emoji，零廉价感）
-      const svgCrests = {
-        crest_nova: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="url(#g1)"/><defs><linearGradient id="g1" x1="2" y1="2" x2="22" y2="22"><stop stop-color="#5EEAD4"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs></svg>`,
-        crest_prism: `<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#67E8F9" stroke-width="2" fill="rgba(56,189,248,0.22)"/><circle cx="12" cy="12" r="3.5" fill="#C084FC"/></svg>`,
-        crest_vortex: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#38BDF8" stroke-width="2" stroke-dasharray="10 4"/><circle cx="12" cy="12" r="4" fill="#5EEAD4"/></svg>`,
-        crest_cyber: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3L20 8V16L12 21L4 16V8L12 3Z" fill="rgba(192,132,252,0.25)" stroke="#C084FC" stroke-width="2"/><path d="M8 12H16M12 8V16" stroke="#67E8F9" stroke-width="2" stroke-linecap="round"/></svg>`,
-        crest_crown: `<svg viewBox="0 0 24 24" fill="none"><path d="M3 17L5 7L10 12L12 5L14 12L19 7L21 17H3Z" fill="#FDE047" stroke="#F59E0B" stroke-width="1.4"/></svg>`,
-        crest_bolt: `<svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1.2"/></svg>`
-      };
-
-      let currentUser = null;
-      let currentUsername = '';
-      let currentAvatar = 'crest_nova';
-      let currentBestWave = 0;
-      let authMode = 'login';
+    (function () {
+      const { uiI18n, gameConfigs, renderAvatarHtml, refreshCatalogMarquee } = window.ArcadeAssets;
+      let currentSelectedGame = 'td';
+      let currentLang = localStorage.getItem('arcade_lang') || 'zh';
       let cloudSyncInterval = null;
-      let lastSyncedSnapshot = '';
+      let isImmersiveMode = false;
 
-      // 渲染赛博发光徽章头像（兼容旧数据、本地上传照片、以及科幻 SVG 徽章）
-      function renderAvatarHtml(av, large = false) {
-        const val = av || 'crest_nova';
-        const cls = large ? 'cyber-avatar-badge lg' : 'cyber-avatar-badge';
-        if (val.startsWith('data:image/') || val.startsWith('http')) {
-          return `<span class="${cls}"><img src="${val}" alt="avatar" /></span>`;
-        }
-        const svg = svgCrests[val] || svgCrests.crest_nova;
-        return `<span class="${cls}">${svg}</span>`;
-      }
-
-      function renderRankCrest(idx) {
-        const trophySvgs = [
-          // 第1名：流金圣杯
-          `<svg viewBox="0 0 24 24" width="22" height="22"><defs><linearGradient id="tGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient></defs><path d="M6 3h12v5a6 6 0 0 1-12 0V3z" fill="url(#tGold)" stroke="#FDE047" stroke-width="1"/><path d="M6 5H3v2a3 3 0 0 0 3 3M18 5h3v2a3 3 0 0 1-3 3" fill="none" stroke="#FBBF24" stroke-width="1.5"/><path d="M10 14h4v4h-4zM7 18h10v2.5H7z" fill="url(#tGold)"/></svg>`,
-          // 第2名：秘银奖杯
-          `<svg viewBox="0 0 24 24" width="22" height="22"><defs><linearGradient id="tSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs><path d="M6 3h12v5a6 6 0 0 1-12 0V3z" fill="url(#tSilver)" stroke="#E2E8F0" stroke-width="1"/><path d="M6 5H3v2a3 3 0 0 0 3 3M18 5h3v2a3 3 0 0 1-3 3" fill="none" stroke="#CBD5E1" stroke-width="1.5"/><path d="M10 14h4v4h-4zM7 18h10v2.5H7z" fill="url(#tSilver)"/></svg>`,
-          // 第3名：星铜奖杯
-          `<svg viewBox="0 0 24 24" width="22" height="22"><defs><linearGradient id="tBronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FED7AA"/><stop offset="55%" stop-color="#D97706"/><stop offset="100%" stop-color="#78350F"/></linearGradient></defs><path d="M6 3h12v5a6 6 0 0 1-12 0V3z" fill="url(#tBronze)" stroke="#FDBA74" stroke-width="1"/><path d="M6 5H3v2a3 3 0 0 0 3 3M18 5h3v2a3 3 0 0 1-3 3" fill="none" stroke="#F59E0B" stroke-width="1.5"/><path d="M10 14h4v4h-4zM7 18h10v2.5H7z" fill="url(#tBronze)"/></svg>`
-        ];
-        if (idx < 3) {
-          return `<span style="display:inline-flex; align-items:center; justify-content:center; margin-right:6px; filter:drop-shadow(0 0 6px rgba(250,204,21,0.45));">${trophySvgs[idx]}</span>`;
-        }
-        return `<span class="rank-crest normal">${idx + 1}</span>`;
-      }
-
-      // 初始化头像选择器里的 SVG 图标
-      document.querySelectorAll('#avatar-picker .avatar-opt').forEach(btn => {
-        const key = btn.dataset.avatar;
-        btn.innerHTML = `<span class="cyber-avatar-badge" style="margin:0;">${svgCrests[key] || svgCrests.crest_nova}</span>`;
-      });
-
-      function updateAvatarPreviewBadge() {
-        const badge = document.getElementById('avatar-preview-badge');
-        if (!badge) return;
-        badge.innerHTML = renderAvatarHtml(currentAvatar, true);
-      }
-
-      function compressImageFile(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const img = new Image();
-            img.onload = () => {
-              const size = 128;
-              const cvs = document.createElement('canvas');
-              cvs.width = size;
-              cvs.height = size;
-              const c = cvs.getContext('2d');
-              const minSide = Math.min(img.width, img.height);
-              const sx = (img.width - minSide) / 2;
-              const sy = (img.height - minSide) / 2;
-              c.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-              resolve(cvs.toDataURL('image/jpeg', 0.78));
-            };
-            img.onerror = reject;
-            img.src = ev.target.result;
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      }
-
-      function usernameToEmail(rawName) {
-        const clean = rawName.trim();
-        const hex = Array.from(new TextEncoder().encode(clean))
-          .map(b => b.toString(16).padStart(2, '0'))
-          .join('');
-        return `u_${hex}@arcade.local`;
-      }
-
-      function collectGameStorage() {
-        const dump = {};
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (!k || k.startsWith('sb-') || k === 'arcade_lang') continue;
-          dump[k] = localStorage.getItem(k);
-        }
-        return dump;
-      }
-
-      function applyGameStorage(dump) {
-        if (!dump || typeof dump !== 'object') return;
-        const toRemove = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && !k.startsWith('sb-') && k !== 'arcade_lang') toRemove.push(k);
-        }
-        toRemove.forEach(k => localStorage.removeItem(k));
-        Object.entries(dump).forEach(([k, v]) => {
-          if (typeof v === 'string') localStorage.setItem(k, v);
-        });
-      }
-
-      function extractBestWave(dump) {
-        let maxWave = currentBestWave || 0;
-        const scanObj = (obj) => {
-          if (!obj || typeof obj !== 'object') return;
-          for (const [k, v] of Object.entries(obj)) {
-            if (typeof v === 'number' && /(wave|best|round|stage)/i.test(k) && v > 0 && v < 10000) {
-              maxWave = Math.max(maxWave, Math.floor(v));
-            } else if (typeof v === 'object') {
-              scanObj(v);
-            }
-          }
-        };
-        Object.values(dump).forEach(val => {
-          try { scanObj(JSON.parse(val)); } catch (e) {}
-        });
-        try {
-          const frame = document.getElementById('fs-game-frame');
-          const doc = frame && (frame.contentDocument || frame.contentWindow.document);
-          if (doc && doc.body) {
-            const txt = doc.body.innerText || '';
-            const matches = txt.match(/(?:最高波次|Best wave|WAVE)\s*[:：]?\s*(\d+)/gi);
-            if (matches) {
-              matches.forEach(m => {
-                const num = parseInt(m.replace(/\D+/g, ''), 10);
-                if (!isNaN(num) && num > 0 && num < 10000) maxWave = Math.max(maxWave, num);
-              });
-            }
-          }
-        } catch (e) {}
-        currentBestWave = maxWave;
-        return maxWave;
-      }
-
-      async function pullCloudSave() {
-        if (!currentUser) return;
-        const { data, error } = await sb
-          .from('arcade_saves')
-          .select('save_data, best_wave, avatar')
-          .eq('user_id', currentUser.id)
-          .maybeSingle();
-
-        if (error) return;
-        if (data) {
-          if (data.avatar) currentAvatar = data.avatar;
-          if (typeof data.best_wave === 'number') currentBestWave = Math.max(currentBestWave, data.best_wave);
-          if (data.save_data && Object.keys(data.save_data).length > 0) {
-            applyGameStorage(data.save_data);
-            lastSyncedSnapshot = JSON.stringify(data.save_data);
-          } else {
-            await pushCloudSave(true);
-          }
-        } else {
-          await pushCloudSave(true);
-        }
-      }
-
-      async function pushCloudSave(force = false) {
-        if (!currentUser) return;
-        const dump = collectGameStorage();
-        const bestWave = extractBestWave(dump);
-        const snap = JSON.stringify({ dump, bestWave, currentAvatar });
-        if (!force && snap === lastSyncedSnapshot) return;
-
-        const { error } = await sb
-          .from('arcade_saves')
-          .upsert({
-            user_id: currentUser.id,
-            username: currentUsername,
-            avatar: currentAvatar,
-            save_data: dump,
-            best_wave: bestWave,
-            updated_at: new Date().toISOString()
-          });
-
-        if (!error) {
-          lastSyncedSnapshot = snap;
-          const syncBadge = document.getElementById('fs-sync-badge');
-          if (syncBadge) {
-            syncBadge.innerHTML = currentLang === 'zh'
-              ? `☁️ 已同步 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`
-              : `☁️ 同期済 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`;
-          }
-        }
-      }
-
-      async function loadLeaderboard() {
-        const listEl = document.getElementById('leaderboard-list');
-        const { data, error } = await sb
-          .from('arcade_leaderboard')
-          .select('username, avatar, best_wave');
-
-        if (error || !data || data.length === 0) {
-          listEl.innerHTML = `<li class="rank-item"><span>${currentLang === 'zh' ? '暂无记录' : '記録なし'}</span></li>`;
-          return;
-        }
-
-        listEl.innerHTML = data.map((row, idx) => `
-          <li class="rank-item ${idx === 0 ? 'top-1' : ''}">
-            <span class="player-cell">${renderRankCrest(idx)}${renderAvatarHtml(row.avatar)}${row.username}</span>
-            <strong>WAVE ${row.best_wave}</strong>
-          </li>
-        `).join('');
-      }
-
-      async function loadComments() {
-        const listEl = document.getElementById('comment-list');
-        const { data, error } = await sb
-          .from('arcade_comments')
-          .select('id, user_id, username, avatar, best_wave, content, created_at')
-          .order('created_at', { ascending: false })
-          .limit(20);
-
-        if (error || !data || data.length === 0) {
-          listEl.innerHTML = `<li class="comment-item" style="color:#94a3b8;">${currentLang === 'zh' ? '暂无留言' : '投稿なし'}</li>`;
-          return;
-        }
-
-        listEl.innerHTML = data.map(item => {
-          const dt = new Date(item.created_at);
-          const timeLabel = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
-          const isMine = currentUser && currentUser.id === item.user_id;
-          const waveTag = item.best_wave > 0 ? `<span class="wave-pill">WAVE ${item.best_wave}</span>` : '';
-          const delBtn = isMine
-            ? `<button type="button" onclick="window.deleteComment(${item.id})" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:0.74rem;">✕</button>`
-            : '';
-          const safeText = item.content.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          return `
-            <li class="comment-item">
-              <div class="comment-meta">
-                <span style="display:inline-flex; align-items:center;"><strong style="color:#e2e8f0; display:inline-flex; align-items:center;">${renderAvatarHtml(item.avatar)}${item.username}</strong>${waveTag}</span>
-                <span>${timeLabel} ${delBtn}</span>
-              </div>
-              <div style="color:#cbd5e1; line-height:1.45; word-break:break-word;">${safeText}</div>
-            </li>
-          `;
-        }).join('');
-      }
-
-      window.deleteComment = async function(id) {
-        if (!currentUser) return;
-        await sb.from('arcade_comments').delete().eq('id', id);
-        loadComments();
-      };
-
-      document.getElementById('post-comment-btn').addEventListener('click', async () => {
-        if (!currentUser) { openAuthBtn.click(); return; }
-        const input = document.getElementById('comment-input');
-        const text = input.value.trim();
-        if (!text) return;
-        input.disabled = true;
-        const { error } = await sb.from('arcade_comments').insert({
-          user_id: currentUser.id,
-          username: currentUsername,
-          avatar: currentAvatar,
-          best_wave: currentBestWave,
-          content: text
-        });
-        input.disabled = false;
-        if (!error) { input.value = ''; loadComments(); }
-      });
-
-      // ==========================================
-      // 2. WebRTC 多人联机 + 直播 + 摄像头
-      // ==========================================
-      const rtcConfig = {
-        iceServers: [
-          { urls: 'stun:stun.miwifi.com:3478' },
-          { urls: 'stun:stun.qq.com:3478' },
-          { urls: 'stun:stun.l.google.com:19302' }
-        ]
-      };
-
-      let activeRoomId = null;
-      let roomChannel = null;
-      let roomHeartbeat = null;
-      let gameMediaStream = null;
-      let camMediaStream = null;
-      const hostPeers = new Map();
-      let viewerPc = null;
-      let viewerDc = null;
-      const myPeerId = 'p_' + Math.random().toString(36).slice(2, 10);
-
-      const fsBroadcastBtn = document.getElementById('fs-broadcast-btn');
-      const fsCamBtn = document.getElementById('fs-cam-btn');
-      const fsInviteBtn = document.getElementById('fs-invite-btn');
-      const fsLiveStatus = document.getElementById('fs-live-status');
-      const camPipBox = document.getElementById('cam-pip-box');
-      const camVideo = document.getElementById('cam-video');
-      const camPipLabel = document.getElementById('cam-pip-label');
-
-      const watchOverlay = document.getElementById('watch-room-overlay');
-      const watchRoomTitle = document.getElementById('watch-room-title');
-      const remoteGameVideo = document.getElementById('remote-game-video');
-      const watchLeaveBtn = document.getElementById('watch-leave-btn');
-      const watchCopyLinkBtn = document.getElementById('watch-copy-link-btn');
-
-      async function loadLiveRooms() {
-        const grid = document.getElementById('live-rooms-grid');
-        const cutoff = new Date(Date.now() - 45000).toISOString();
-        const { data, error } = await sb
-          .from('arcade_rooms')
-          .select('*')
-          .eq('is_live', true)
-          .gt('updated_at', cutoff)
-          .order('updated_at', { ascending: false });
-
-        if (error || !data || data.length === 0) {
-          grid.innerHTML = `<div style="font-size:0.82rem; color:#64748b;">${
-            currentLang === 'zh'
-              ? '当前暂无直播房间，点击上方按钮即可开启第一场直播！'
-              : '現在配信中のルームはありません。上のボタンから配信を開始できます！'
-          }</div>`;
-          return;
-        }
-
-        grid.innerHTML = data.map(r => `
-          <div class="room-card">
-            <div class="room-card-top">
-              <span style="display:inline-flex; align-items:center;">${renderAvatarHtml(r.host_avatar)}${r.host_name}</span>
-              <span class="room-tag">LIVE · 可联机</span>
-            </div>
-            <div class="room-card-game">🎮 ${r.game_title}</div>
-            <button type="button" class="primary" style="padding:6px 12px; font-size:0.8rem; width:100%;" onclick="window.joinLiveRoom('${r.room_id}', '${r.host_name.replace(/'/g, '')}', '${r.game_title.replace(/'/g, '')}')">
-              ${currentLang === 'zh' ? '👀 进入观战 / 联机' : '👀 観戦・マルチ参加'}
-            </button>
-          </div>
-        `).join('');
-      }
-
-      document.getElementById('refresh-rooms-btn').addEventListener('click', loadLiveRooms);
-
-      async function captureGameStream() {
-        try {
-          const doc = fsFrame.contentDocument || fsFrame.contentWindow.document;
-          const innerCanvas = doc && doc.querySelector('canvas');
-          if (innerCanvas && innerCanvas.captureStream) {
-            return innerCanvas.captureStream(30);
-          }
-        } catch (e) {}
-
-        if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
-          return await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-        }
-        return null;
-      }
-
-      function injectRemoteKeyToGame(payload) {
-        try {
-          const win = fsFrame.contentWindow;
-          const doc = fsFrame.contentDocument || win.document;
-          const evt = new KeyboardEvent(payload.type, {
-            key: payload.key,
-            code: payload.code,
-            keyCode: payload.keyCode,
-            which: payload.keyCode,
-            bubbles: true,
-            cancelable: true
-          });
-          Object.defineProperty(evt, 'keyCode', { get: () => payload.keyCode });
-          Object.defineProperty(evt, 'which', { get: () => payload.keyCode });
-          doc.dispatchEvent(evt);
-          win.dispatchEvent(evt);
-        } catch (e) {}
-      }
-
-      async function toggleBroadcast() {
-        if (activeRoomId) { await stopBroadcast(); return; }
-        const stream = await captureGameStream();
-        if (!stream) {
-          alert(currentLang === 'zh' ? '当前浏览器不支持捕获游戏画面' : '画面キャプチャに対応していません');
-          return;
-        }
-
-        gameMediaStream = stream;
-        activeRoomId = 'room_' + Math.random().toString(36).slice(2, 8);
-        const hostName = currentUsername || (currentLang === 'zh' ? '游客主播' : 'ゲスト配信者');
-        const gameTitle = gameConfigs[currentSelectedGame][currentLang].logo;
-
-        await sb.from('arcade_rooms').upsert({
-          room_id: activeRoomId,
-          host_name: hostName,
-          host_avatar: currentAvatar,
-          game_key: currentSelectedGame,
-          game_title: gameTitle,
-          is_live: true,
-          updated_at: new Date().toISOString()
-        });
-
-        roomHeartbeat = setInterval(() => {
-          if (activeRoomId) {
-            sb.from('arcade_rooms').update({ updated_at: new Date().toISOString() }).eq('room_id', activeRoomId).then(() => {});
-          }
-        }, 15000);
-
-        roomChannel = sb.channel(`rtc_${activeRoomId}`, { config: { broadcast: { self: false } } });
-        roomChannel.on('broadcast', { event: 'signal' }, async ({ payload }) => {
-          if (payload.to !== myPeerId && payload.to !== 'host') return;
-          const fromId = payload.from;
-
-          if (payload.kind === 'join') {
-            const pc = new RTCPeerConnection(rtcConfig);
-            const dc = pc.createDataChannel('coop-input');
-            dc.onmessage = (ev) => {
-              try {
-                const msg = JSON.parse(ev.data);
-                if (msg.type === 'keydown' || msg.type === 'keyup') injectRemoteKeyToGame(msg);
-              } catch (e) {}
-            };
-
-            if (gameMediaStream) gameMediaStream.getTracks().forEach(track => pc.addTrack(track, gameMediaStream));
-            if (camMediaStream) camMediaStream.getTracks().forEach(track => pc.addTrack(track, camMediaStream));
-
-            pc.onicecandidate = (e) => {
-              if (e.candidate) {
-                roomChannel.send({ type: 'broadcast', event: 'signal', payload: { from: myPeerId, to: fromId, kind: 'ice', candidate: e.candidate } });
-              }
-            };
-
-            hostPeers.set(fromId, { pc, dc });
-            const offer = await pc.createOffer();
-            await pc.setLocalDescription(offer);
-            roomChannel.send({ type: 'broadcast', event: 'signal', payload: { from: myPeerId, to: fromId, kind: 'offer', sdp: offer } });
-          } else if (payload.kind === 'answer') {
-            const peer = hostPeers.get(fromId);
-            if (peer) await peer.pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-          } else if (payload.kind === 'ice') {
-            const peer = hostPeers.get(fromId);
-            if (peer && payload.candidate) await peer.pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
-          }
-        });
-
-        await roomChannel.subscribe();
-        fsBroadcastBtn.textContent = currentLang === 'zh' ? '⏹ 停播' : '⏹ 終了';
-        fsLiveStatus.classList.remove('hidden');
-        fsInviteBtn.classList.remove('hidden');
-        loadLiveRooms();
-      }
-
-      async function stopBroadcast() {
-        if (roomHeartbeat) { clearInterval(roomHeartbeat); roomHeartbeat = null; }
-        if (activeRoomId) {
-          await sb.from('arcade_rooms').delete().eq('room_id', activeRoomId);
-          activeRoomId = null;
-        }
-        if (roomChannel) { await sb.removeChannel(roomChannel); roomChannel = null; }
-        hostPeers.forEach(({ pc }) => pc.close());
-        hostPeers.clear();
-        if (gameMediaStream) { gameMediaStream.getTracks().forEach(t => t.stop()); gameMediaStream = null; }
-        fsBroadcastBtn.textContent = currentLang === 'zh' ? '📡 直播/联机' : '📡 配信/マルチ';
-        fsLiveStatus.classList.add('hidden');
-        fsInviteBtn.classList.add('hidden');
-        loadLiveRooms();
-      }
-
-      async function toggleCamera() {
-        if (camMediaStream) {
-          camMediaStream.getTracks().forEach(t => t.stop());
-          camMediaStream = null;
-          camVideo.srcObject = null;
-          camPipBox.style.display = 'none';
-          fsCamBtn.textContent = currentLang === 'zh' ? '📷 摄像头' : '📷 カメラ';
-          return;
-        }
-
-        try {
-          camMediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-          camVideo.srcObject = camMediaStream;
-          camVideo.muted = true;
-          camPipLabel.textContent = `📷 ${currentUsername || 'LIVE CAM'}`;
-          camPipBox.style.display = 'block';
-          fsCamBtn.textContent = currentLang === 'zh' ? '📷 关摄像头' : '📷 カメラOFF';
-
-          hostPeers.forEach(({ pc }) => {
-            camMediaStream.getTracks().forEach(track => pc.addTrack(track, camMediaStream));
-          });
-        } catch (e) {
-          alert(currentLang === 'zh' ? '无法打开摄像头，请检查浏览器权限' : 'カメラへのアクセスが拒否されました');
-        }
-      }
-
-      fsBroadcastBtn.addEventListener('click', toggleBroadcast);
-      fsCamBtn.addEventListener('click', toggleCamera);
-
-      fsInviteBtn.addEventListener('click', () => {
-        if (!activeRoomId) return;
-        const url = `${location.origin}${location.pathname}?room=${activeRoomId}`;
-        navigator.clipboard.writeText(url).then(() => {
-          alert(currentLang === 'zh' ? `✅ 联机直播间链接已复制：\n${url}` : `✅ 招待リンクをコピーしました：\n${url}`);
-        });
-      });
-
-      window.joinLiveRoom = async function(roomId, hostName, gameTitle) {
-        watchRoomTitle.textContent = `${hostName} — ${gameTitle}`;
-        watchOverlay.style.display = 'flex';
-        document.body.style.overflow = 'hidden';
-
-        let inboundStreams = [];
-        viewerPc = new RTCPeerConnection(rtcConfig);
-
-        viewerPc.ontrack = (event) => {
-          const stream = event.streams[0];
-          if (!stream) return;
-          if (!inboundStreams.includes(stream)) {
-            inboundStreams.push(stream);
-            if (inboundStreams.length === 1) {
-              remoteGameVideo.srcObject = stream;
-            } else {
-              camVideo.srcObject = stream;
-              camVideo.muted = false;
-              camPipLabel.textContent = `📷 ${hostName}`;
-              camPipBox.style.display = 'block';
-            }
-          }
-        };
-
-        viewerPc.ondatachannel = (event) => { viewerDc = event.channel; };
-
-        const ch = sb.channel(`rtc_${roomId}`, { config: { broadcast: { self: false } } });
-        let hostPeerId = null;
-
-        ch.on('broadcast', { event: 'signal' }, async ({ payload }) => {
-          if (payload.to !== myPeerId) return;
-          hostPeerId = payload.from;
-
-          if (payload.kind === 'offer') {
-            await viewerPc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-            const answer = await viewerPc.createAnswer();
-            await viewerPc.setLocalDescription(answer);
-            ch.send({ type: 'broadcast', event: 'signal', payload: { from: myPeerId, to: hostPeerId, kind: 'answer', sdp: answer } });
-          } else if (payload.kind === 'ice' && payload.candidate) {
-            await viewerPc.addIceCandidate(new RTCIceCandidate(payload.candidate));
-          }
-        });
-
-        viewerPc.onicecandidate = (e) => {
-          if (e.candidate && hostPeerId) {
-            ch.send({ type: 'broadcast', event: 'signal', payload: { from: myPeerId, to: hostPeerId, kind: 'ice', candidate: e.candidate } });
-          }
-        };
-
-        await ch.subscribe();
-        ch.send({ type: 'broadcast', event: 'signal', payload: { from: myPeerId, to: 'host', kind: 'join' } });
-        watchOverlay.dataset.roomId = roomId;
-        watchOverlay._channel = ch;
-      };
-
-      function sendCoopKey(type, key, code, keyCode) {
-        if (viewerDc && viewerDc.readyState === 'open') {
-          viewerDc.send(JSON.stringify({ type, key, code, keyCode }));
-        }
-      }
-
-      window.addEventListener('keydown', (e) => { if (watchOverlay.style.display === 'flex') sendCoopKey('keydown', e.key, e.code, e.keyCode); });
-      window.addEventListener('keyup', (e) => { if (watchOverlay.style.display === 'flex') sendCoopKey('keyup', e.key, e.code, e.keyCode); });
-
-      document.getElementById('coop-mobile-gamepad').querySelectorAll('.v-btn').forEach(btn => {
-        btn.addEventListener('touchstart', function(e) {
-          e.preventDefault();
-          this.classList.add('pressed');
-          sendCoopKey('keydown', this.dataset.key, this.dataset.code, Number(this.dataset.keycode));
-        }, { passive: false });
-        const rel = function(e) {
-          e.preventDefault();
-          btn.classList.remove('pressed');
-          sendCoopKey('keyup', btn.dataset.key, btn.dataset.code, Number(btn.dataset.keycode));
-        };
-        btn.addEventListener('touchend', rel, { passive: false });
-        btn.addEventListener('touchcancel', rel, { passive: false });
-      });
-
-      watchCopyLinkBtn.addEventListener('click', () => {
-        const rid = watchOverlay.dataset.roomId;
-        const url = `${location.origin}${location.pathname}?room=${rid}`;
-        navigator.clipboard.writeText(url).then(() => alert('链接已复制！'));
-      });
-
-      watchLeaveBtn.addEventListener('click', async () => {
-        if (viewerPc) { viewerPc.close(); viewerPc = null; }
-        viewerDc = null;
-        if (watchOverlay._channel) { await sb.removeChannel(watchOverlay._channel); watchOverlay._channel = null; }
-        remoteGameVideo.srcObject = null;
-        camVideo.srcObject = null;
-        camPipBox.style.display = 'none';
-        watchOverlay.style.display = 'none';
-        document.body.style.overflow = '';
-      });
-
-      // ==========================================
-      // 3. 登录 / 注册 / 本地头像上传交互
-      // ==========================================
-      const guestStatusArea = document.getElementById('guest-status-area');
-      const loggedStatusArea = document.getElementById('logged-status-area');
-      const openProfileBtn = document.getElementById('open-profile-btn');
-      const fsSyncBadge = document.getElementById('fs-sync-badge');
-
-      const authBackdrop = document.getElementById('auth-modal-backdrop');
-      const openAuthBtn = document.getElementById('open-auth-btn');
-      const closeAuthBtn = document.getElementById('close-auth-btn');
-      const logoutBtn = document.getElementById('logout-btn');
-      const tabLogin = document.getElementById('tab-login');
-      const tabRegister = document.getElementById('tab-register');
-      const authTabsBar = document.getElementById('auth-tabs-bar');
-      const authForm = document.getElementById('auth-form');
-      const profileSaveArea = document.getElementById('profile-save-area');
-      const quickGenSection = document.getElementById('quick-gen-section');
-      const authSubmitBtn = document.getElementById('auth-submit-btn');
-      const authMsg = document.getElementById('auth-msg');
-      const quickGenBtn = document.getElementById('quick-gen-btn');
-      const quickGenResult = document.getElementById('quick-gen-result');
-
-      const avatarFileInput = document.getElementById('avatar-file-input');
-      const triggerAvatarUploadBtn = document.getElementById('trigger-avatar-upload-btn');
-
-      triggerAvatarUploadBtn.addEventListener('click', () => {
-        avatarFileInput.click();
-      });
-
-      avatarFileInput.addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        try {
-          const base64Avatar = await compressImageFile(file);
-          currentAvatar = base64Avatar;
-          document.querySelectorAll('.avatar-opt').forEach(b => b.classList.remove('selected'));
-          updateAvatarPreviewBadge();
-        } catch (err) {
-          authMsg.textContent = currentLang === 'zh' ? '图片读取失败，请换一张照片' : '画像の読み込みに失敗しました';
-        }
-      });
-
-      document.querySelectorAll('.avatar-opt').forEach(btn => {
-        btn.addEventListener('click', function() {
-          document.querySelectorAll('.avatar-opt').forEach(b => b.classList.remove('selected'));
-          this.classList.add('selected');
-          currentAvatar = this.dataset.avatar;
-          updateAvatarPreviewBadge();
-        });
-      });
-
-      function syncAvatarPickerSelection() {
-        document.querySelectorAll('.avatar-opt').forEach(b => {
-          b.classList.toggle('selected', b.dataset.avatar === currentAvatar);
-        });
-        updateAvatarPreviewBadge();
-      }
-
-      function updateAuthUI() {
-        extractBestWave(collectGameStorage());
-        if (currentUser) {
-          guestStatusArea.classList.add('hidden');
-          loggedStatusArea.classList.remove('hidden');
-          openProfileBtn.innerHTML = `${renderAvatarHtml(currentAvatar)}${currentUsername}`;
-          fsSyncBadge.innerHTML = currentLang === 'zh'
-            ? `☁️ 已同步 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`
-            : `☁️ 同期済 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`;
-        } else {
-          guestStatusArea.classList.remove('hidden');
-          loggedStatusArea.classList.add('hidden');
-          fsSyncBadge.textContent = currentLang === 'zh' ? '💾 本地保存' : '💾 ローカル保存';
-        }
-      }
-
-      function switchAuthTab(mode) {
-        authMode = mode;
-        authMsg.textContent = '';
-        tabLogin.classList.toggle('active', mode === 'login');
-        tabRegister.classList.toggle('active', mode === 'register');
-        authSubmitBtn.textContent = mode === 'login'
-          ? (currentLang === 'zh' ? '▶ 登录' : '▶ ログイン')
-          : (currentLang === 'zh' ? '▶ 注册并登录' : '▶ 新規登録');
-      }
-
-      openAuthBtn.addEventListener('click', () => {
-        authMsg.textContent = '';
-        quickGenResult.classList.add('hidden');
-        authTabsBar.classList.remove('hidden');
-        authForm.classList.remove('hidden');
-        quickGenSection.classList.remove('hidden');
-        profileSaveArea.classList.add('hidden');
-        syncAvatarPickerSelection();
-        authBackdrop.classList.remove('hidden');
-      });
-
-      openProfileBtn.addEventListener('click', () => {
-        authMsg.textContent = '';
-        quickGenResult.classList.add('hidden');
-        authTabsBar.classList.add('hidden');
-        authForm.classList.add('hidden');
-        quickGenSection.classList.add('hidden');
-        profileSaveArea.classList.remove('hidden');
-        syncAvatarPickerSelection();
-        authBackdrop.classList.remove('hidden');
-      });
-
-      document.getElementById('save-avatar-only-btn').addEventListener('click', async () => {
-        await pushCloudSave(true);
-        updateAuthUI();
-        loadLeaderboard();
-        loadComments();
-        authBackdrop.classList.add('hidden');
-      });
-
-      closeAuthBtn.addEventListener('click', () => authBackdrop.classList.add('hidden'));
-      tabLogin.addEventListener('click', () => switchAuthTab('login'));
-      tabRegister.addEventListener('click', () => switchAuthTab('register'));
-
-      authForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const username = document.getElementById('auth-username').value.trim();
-        const password = document.getElementById('auth-password').value;
-        if (!username) return;
-
-        authMsg.textContent = currentLang === 'zh' ? '连接中...' : '接続中...';
-        const virtualEmail = usernameToEmail(username);
-
-        if (authMode === 'register') {
-          const { data, error } = await sb.auth.signUp({
-            email: virtualEmail,
-            password: password,
-            options: { data: { display_username: username } }
-          });
-          if (error) { authMsg.textContent = error.message; return; }
-          currentUser = data.user;
-          currentUsername = username;
-          await pushCloudSave(true);
-          updateAuthUI();
-          loadLeaderboard();
-          loadComments();
-          authBackdrop.classList.add('hidden');
-        } else {
-          const { data, error } = await sb.auth.signInWithPassword({
-            email: virtualEmail,
-            password: password
-          });
-          if (error) {
-            authMsg.textContent = currentLang === 'zh' ? '用户名或密码错误' : 'ユーザー名またはパスワードが違います';
-            return;
-          }
-          currentUser = data.user;
-          currentUsername = (data.user.user_metadata && data.user.user_metadata.display_username) || username;
-          const uploadedAvatar = currentAvatar.startsWith('data:image/') ? currentAvatar : null;
-          await pullCloudSave();
-          if (uploadedAvatar) currentAvatar = uploadedAvatar;
-          await pushCloudSave(true);
-          updateAuthUI();
-          loadLeaderboard();
-          loadComments();
-          authBackdrop.classList.add('hidden');
-        }
-      });
-
-      quickGenBtn.addEventListener('click', async () => {
-        const randNum = Math.floor(1000 + Math.random() * 9000);
-        const randUser = `Player_${randNum}`;
-        const randPass = `ac${Math.floor(100000 + Math.random() * 900000)}`;
-
-        authMsg.textContent = currentLang === 'zh' ? '生成中...' : '生成中...';
-        const { data, error } = await sb.auth.signUp({
-          email: usernameToEmail(randUser),
-          password: randPass,
-          options: { data: { display_username: randUser } }
-        });
-        if (error) { authMsg.textContent = error.message; return; }
-
-        currentUser = data.user;
-        currentUsername = randUser;
-        await pushCloudSave(true);
-        updateAuthUI();
-        loadLeaderboard();
-        loadComments();
-
-        authMsg.textContent = '';
-        quickGenResult.classList.remove('hidden');
-        quickGenResult.innerHTML = currentLang === 'zh'
-          ? `✅ 已注册并登录，请保存：<br><strong>账号：${randUser}</strong><br><strong>密码：${randPass}</strong>`
-          : `✅ 登録完了（メモしてください）：<br><strong>ID：${randUser}</strong><br><strong>PW：${randPass}</strong>`;
-      });
-
-      logoutBtn.addEventListener('click', async () => {
-        await pushCloudSave(true);
-        await sb.auth.signOut();
-        currentUser = null;
-        currentUsername = '';
-        currentBestWave = 0;
-        updateAuthUI();
-        loadComments();
-      });
-
-      // ==========================================
-      // 4. 大厅导航、双语切换、全屏与手柄逻辑
-      // ==========================================
-      const navBtns = document.querySelectorAll('.nav-btn');
-      const lobbyView = document.getElementById('view-lobby');
-      const aboutView = document.getElementById('view-about');
-
-      navBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
-          const view = this.dataset.view;
-          navBtns.forEach(b => b.classList.toggle('active', b === this));
-          lobbyView.classList.toggle('hidden', view !== 'lobby');
-          aboutView.classList.toggle('hidden', view === 'lobby');
-        });
-      });
-
-      const catalogItems = document.querySelectorAll('#game-catalog-list .menu-item');
-      const previewTitle = document.getElementById('preview-title');
-      const previewSubtitle = document.getElementById('preview-subtitle');
-      const previewCenterStartBtn = document.getElementById('preview-center-start-btn');
-      const previewLiveStartBtn = document.getElementById('preview-live-start-btn');
-      const controlsHint = document.getElementById('controls-hint');
-
+      const fsFrame = document.getElementById('fs-game-frame');
       const overlay = document.getElementById('fullscreen-game-overlay');
       const fsTopBar = document.getElementById('fs-top-bar');
       const fsRestoreBarBtn = document.getElementById('fs-restore-bar-btn');
-      const fsTitle = document.getElementById('fs-game-title');
-      const fsFrame = document.getElementById('fs-game-frame');
-      const fsNativeBtn = document.getElementById('fs-native-btn');
-      const fsReloadBtn = document.getElementById('fs-reload-btn');
-      const fsCloseBtn = document.getElementById('fs-close-btn');
-      const langToggleBtn = document.getElementById('lang-toggle-btn');
       const mobileGamepad = document.getElementById('mobile-gamepad');
-      const refreshLbBtn = document.getElementById('refresh-lb-btn');
 
-      let currentSelectedGame = 'td';
-      let currentLang = localStorage.getItem('arcade_lang') || 'zh';
-      let isImmersiveMode = false;
+      function selectGameInLobby(gameKey) {
+        const cfg = gameConfigs[gameKey];
+        if (!cfg) return;
+        currentSelectedGame = gameKey;
+        const langData = cfg[currentLang] || cfg.zh;
+        document.querySelectorAll('#game-catalog-list .menu-item').forEach(el => {
+          el.classList.toggle('active', el.dataset.game === gameKey);
+        });
+        document.getElementById('preview-title').textContent = langData.logo;
+        document.getElementById('preview-subtitle').textContent = langData.sub;
+        document.getElementById('controls-hint').textContent = langData.hint;
+        document.getElementById('fs-game-title').textContent = langData.logo;
+      }
 
-      const uiI18n = {
-        ja: {
-          nav_lobby: 'ゲームロビー',
-          nav_about: 'システム概要',
-          nav_calendar: 'カレンダーへ',
-          mode_guest: '● ゲスト',
-          btn_login_reg: 'ログイン / 登録',
-          btn_logout: 'ログアウト',
-          catalog_title: 'ゲーム一覧',
-          menu_td: '⚡ キングダム・ディフェンス',
-          menu_mario: '🔥 スーパーマリオ',
-          btn_start_full: '▶ ゲーム開始',
-          btn_start_live: '📡 配信 & マルチ',
-          live_hall_title: '配信中 & マルチプレイロビー',
-          rank_title: '🏆 ランキング',
-          btn_refresh: '更新',
-          board_title: '💬 掲示板',
-          btn_post: '送信',
-          about_title: '📖 システム概要',
-          about_desc: 'クラウドセーブ、ランキング、リアルタイム配信、カメラ通話、リモート協力プレイに対応したブラウザゲームプラットフォーム。',
-          auth_title: '✨ アカウント',
-          tab_login: 'ログイン',
-          tab_register: '新規登録',
-          label_avatar: 'アバター設定（写真アップロード対応）',
-          btn_upload_avatar: '📷 端末の写真をアップロード',
-          avatar_upload_hint: '自動で正方形に最適化しクラウドへ同期',
-          label_username: 'ユーザー名（メール不要）',
-          label_password: 'パスワード（6文字以上）',
-          btn_do_login: '▶ ログイン',
-          btn_update_avatar: '✨ アバター保存',
-          btn_quick_gen: '🎲 ワンクリックID発行',
-          fs_native: '⛶ 全画面',
-          fs_reload: '🔄 リセット',
-          fs_close: '✕ 退出',
-          pad_a: 'ダッシュ',
-          pad_s: 'ジャンプ',
-          toggle_label: '🌐 中文'
-        },
-        zh: {
-          nav_lobby: '游戏大厅',
-          nav_about: '系统概要',
-          nav_calendar: '返回日历',
-          mode_guest: '● 游客',
-          btn_login_reg: '登录 / 注册',
-          btn_logout: '退出',
-          catalog_title: '游戏目录',
-          menu_td: '⚡ 星陨战略塔防',
-          menu_mario: '🔥 超级马里奥',
-          btn_start_full: '▶ 开始游戏',
-          btn_start_live: '📡 开播 & 联机',
-          live_hall_title: '正在直播 & 联机大厅',
-          rank_title: '🏆 全服排行榜',
-          btn_refresh: '刷新',
-          board_title: '💬 玩家留言板',
-          btn_post: '发送',
-          about_title: '📖 系统概要',
-          about_desc: '集云端存档、全服排行榜、实时游戏直播、摄像头连麦与多人远程联机于一体的浏览器互动游戏平台。',
-          auth_title: '✨ 玩家账号',
-          tab_login: '账号登录',
-          tab_register: '免费注册',
-          label_avatar: '设置头像（支持上传本地相册照片）',
-          btn_upload_avatar: '📷 上传本地照片头像',
-          avatar_upload_hint: '自动压缩同步至全服排行榜与留言板',
-          label_username: '用户名（无需邮箱）',
-          label_password: '密码（至少 6 位）',
-          btn_do_login: '▶ 登录',
-          btn_update_avatar: '✨ 保存头像',
-          btn_quick_gen: '🎲 一键生成随机账号',
-          fs_native: '⛶ 全屏',
-          fs_reload: '🔄 重置',
-          fs_close: '✕ 退出',
-          pad_a: '加速/火',
-          pad_s: '跳跃/开始',
-          toggle_label: '🌐 日本語'
-        }
-      };
-
-      const gameConfigs = {
-        td: {
-          src: './shardstorm-main/index.html',
-          ja: { logo: 'キングダム・ディフェンス', sub: '防衛線を構築し、星陨の嵐を迎え撃て', hint: 'マウスでタワー建設・アップグレード' },
-          zh: { logo: '星陨战略塔防', sub: '坚守核心，风暴永不停歇。', hint: '鼠标点击建造与升级防御塔' }
-        },
-        mario: {
-          src: './mario/main.html',
-          ja: { logo: 'スーパーマリオ', sub: 'クラシック・アクションステージ', hint: 'S ジャンプ / ← → 移動 / A ダッシュ' },
-          zh: { logo: '超级马里奥', sub: '经典横版闯关冒险', hint: 'S 开始·跳跃 / ← → 移动 / A 冲刺·火球' }
-        }
-      };
       function applyLanguage(lang) {
         currentLang = lang;
         localStorage.setItem('arcade_lang', lang);
@@ -1409,218 +272,142 @@
         document.querySelectorAll('[data-i18n]').forEach(el => {
           const key = el.dataset.i18n;
           if (!dict[key]) return;
-          // 清理掉旧的跑马灯缓存，确保切换语言后重新计算新文本宽度
           if (el.dataset.rawText) delete el.dataset.rawText;
           el.textContent = dict[key];
         });
 
-        langToggleBtn.textContent = dict.toggle_label;
+        document.getElementById('lang-toggle-btn').textContent = dict.toggle_label;
         document.getElementById('comment-input').placeholder =
           lang === 'zh' ? '写下你的攻略或感想...' : '攻略や感想を投稿...';
 
-        switchAuthTab(authMode);
-        updateAuthUI();
+        window.ArcadeCloud.switchAuthTab('login');
+        window.ArcadeCloud.updateAuthUI();
         selectGameInLobby(currentSelectedGame);
-        loadLeaderboard();
-        loadComments();
-        loadLiveRooms();
+        window.ArcadeCloud.loadLeaderboard();
+        window.ArcadeCloud.loadComments();
+        window.ArcadeLive.loadLiveRooms();
         refreshCatalogMarquee();
       }
-      // 在 applyLanguage(lang) 末尾调用一次，自动检测哪些游戏名超出宽度并开启滚动
-      function refreshCatalogMarquee() {
-        document.querySelectorAll('#game-catalog-list .menu-item').forEach(item => {
-          const rawText = item.dataset.rawText || item.textContent.trim();
-          item.dataset.rawText = rawText;
-          item.classList.remove('is-overflowing');
-          item.innerHTML = `<span class="marquee-wrap"><span class="marquee-text">${rawText}</span></span>`;
-          const wrap = item.querySelector('.marquee-wrap');
-          const txt = item.querySelector('.marquee-text');
-          if (txt.scrollWidth > wrap.clientWidth + 2) {
-            item.classList.add('is-overflowing');
-            txt.innerHTML = `${rawText}&nbsp;&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;&nbsp;${rawText}`;
-          }
-        });
-      }
 
-      langToggleBtn.addEventListener('click', () => applyLanguage(currentLang === 'ja' ? 'zh' : 'ja'));
-
-      function dispatchMarioKey(type, btn) {
-        try {
-          const win = fsFrame.contentWindow;
-          const doc = fsFrame.contentDocument || win.document;
-          const key = btn.dataset.key;
-          const code = btn.dataset.code;
-          const keyCode = Number(btn.dataset.keycode);
-          const evt = new KeyboardEvent(type, {
-            key, code, keyCode, which: keyCode, bubbles: true, cancelable: true
-          });
-          Object.defineProperty(evt, 'keyCode', { get: () => keyCode });
-          Object.defineProperty(evt, 'which', { get: () => keyCode });
-          doc.dispatchEvent(evt);
-          win.dispatchEvent(evt);
-        } catch (e) {}
-      }
-
-      mobileGamepad.querySelectorAll('.v-btn').forEach(btn => {
-        btn.addEventListener('touchstart', function(e) {
-          e.preventDefault();
-          this.classList.add('pressed');
-          dispatchMarioKey('keydown', this);
-        }, { passive: false });
-        const onRelease = function(e) {
-          e.preventDefault();
-          btn.classList.remove('pressed');
-          dispatchMarioKey('keyup', btn);
-        };
-        btn.addEventListener('touchend', onRelease, { passive: false });
-        btn.addEventListener('touchcancel', onRelease, { passive: false });
+      document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+        applyLanguage(currentLang === 'ja' ? 'zh' : 'ja');
       });
 
-      function selectGameInLobby(gameKey) {
-        const cfg = gameConfigs[gameKey];
-        if (!cfg) return;
-        currentSelectedGame = gameKey;
-        const langData = cfg[currentLang] || cfg.zh;
-        catalogItems.forEach(item => item.classList.toggle('active', item.dataset.game === gameKey));
-        previewTitle.textContent = langData.logo;
-        previewSubtitle.textContent = langData.sub;
-        controlsHint.textContent = langData.hint;
-        fsTitle.textContent = langData.logo;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          const view = this.dataset.view;
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === this));
+          document.getElementById('view-lobby').classList.toggle('hidden', view !== 'lobby');
+          document.getElementById('view-about').classList.toggle('hidden', view === 'lobby');
+        });
+      });
+
+      document.querySelectorAll('#game-catalog-list .menu-item').forEach(item => {
+        item.addEventListener('click', function () { selectGameInLobby(this.dataset.game); });
+      });
+
+      function enableImmersiveFallback(enable) {
+        isImmersiveMode = enable;
+        fsTopBar.classList.toggle('hidden', enable);
+        fsRestoreBarBtn.classList.toggle('hidden', !enable);
+        if (enable && screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
       }
 
-      function enterMobileOrNativeFullscreen() {
-        const docEl = document.documentElement;
-        const reqFs = overlay.requestFullscreen || overlay.webkitRequestFullscreen || docEl.requestFullscreen || docEl.webkitRequestFullscreen;
-
+      document.getElementById('fs-native-btn').addEventListener('click', () => {
+        const reqFs = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
         if (reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) {
-          reqFs.call(overlay).then(() => {
-            if (screen.orientation && screen.orientation.lock) {
-              screen.orientation.lock('landscape').catch(() => {});
-            }
-          }).catch(() => {
-            enableImmersiveFallback(true);
-          });
+          reqFs.call(overlay).catch(() => enableImmersiveFallback(true));
         } else if (document.fullscreenElement || document.webkitFullscreenElement) {
-          const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
-          if (exitFs) exitFs.call(document).catch(() => {});
+          (document.exitFullscreen || document.webkitExitFullscreen).call(document).catch(() => {});
           enableImmersiveFallback(false);
         } else {
           enableImmersiveFallback(!isImmersiveMode);
         }
-      }
-
-      function enableImmersiveFallback(enable) {
-        isImmersiveMode = enable;
-        if (enable) {
-          fsTopBar.classList.add('hidden');
-          fsRestoreBarBtn.classList.remove('hidden');
-          window.scrollTo(0, 1);
-          if (screen.orientation && screen.orientation.lock) {
-            screen.orientation.lock('landscape').catch(() => {});
-          }
-        } else {
-          fsTopBar.classList.remove('hidden');
-          fsRestoreBarBtn.classList.add('hidden');
-        }
-      }
-
-      fsNativeBtn.addEventListener('click', enterMobileOrNativeFullscreen);
+      });
       fsRestoreBarBtn.addEventListener('click', () => enableImmersiveFallback(false));
 
-      async function launchSelectedExternalGame(autoGoLive = false) {
+      async function launchGame(autoGoLive = false) {
         const cfg = gameConfigs[currentSelectedGame];
         if (!cfg) return;
-        const langData = cfg[currentLang] || cfg.zh;
-
-        if (currentUser) await pullCloudSave();
+        if (window.ArcadeCloud.getUser()) await window.ArcadeCloud.pullCloudSave();
         mobileGamepad.classList.toggle('active', currentSelectedGame === 'mario');
         enableImmersiveFallback(false);
 
-        fsTitle.textContent = langData.logo;
         overlay.style.display = 'flex';
         document.body.style.overflow = 'hidden';
-
         fsFrame.src = cfg.src;
-        fsFrame.onload = function() {
+        fsFrame.onload = () => {
           try { fsFrame.contentWindow.focus(); } catch (e) {}
-          if (autoGoLive) {
-            setTimeout(() => toggleBroadcast(), 600);
-          }
+          if (autoGoLive) setTimeout(() => window.ArcadeLive.toggleBroadcast(), 600);
         };
 
         if (cloudSyncInterval) clearInterval(cloudSyncInterval);
         cloudSyncInterval = setInterval(() => {
-          if (currentUser) pushCloudSave(false);
+          if (window.ArcadeCloud.getUser()) window.ArcadeCloud.pushCloudSave(false);
         }, 5000);
       }
 
-      async function closeFullscreenGame() {
-        await stopBroadcast();
-        if (camMediaStream) await toggleCamera();
+      async function closeGame() {
+        await window.ArcadeLive.stopBroadcast();
         enableImmersiveFallback(false);
-
-        if (currentUser) {
-          await pushCloudSave(true);
-          updateAuthUI();
-          loadLeaderboard();
+        if (window.ArcadeCloud.getUser()) {
+          await window.ArcadeCloud.pushCloudSave(true);
+          window.ArcadeCloud.updateAuthUI();
+          window.ArcadeCloud.loadLeaderboard();
         }
         if (cloudSyncInterval) { clearInterval(cloudSyncInterval); cloudSyncInterval = null; }
-
         mobileGamepad.classList.remove('active');
         overlay.style.display = 'none';
         document.body.style.overflow = '';
         fsFrame.src = 'about:blank';
-
-        const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
-        if ((document.fullscreenElement || document.webkitFullscreenElement) && exitFs) {
-          exitFs.call(document).catch(() => {});
-        }
       }
 
-      catalogItems.forEach(item => {
-        item.addEventListener('click', function() { selectGameInLobby(this.dataset.game); });
+      document.getElementById('preview-center-start-btn').addEventListener('click', () => launchGame(false));
+      document.getElementById('preview-live-start-btn').addEventListener('click', () => launchGame(true));
+      document.getElementById('fs-close-btn').addEventListener('click', closeGame);
+      document.getElementById('fs-reload-btn').addEventListener('click', () => {
+        const s = fsFrame.src;
+        if (s && s !== 'about:blank') { fsFrame.src = 'about:blank'; setTimeout(() => { fsFrame.src = s; }, 50); }
       });
 
-      previewCenterStartBtn.addEventListener('click', () => launchSelectedExternalGame(false));
-      previewLiveStartBtn.addEventListener('click', () => launchSelectedExternalGame(true));
-
-      refreshLbBtn.addEventListener('click', async () => {
-        if (currentUser) await pushCloudSave(true);
-        loadLeaderboard();
+      // 虚拟手柄事件转发
+      mobileGamepad.querySelectorAll('.v-btn').forEach(btn => {
+        const send = (type) => {
+          try {
+            const win = fsFrame.contentWindow;
+            const doc = fsFrame.contentDocument || win.document;
+            const kc = Number(btn.dataset.keycode);
+            const evt = new KeyboardEvent(type, { key: btn.dataset.key, code: btn.dataset.code, keyCode: kc, which: kc, bubbles: true });
+            Object.defineProperty(evt, 'keyCode', { get: () => kc });
+            doc.dispatchEvent(evt);
+            win.dispatchEvent(evt);
+          } catch (e) {}
+        };
+        btn.addEventListener('touchstart', (e) => { e.preventDefault(); btn.classList.add('pressed'); send('keydown'); }, { passive: false });
+        const rel = (e) => { e.preventDefault(); btn.classList.remove('pressed'); send('keyup'); };
+        btn.addEventListener('touchend', rel, { passive: false });
+        btn.addEventListener('touchcancel', rel, { passive: false });
       });
 
-      fsReloadBtn.addEventListener('click', () => {
-        const currentSrc = fsFrame.src;
-        if (currentSrc && currentSrc !== 'about:blank') {
-          fsFrame.src = 'about:blank';
-          setTimeout(() => { fsFrame.src = currentSrc; }, 50);
-        }
-      });
-
-      fsCloseBtn.addEventListener('click', closeFullscreenGame);
-      window.addEventListener('beforeunload', () => { if (currentUser) pushCloudSave(false); });
-
-      (async function init() {
-        const { data } = await sb.auth.getSession();
-        if (data && data.session && data.session.user) {
-          currentUser = data.session.user;
-          currentUsername = (currentUser.user_metadata && currentUser.user_metadata.display_username) || 'Player';
-          await pullCloudSave();
-        }
+      // 启动所有独立模块
+      (async function bootstrap() {
+        await window.ArcadeCloud.init(() => currentLang);
+        window.ArcadeLive.init({
+          supabase: window.ArcadeCloud.sb,
+          renderAvatar: renderAvatarHtml,
+          getState: () => ({
+            user: window.ArcadeCloud.getUser(),
+            username: window.ArcadeCloud.getUsername(),
+            avatar: window.ArcadeCloud.getAvatar(),
+            lang: currentLang,
+            gameKey: currentSelectedGame,
+            gameTitle: gameConfigs[currentSelectedGame][currentLang].logo,
+            frameEl: fsFrame
+          })
+        });
         applyLanguage(currentLang);
-
-        const params = new URLSearchParams(location.search);
-        const inviteRoom = params.get('room');
-        if (inviteRoom) {
-          const { data: roomInfo } = await sb
-            .from('arcade_rooms')
-            .select('*')
-            .eq('room_id', inviteRoom)
-            .maybeSingle();
-          if (roomInfo) {
-            window.joinLiveRoom(roomInfo.room_id, roomInfo.host_name, roomInfo.game_title);
-          }
-        }
       })();
     })();
   </script>
