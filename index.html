@@ -1400,7 +1400,32 @@
           zh: { logo: '超级马里奥', sub: '经典横版闯关冒险', hint: 'S 开始·跳跃 / ← → 移动 / A 冲刺·火球' }
         }
       };
+      function applyLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem('arcade_lang', lang);
+        const dict = uiI18n[lang] || uiI18n.zh;
+        document.documentElement.lang = lang;
 
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.dataset.i18n;
+          if (!dict[key]) return;
+          // 清理掉旧的跑马灯缓存，确保切换语言后重新计算新文本宽度
+          if (el.dataset.rawText) delete el.dataset.rawText;
+          el.textContent = dict[key];
+        });
+
+        langToggleBtn.textContent = dict.toggle_label;
+        document.getElementById('comment-input').placeholder =
+          lang === 'zh' ? '写下你的攻略或感想...' : '攻略や感想を投稿...';
+
+        switchAuthTab(authMode);
+        updateAuthUI();
+        selectGameInLobby(currentSelectedGame);
+        loadLeaderboard();
+        loadComments();
+        loadLiveRooms();
+        refreshCatalogMarquee();
+      }
       // 在 applyLanguage(lang) 末尾调用一次，自动检测哪些游戏名超出宽度并开启滚动
       function refreshCatalogMarquee() {
         document.querySelectorAll('#game-catalog-list .menu-item').forEach(item => {
