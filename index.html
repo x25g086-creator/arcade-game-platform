@@ -8,8 +8,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <canvas id="global-bg-canvas"></canvas>
-
   <!-- 顶部导航栏 -->
   <header class="navbar">
     <div class="nav-left">
@@ -34,26 +32,35 @@
     </div>
   </header>
 
-  <!-- 主视图 -->
+  <!-- 主视图：左侧纯图片压字动态卡片墙 + 右侧排行榜与留言板 -->
   <main id="view-lobby" class="main-layout">
-    <aside class="card">
-      <div class="sidebar-title" data-i18n="catalog_title">游戏目录</div>
-      <ul class="menu-list" id="game-catalog-list">
-        <li class="menu-item active" data-game="td" data-i18n="menu_td">⚡ 星陨战略塔防</li>
-        <li class="menu-item" data-game="mario" data-i18n="menu_mario">🔥 超级马里奥</li>
-      </ul>
-    </aside>
+    <section class="card" id="game-stage-container">
+      <div class="game-grid" id="game-showcase-grid">
+        <!-- 游戏卡片 1：星陨战略塔防 -->
+        <div class="game-tile" data-game="td">
+          <img
+            class="game-tile-img"
+            src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'%3E%3Cdefs%3E%3CradialGradient id='g1' cx='50%25' cy='45%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%231e3a8a'/%3E%3Cstop offset='60%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%23050814'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='640' height='400' fill='url(%23g1)'/%3E%3Cpath d='M0 240 Q180 120 320 220 T640 160' fill='none' stroke='%2338bdf8' stroke-width='26' stroke-opacity='0.22'/%3E%3Cpath d='M0 240 Q180 120 320 220 T640 160' fill='none' stroke='%235eead4' stroke-width='3' stroke-dasharray='12 10'/%3E%3Ccircle cx='210' cy='165' r='34' fill='%230ea5e9' fill-opacity='0.2' stroke='%2338bdf8' stroke-width='3'/%3E%3Cpolygon points='210,145 227,175 193,175' fill='%235eead4'/%3E%3Ccircle cx='420' cy='215' r='42' fill='%23a855f7' fill-opacity='0.22' stroke='%23c084fc' stroke-width='3'/%3E%3Ccircle cx='420' cy='215' r='14' fill='%23f472b6'/%3E%3Cline x1='210' y1='165' x2='330' y2='218' stroke='%23fde047' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"
+            alt="星陨战略塔防"
+          />
+          <div class="game-tile-live" data-preview-src="./shardstorm-main/index.html"></div>
+          <div class="game-tile-overlay">
+            <span class="game-tile-name" data-i18n="menu_td">⚡ 星陨战略塔防</span>
+            <button type="button" class="tile-live-btn" onclick="event.stopPropagation(); window.startGameByKey('td', true);">📡 LIVE</button>
+          </div>
+        </div>
 
-    <!-- 中央舞台 + 直播大厅 -->
-    <section class="card game-stage" id="game-stage-container">
-      <div id="external-preview-box" class="hero-stage-box">
-        <div class="holo-ring"></div>
-        <div class="hero-stage-content">
-          <div id="preview-title" class="hero-game-logo">星陨战略塔防</div>
-          <p id="preview-subtitle" class="hero-sub-desc">坚守核心，风暴永不停歇。</p>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-            <button id="preview-center-start-btn" class="sci-submit-btn" data-i18n="btn_start_full">▶ 开始游戏</button>
-            <button id="preview-live-start-btn" class="secondary" style="padding:11px 18px; font-size:0.86rem; border-color:rgba(244,63,94,0.55); color:#fda4af;" data-i18n="btn_start_live">📡 开播 & 联机</button>
+        <!-- 游戏卡片 2：超级马里奥 -->
+        <div class="game-tile" data-game="mario">
+          <img
+            class="game-tile-img"
+            src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%2360a5fa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='400' fill='url(%23sky)'/%3E%3Crect y='315' width='640' height='85' fill='%23b45309'/%3E%3Crect y='315' width='640' height='16' fill='%2322c55e'/%3E%3Crect x='220' y='175' width='44' height='44' rx='6' fill='%23f59e0b' stroke='%23fef08a' stroke-width='3'/%3E%3Ctext x='242' y='206' font-size='26' font-weight='bold' text-anchor='middle' fill='%23fff'%3E%3F%3C/text%3E%3Crect x='264' y='175' width='44' height='44' rx='6' fill='%23d97706' stroke='%23fde68a' stroke-width='2'/%3E%3Crect x='460' y='245' width='64' height='70' fill='%2316a34a' stroke='%234ade80' stroke-width='3'/%3E%3Crect x='452' y='230' width='80' height='20' rx='4' fill='%2322c55e' stroke='%2386efac' stroke-width='3'/%3E%3Ccircle cx='150' cy='285' r='22' fill='%23ef4444'/%3E%3Crect x='134' y='262' width='32' height='10' rx='4' fill='%23dc2626'/%3E%3C/svg%3E"
+            alt="超级马里奥"
+          />
+          <div class="game-tile-live" data-preview-src="./mario/main.html"></div>
+          <div class="game-tile-overlay">
+            <span class="game-tile-name" data-i18n="menu_mario">🔥 超级马里奥</span>
+            <button type="button" class="tile-live-btn" onclick="event.stopPropagation(); window.startGameByKey('mario', true);">📡 LIVE</button>
           </div>
         </div>
       </div>
@@ -64,11 +71,9 @@
           <button id="refresh-rooms-btn" class="secondary" style="padding:3px 10px; font-size:0.75rem;" data-i18n="btn_refresh">刷新</button>
         </div>
         <div id="live-rooms-grid" class="rooms-grid">
-          <div style="font-size:0.82rem; color:#64748b;">当前暂无直播房间，点击上方按钮即可开启第一场直播！</div>
+          <div style="font-size:0.82rem; color:#64748b;">当前暂无直播房间，点击游戏卡片右上角/底部 LIVE 即可开播！</div>
         </div>
       </div>
-
-      <div id="controls-hint" class="controls-hint">鼠标点击建造与升级防御塔</div>
     </section>
 
     <!-- 右侧栏：全服排行榜 + 玩家留言板 -->
@@ -200,7 +205,8 @@
         <span class="live-dot"></span>
         <strong id="watch-room-title" style="color:#fff; font-size:0.9rem;">正在连接直播间...</strong>
       </div>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:6px;">
+        <button id="watch-toggle-pad-btn" class="secondary" style="padding:5px 10px; font-size:0.78rem;">🎮 手柄</button>
         <button id="watch-copy-link-btn" class="secondary" style="padding:5px 11px; font-size:0.8rem;">🔗 分享</button>
         <button id="watch-leave-btn" class="danger" style="padding:5px 11px; font-size:0.8rem;">✕ 退出</button>
       </div>
@@ -209,7 +215,7 @@
       <div id="coop-status-banner" class="coop-banner">🎮 远程同乐已就绪：可直接参与联机操作</div>
       <video id="remote-game-video" autoplay playsinline controls></video>
     </div>
-    <div id="coop-mobile-gamepad" class="mobile-gamepad active">
+    <div id="coop-mobile-gamepad" class="mobile-gamepad">
       <div class="pad-left">
         <button type="button" class="v-btn d-up" data-key="ArrowUp" data-code="ArrowUp" data-keycode="38">▲</button>
         <button type="button" class="v-btn d-left" data-key="ArrowLeft" data-code="ArrowLeft" data-keycode="37">◀</button>
@@ -228,16 +234,15 @@
     <div id="cam-pip-label" class="cam-pip-label">📷 LIVE CAM</div>
   </div>
 
-  <!-- 4 个独立功能模块按顺序挂载 -->
-  <script src="./js/cosmos-bg.js"></script>
+  <!-- 独立功能模块 -->
   <script src="./js/i18n-assets.js"></script>
   <script src="./js/cloud-data.js"></script>
   <script src="./js/live-coop.js"></script>
 
-  <!-- 轻量总控脚本（仅负责页面切换与游戏舞台启停） -->
+  <!-- 轻量总控脚本 -->
   <script>
     (function () {
-      const { uiI18n, gameConfigs, renderAvatarHtml, refreshCatalogMarquee } = window.ArcadeAssets;
+      const { uiI18n, gameConfigs, renderAvatarHtml } = window.ArcadeAssets;
       let currentSelectedGame = 'td';
       let currentLang = localStorage.getItem('arcade_lang') || 'zh';
       let cloudSyncInterval = null;
@@ -249,20 +254,6 @@
       const fsRestoreBarBtn = document.getElementById('fs-restore-bar-btn');
       const mobileGamepad = document.getElementById('mobile-gamepad');
 
-      function selectGameInLobby(gameKey) {
-        const cfg = gameConfigs[gameKey];
-        if (!cfg) return;
-        currentSelectedGame = gameKey;
-        const langData = cfg[currentLang] || cfg.zh;
-        document.querySelectorAll('#game-catalog-list .menu-item').forEach(el => {
-          el.classList.toggle('active', el.dataset.game === gameKey);
-        });
-        document.getElementById('preview-title').textContent = langData.logo;
-        document.getElementById('preview-subtitle').textContent = langData.sub;
-        document.getElementById('controls-hint').textContent = langData.hint;
-        document.getElementById('fs-game-title').textContent = langData.logo;
-      }
-
       function applyLanguage(lang) {
         currentLang = lang;
         localStorage.setItem('arcade_lang', lang);
@@ -271,22 +262,23 @@
 
         document.querySelectorAll('[data-i18n]').forEach(el => {
           const key = el.dataset.i18n;
-          if (!dict[key]) return;
-          if (el.dataset.rawText) delete el.dataset.rawText;
-          el.textContent = dict[key];
+          if (dict[key]) el.textContent = dict[key];
         });
 
         document.getElementById('lang-toggle-btn').textContent = dict.toggle_label;
         document.getElementById('comment-input').placeholder =
           lang === 'zh' ? '写下你的攻略或感想...' : '攻略や感想を投稿...';
 
+        const cfg = gameConfigs[currentSelectedGame];
+        if (cfg) {
+          document.getElementById('fs-game-title').textContent = (cfg[lang] || cfg.zh).logo;
+        }
+
         window.ArcadeCloud.switchAuthTab('login');
         window.ArcadeCloud.updateAuthUI();
-        selectGameInLobby(currentSelectedGame);
         window.ArcadeCloud.loadLeaderboard();
         window.ArcadeCloud.loadComments();
         window.ArcadeLive.loadLiveRooms();
-        refreshCatalogMarquee();
       }
 
       document.getElementById('lang-toggle-btn').addEventListener('click', () => {
@@ -302,9 +294,44 @@
         });
       });
 
-      document.querySelectorAll('#game-catalog-list .menu-item').forEach(item => {
-        item.addEventListener('click', function () { selectGameInLobby(this.dataset.game); });
+      // 鼠标移入游戏图片卡片 -> 动态播放真实游戏画面；移开 -> 立即释放内存
+      document.querySelectorAll('.game-tile').forEach(tile => {
+        let hoverTimer = null;
+        const liveLayer = tile.querySelector('.game-tile-live');
+        const src = liveLayer.dataset.previewSrc;
+
+        tile.addEventListener('mouseenter', () => {
+          currentSelectedGame = tile.dataset.game;
+          hoverTimer = setTimeout(() => {
+            tile.classList.add('is-previewing');
+            if (!liveLayer.querySelector('iframe')) {
+              const ifr = document.createElement('iframe');
+              ifr.src = src;
+              ifr.muted = true;
+              liveLayer.appendChild(ifr);
+            }
+          }, 160);
+        });
+
+        tile.addEventListener('mouseleave', () => {
+          clearTimeout(hoverTimer);
+          tile.classList.remove('is-previewing');
+          liveLayer.innerHTML = '';
+        });
+
+        tile.addEventListener('click', () => {
+          window.startGameByKey(tile.dataset.game, false);
+        });
       });
+
+      window.startGameByKey = function (gameKey, autoGoLive) {
+        currentSelectedGame = gameKey;
+        const cfg = gameConfigs[gameKey];
+        if (cfg) {
+          document.getElementById('fs-game-title').textContent = (cfg[currentLang] || cfg.zh).logo;
+        }
+        launchGame(autoGoLive);
+      };
 
       function enableImmersiveFallback(enable) {
         isImmersiveMode = enable;
@@ -364,15 +391,13 @@
         fsFrame.src = 'about:blank';
       }
 
-      document.getElementById('preview-center-start-btn').addEventListener('click', () => launchGame(false));
-      document.getElementById('preview-live-start-btn').addEventListener('click', () => launchGame(true));
       document.getElementById('fs-close-btn').addEventListener('click', closeGame);
       document.getElementById('fs-reload-btn').addEventListener('click', () => {
         const s = fsFrame.src;
         if (s && s !== 'about:blank') { fsFrame.src = 'about:blank'; setTimeout(() => { fsFrame.src = s; }, 50); }
       });
 
-      // 虚拟手柄事件转发
+      // 主播端虚拟手柄事件转发
       mobileGamepad.querySelectorAll('.v-btn').forEach(btn => {
         const send = (type) => {
           try {
