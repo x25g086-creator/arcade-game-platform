@@ -1,7 +1,15 @@
 // js/cloud-data.js
 window.ArcadeCloud = (function () {
-  const SUPABASE_URL = 'https://tijekdtlvaukoftmwmip.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_gSiLVFW65_xnHw_u1Hv-TQ_1tF-orL0';
+  const isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+
+  const SUPABASE_URL = isLocal
+    ? 'http://127.0.0.1:54321'
+    : 'https://tijekdtlvaukoftmwmip.supabase.co';
+
+  const SUPABASE_ANON_KEY = isLocal
+    ? 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH'
+    : 'sb_publishable_gSiLVFW65_xnHw_u1Hv-TQ_1tF-orL0';
+
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   let currentUser = null;
