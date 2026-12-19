@@ -168,7 +168,9 @@
     const user = sessionData?.session?.user;
     if (!user) return alert('请先登录后再发言！');
 
-    const username = document.getElementById('open-profile-btn')?.childNodes[0]?.textContent?.trim() || 'Player';
+    const username = window.getDisplayName(window.currentUserProfile || {
+      username: window.ArcadeCloud?.getUsername?.()
+    });
     const { error } = await sb.from('lobby_chat_messages').insert({
       user_id: user.id,
       username,
@@ -239,7 +241,9 @@
     const user = sessionData?.session?.user;
     if (!user) return alert('请先登录后再提交！');
 
-    const username = document.getElementById('open-profile-btn')?.childNodes[0]?.textContent?.trim() || 'Player';
+    const username = window.getDisplayName(window.currentUserProfile || {
+      username: window.ArcadeCloud?.getUsername?.()
+    });
     const { error } = await sb.from('feedback_comments').insert({
       user_id: user.id,
       username,

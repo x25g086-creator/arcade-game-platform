@@ -34,7 +34,8 @@
       </div>
     `;
 
-    saveArea.parentNode.insertBefore(box, saveArea.nextSibling);
+    // 放进 #profile-save-area 内部，这样在「账号登录」界面会自动隐藏
+    saveArea.appendChild(box);
 
     document.getElementById('nickname-save-btn').onclick = saveNickname;
     refreshNicknameInfo();
@@ -95,9 +96,13 @@
       window.currentUserProfile.nickname_updated_at = new Date().toISOString();
     }
 
-    const profileBtn = document.getElementById('open-profile-btn');
-    if (profileBtn && profileBtn.childNodes[0]) {
-      profileBtn.childNodes[0].textContent = data + ' ';
+    if (window.ArcadeCloud && window.ArcadeCloud.updateAuthUI) {
+      window.ArcadeCloud.updateAuthUI();
+    } else {
+      const profileBtn = document.getElementById('open-profile-btn');
+      if (profileBtn && profileBtn.childNodes[0]) {
+        profileBtn.childNodes[0].textContent = data + ' ';
+      }
     }
 
     if (hint) {

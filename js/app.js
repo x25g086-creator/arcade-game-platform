@@ -1,3 +1,37 @@
+/**
+ * 统一获取玩家显示名（全局 Helper）
+ * 优先级：nickname（昵称） > username（账号名） > 邮箱前缀 > 'Player'
+ */
+function getDisplayName(profile, fallback = 'Player') {
+  if (!profile) return fallback;
+
+  // 如果传入的是字符串（旧代码兼容），直接去空格返回
+  if (typeof profile === 'string') {
+    const str = profile.trim();
+    return str || fallback;
+  }
+
+  // 1. 优先使用自定义昵称
+  if (profile.nickname && profile.nickname.trim()) {
+    return profile.nickname.trim();
+  }
+
+  // 2. 其次使用账号名 / 用户名
+  if (profile.username && profile.username.trim()) {
+    return profile.username.trim();
+  }
+
+  // 3. 再次尝试从邮箱提取 @ 前缀（避开自动生成的伪造后缀也可以在这里处理）
+  if (profile.email && profile.email.includes('@')) {
+    return profile.email.split('@')[0].trim() || fallback;
+  }
+
+  return fallback;
+}
+
+// 挂载到 window，确保多个 js 文件之间也能直接调用
+window.getDisplayName = getDisplayName;
+
 (function () {
   const { uiI18n, gameConfigs, renderAvatarHtml } = window.ArcadeAssets;
   let currentSelectedGame = 'td';

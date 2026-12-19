@@ -22,6 +22,19 @@ window.ArcadeCloud = (function () {
 
   const { svgCrests, renderAvatarHtml, renderRankCrest } = window.ArcadeAssets;
 
+  function getSafeDisplayName(profile, fallback) {
+    if (window.getDisplayName) {
+      return window.getDisplayName(profile, fallback || currentUsername || 'Player');
+    }
+    if (profile && typeof profile === 'object') {
+      return (profile.nickname && profile.nickname.trim())
+        || (profile.username && profile.username.trim())
+        || fallback
+        || 'Player';
+    }
+    return fallback || currentUsername || 'Player';
+  }
+
   function usernameToEmail(rawName) {
     const clean = rawName.trim();
     const hex = Array.from(new TextEncoder().encode(clean))
@@ -129,23 +142,24 @@ window.ArcadeCloud = (function () {
       lastSyncedSnapshot = snap;
       const syncBadge = document.getElementById('fs-sync-badge');
       if (syncBadge) {
+        const displayName = getSafeDisplayName(window.currentUserProfile || { username: currentUsername });
         syncBadge.innerHTML = getLang() === 'zh'
-          ? `☁️ 已同步 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`
-          : `☁️ 同期済 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`;
+          ? `☁️ 已同步 (${renderAvatarHtml(currentAvatar)} ${displayName})`
+          : `☁️ 同期済 (${renderAvatarHtml(currentAvatar)} ${displayName})`;
       }
     }
   }
 
   async function loadLeaderboard() {
     const listEl = document.getElementById('leaderboard-list');
-    const { data, error } = await sb.from('arcade_leaderboard').select('username, avatar, best_wave');
+    const { data, error } = await sb.from('arcade_leaderboard').select('username, nickname, avatar, best_wave');
     if (error || !data || data.length === 0) {
       listEl.innerHTML = `<li class="rank-item"><span>${getLang() === 'zh' ? '暂无记录' : '記録なし'}</span></li>`;
       return;
     }
     listEl.innerHTML = data.map((row, idx) => `
       <li class="rank-item ${idx === 0 ? 'top-1' : ''}">
-        <span class="player-cell">${renderRankCrest(idx)}${renderAvatarHtml(row.avatar)}${row.username}</span>
+        <span class="player-cell">${renderRankCrest(idx)}${renderAvatarHtml(row.avatar)}${getSafeDisplayName(row, row.username)}</span>
         <strong>WAVE ${row.best_wave}</strong>
       </li>
     `).join('');
@@ -173,10 +187,11 @@ window.ArcadeCloud = (function () {
         ? `<button type="button" onclick="window.ArcadeCloud.deleteComment(${item.id})" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:0.74rem;">✕</button>`
         : '';
       const safeText = item.content.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const displayName = getSafeDisplayName(item, item.username);
       return `
         <li class="comment-item">
           <div class="comment-meta">
-            <span style="display:inline-flex; align-items:center;"><strong style="color:#e2e8f0; display:inline-flex; align-items:center;">${renderAvatarHtml(item.avatar)}${item.username}</strong>${waveTag}</span>
+            <span style="display:inline-flex; align-items:center;"><strong style="color:#e2e8f0; display:inline-flex; align-items:center;">${renderAvatarHtml(item.avatar)}${displayName}</strong>${waveTag}</span>
             <span>${timeLabel} ${delBtn}</span>
           </div>
           <div style="color:#cbd5e1; line-height:1.45; word-break:break-word;">${safeText}</div>
@@ -224,10 +239,11 @@ window.ArcadeCloud = (function () {
     if (currentUser) {
       guestArea.classList.add('hidden');
       loggedArea.classList.remove('hidden');
-      openProfileBtn.innerHTML = `${renderAvatarHtml(currentAvatar)}${currentUsername}`;
+      const displayName = getSafeDisplayName(window.currentUserProfile || { username: currentUsername });
+      openProfileBtn.innerHTML = `${renderAvatarHtml(currentAvatar)}${displayName}`;
       fsSyncBadge.innerHTML = getLang() === 'zh'
-        ? `☁️ 已同步 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`
-        : `☁️ 同期済 (${renderAvatarHtml(currentAvatar)} ${currentUsername})`;
+        ? `☁️ 已同步 (${renderAvatarHtml(currentAvatar)} ${displayName})`
+        : `☁️ 同期済 (${renderAvatarHtml(currentAvatar)} ${displayName})`;
     } else {
       guestArea.classList.remove('hidden');
       loggedArea.classList.add('hidden');
@@ -236,14 +252,30 @@ window.ArcadeCloud = (function () {
   }
 
   function switchAuthTab(mode) {
-    authMode = mode;
-    document.getElementById('auth-msg').textContent = '';
-    document.getElementById('tab-login').classList.toggle('active', mode === 'login');
-    document.getElementById('tab-register').classList.toggle('active', mode === 'register');
-    document.getElementById('auth-submit-btn').textContent = mode === 'login'
-      ? (getLang() === 'zh' ? '▶ 登录' : '▶ ログイン')
-      : (getLang() === 'zh' ? '▶ 注册并登录' : '▶ 新規登録');
-  }
+      authMode = mode;
+      document.getElementById('auth-msg').textContent = '';
+      document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+      document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+      document.getElementById('auth-submit-btn').textContent = mode === 'login'
+        ? (getLang() === 'zh' ? '▶ 登录' : '▶ ログイン')
+        : (getLang() === 'zh' ? '▶ 注册并登录' : '▶ 新規登録');
+
+      // 登录页隐藏「一键生成随机账号」，仅在注册页显示
+      const quickGen = document.getElementById('quick-gen-section');
+      if (quickGen) {
+        quickGen.classList.toggle('hidden', mode !== 'register');
+      }
+      const quickRes = document.getElementById('quick-gen-result');
+      if (quickRes && mode !== 'register') {
+        quickRes.classList.add('hidden');
+      }
+
+      // 联动隐藏/显示「显示昵称」栏（如果是 js/nickname.js 动态插入的）
+      const nickSection = document.getElementById('nickname-section') || document.querySelector('#auth-modal-backdrop .nickname-box');
+      if (nickSection) {
+        nickSection.classList.toggle('hidden', mode === 'login');
+      }
+    }
 
   function bindEvents() {
     document.querySelectorAll('#avatar-picker .avatar-opt').forEach(btn => {
@@ -282,8 +314,8 @@ window.ArcadeCloud = (function () {
       document.getElementById('quick-gen-result').classList.add('hidden');
       document.getElementById('auth-tabs-bar').classList.remove('hidden');
       document.getElementById('auth-form').classList.remove('hidden');
-      document.getElementById('quick-gen-section').classList.remove('hidden');
       document.getElementById('profile-save-area').classList.add('hidden');
+      switchAuthTab(authMode); // 自动按「登录/注册」决定是否显示一键生成和昵称栏
       syncPicker();
       backdrop.classList.remove('hidden');
     });

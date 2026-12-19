@@ -25,9 +25,19 @@
   }
 
   function getMyDisplayName() {
+    // 1. 优先使用全局 getDisplayName 工具函数（显示昵称）
+    if (window.getDisplayName && window.currentUserProfile) {
+      return window.getDisplayName(window.currentUserProfile);
+    }
+    // 2. 兜底使用 ArcadeCloud 缓存的用户名
+    if (window.ArcadeCloud && window.ArcadeCloud.getUsername) {
+      const u = window.ArcadeCloud.getUsername();
+      if (u) return u;
+    }
+    // 3. 最后兜底读取按钮文本
     const btn = document.getElementById('open-profile-btn');
-    if (btn && btn.childNodes[0]) {
-      const t = btn.childNodes[0].textContent.trim();
+    if (btn) {
+      const t = btn.textContent.replace(/管理员|版主|VIP/g, '').trim();
       if (t) return t;
     }
     return 'Player';

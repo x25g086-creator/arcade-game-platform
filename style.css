@@ -557,4 +557,24 @@ label { display: block; margin-bottom: 6px; font-size: 0.82rem; color: #cbd5e1; 
   font-size: 0.8rem;
 }
 
+/* ===== 排行榜防换行优化 ===== */
+.rank-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
 
+.rank-item .rank-name,
+.rank-item span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 右侧 WAVE 分数永不换行 */
+.rank-item > *:last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

@@ -1,5 +1,5 @@
 (function () {
-  let profileMap = {}; // username / decoded -> profile
+  let profileMap = {}; // username / decoded / nickname -> profile
   let playTimer = null;
   let activeGame = null;
 
@@ -12,6 +12,16 @@
     } catch {
       return raw;
     }
+  }
+
+  function getSafeDisplayName(profile) {
+    if (!profile) return 'Player';
+    if (window.getDisplayName) {
+      return window.getDisplayName(profile);
+    }
+    return (profile.nickname && profile.nickname.trim())
+      || decodeUsername(profile.username)
+      || 'Player';
   }
 
   function formatDuration(totalSec) {
@@ -50,7 +60,7 @@
 
     const { data, error } = await sb
       .from('profiles')
-      .select('id, username, role, level, exp');
+      .select('id, username, nickname, role, level, exp');
 
     if (error || !data) return;
 
@@ -59,6 +69,9 @@
       const decoded = decodeUsername(p.username);
       nextMap[p.username] = p;
       nextMap[decoded] = p;
+      if (p.nickname && p.nickname.trim()) {
+        nextMap[p.nickname.trim()] = p;
+      }
     });
     profileMap = nextMap;
 
@@ -66,7 +79,13 @@
     const user = sessionData && sessionData.session && sessionData.session.user;
     if (user) {
       const me = data.find(p => p.id === user.id) || null;
-      if (me) window.currentUserProfile = me;
+      if (me) {
+        window.currentUserProfile = me;
+        // 拿到最新昵称后，立刻刷新一次顶部栏按钮文字
+        if (window.ArcadeCloud && window.ArcadeCloud.updateAuthUI) {
+          window.ArcadeCloud.updateAuthUI();
+        }
+      }
     }
   }
 
@@ -80,7 +99,7 @@
     btn.insertAdjacentHTML('beforeend', getBadgeHtml(profile));
   }
 
-  // 点击玩家名字弹出详情卡片（总时长 + 各游戏分类时长）
+  // 点击玩家名字弹出详情卡片（昵称 + 账号 + 总时长 + 各游戏分类时长）
   async function openPlayerCard(profile) {
     const sb = window.ArcadeCloud && window.ArcadeCloud.sb;
     if (!sb || !profile) return;
@@ -104,7 +123,8 @@
       modal.onclick = e => { if (e.target === modal) modal.classList.add('hidden'); };
     }
 
-    const displayName = decodeUsername(profile.username);
+    const displayName = getSafeDisplayName(profile);
+    const rawAccount = decodeUsername(profile.username);
     modal.querySelector('#pi-title').innerHTML = `${displayName} ${getBadgeHtml(profile)}`;
     modal.querySelector('#pi-body').innerHTML = '加载游戏时长中...';
     modal.classList.remove('hidden');
@@ -118,6 +138,7 @@
     const totalSec = profile.exp || 0;
     let html = `
       <div style="padding:10px 12px; background:#0b0c12; border-radius:10px; margin-bottom:12px;">
+        <div style="color:#94a3b8; font-size:0.8rem;">账号：<strong>${rawAccount}</strong></div>
         <div>总时长等级：<strong style="color:#38bdf8;">Lv.${profile.level || 1}</strong></div>
         <div>平台总游戏时长：<strong>${formatDuration(totalSec)}</strong></div>
       </div>
