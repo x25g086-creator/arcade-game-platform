@@ -578,3 +578,99 @@ label { display: block; margin-bottom: 6px; font-size: 0.82rem; color: #cbd5e1; 
   flex-shrink: 0;
   white-space: nowrap;
 }
+
+/* ===== CrazyGames 风格：电脑端紧凑网格 + 悬停放大预览 ===== */
+@media (min-width: 768px) {
+  /* 1. 推荐位容器改为多列紧凑横排（不再占满整屏） */
+  #featured-game-slot {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
+    gap: 14px !important;
+    margin-bottom: 14px !important;
+  }
+
+  /* 限制推荐位卡片高度与比例 */
+  #featured-game-slot > *,
+  #featured-game-slot .featured-tile,
+  #featured-game-slot .game-tile {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 195px !important;
+    min-height: 0 !important;
+    max-height: 195px !important;
+    margin-bottom: 0 !important;
+    aspect-ratio: 16 / 9 !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    position: relative !important;
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.2s ease,
+                border-color 0.2s ease !important;
+  }
+
+  /* 2. 下方其余游戏网格：CrazyGames 式多列紧凑小卡片 */
+  #game-showcase-grid,
+  .game-mini-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important;
+    gap: 12px !important;
+    margin-bottom: 16px !important;
+  }
+
+  #game-showcase-grid > *,
+  .game-mini-tile {
+    width: 100% !important;
+    height: auto !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+    position: relative !important;
+    cursor: pointer !important;
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.2s ease,
+                border-color 0.2s ease !important;
+  }
+
+  /* 封面图/视频铺满卡片 */
+  #featured-game-slot img,
+  #featured-game-slot video,
+  #game-showcase-grid img,
+  #game-showcase-grid video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+    transition: transform 0.28s ease !important;
+  }
+
+  /* 3. 鼠标悬停（Hover）：卡片浮起放大 + 紫蓝光边 */
+  #featured-game-slot > *:hover,
+  #featured-game-slot .featured-tile:hover,
+  #game-showcase-grid > *:hover,
+  .game-mini-tile:hover {
+    transform: translateY(-3px) scale(1.04) !important;
+    z-index: 20 !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(124, 58, 237, 0.85) !important;
+    border-color: rgba(167, 139, 250, 0.95) !important;
+  }
+
+  #featured-game-slot > *:hover img,
+  #game-showcase-grid > *:hover img {
+    transform: scale(1.06) !important;
+  }
+
+  /* 缩小推荐角标与 LIVE 按钮，减少画面遮挡 */
+  #featured-game-slot .featured-badge {
+    font-size: 0.66rem !important;
+    padding: 2px 7px !important;
+    top: 8px !important;
+    left: 8px !important;
+  }
+
+  #featured-game-slot .game-tile-overlay {
+    padding: 18px 10px 8px !important;
+  }
+
+  #featured-game-slot .game-tile-name {
+    font-size: 0.9rem !important;
+  }
+}

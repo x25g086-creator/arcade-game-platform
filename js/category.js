@@ -40,11 +40,11 @@
       if (!featuredGames.length) featuredGames = allGames.slice(0, 1);
       otherGames = [];
     } else if (currentCategory === 'all') {
-      // 全部栏：所有游戏只显示静态封面图 + 文字（不放视频）
+      // 全部栏：所有游戏都使用带动态视频预览的卡片（紧凑网格由 style.css 控制）
       featuredGames = [];
       otherGames = allGames;
     } else {
-      // 其余分类栏：1 个动态推荐位 + 其余小图封面
+      // 其余分类栏：1 个动态推荐位 + 其余动态小图卡片
       const filtered = allGames.filter(g => g.category === currentCategory);
       if (!filtered.length) {
         featuredSlot.innerHTML = '';
@@ -56,7 +56,7 @@
       otherGames = filtered.filter(g => !featuredKeys.has(g.game_key));
     }
 
-    // 渲染动态视频推荐位
+    // 渲染顶部推荐位（带 🔥 推荐 角标）
     featuredSlot.innerHTML = featuredGames.map(fg => {
       const fTitle = lang === 'ja' ? fg.title_ja : fg.title_zh;
       const hasVideo = Boolean(fg.preview_video_url);
@@ -79,20 +79,29 @@
       `;
     }).join('');
 
-    // 渲染静态小图封面网格
+    // 渲染「全部」及网格卡片：也带上 <video class="game-preview"> 支持悬停动态预览
     miniGrid.innerHTML = otherGames.map(g => {
       const title = lang === 'ja' ? g.title_ja : g.title_zh;
+      const hasVideo = Boolean(g.preview_video_url);
       return `
-        <div class="game-mini-tile" data-game="${g.game_key}">
-          <div class="game-mini-media">
-            <img src="${g.cover_url}" alt="${title}" loading="lazy" />
+        <div class="game-tile game-mini-tile" data-game="${g.game_key}">
+          <div class="game-card-media game-mini-media">
+            <img class="game-cover" src="${g.cover_url}" alt="${title}" loading="lazy" />
+            ${hasVideo ? `
+              <video class="game-preview" muted loop playsinline preload="none">
+                <source src="${g.preview_video_url}" type="video/mp4" />
+              </video>
+            ` : ''}
           </div>
-          <div class="game-mini-title">${title}</div>
+          <div class="game-tile-overlay">
+            <span class="game-tile-name">${title}</span>
+            <button type="button" class="tile-live-btn" onclick="event.stopPropagation(); window.startGameByKey('${g.game_key}', true);">📡 LIVE</button>
+          </div>
         </div>
       `;
     }).join('');
 
-    // 绑定点击启动事件（支持多个推荐位）
+    // 绑定点击启动事件
     featuredSlot.querySelectorAll('.featured-tile').forEach(tile => {
       tile.addEventListener('click', () => {
         window.startGameByKey(tile.dataset.game, false);
@@ -104,8 +113,8 @@
       });
     });
 
-    // 重新初始化动态视频预览（仅针对推荐位生效）
-    if (featuredGames.length && typeof window.initGamePreviews === 'function') {
+    // 重新初始化动态视频预览（现在「推荐」和「全部」都会生效）
+    if ((featuredGames.length || otherGames.length) && typeof window.initGamePreviews === 'function') {
       window.initGamePreviews();
     }
   }
