@@ -132,6 +132,7 @@ window.getDisplayName = getDisplayName;
 
     overlay.style.display = 'flex';
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('playing-game'); // 进入游戏时自动隐藏语音房悬浮按钮
     fsFrame.src = cfg.src;
     fsFrame.onload = () => {
       try { fsFrame.contentWindow.focus(); } catch (e) {}
@@ -156,6 +157,7 @@ window.getDisplayName = getDisplayName;
     mobileGamepad.classList.remove('active');
     overlay.style.display = 'none';
     document.body.style.overflow = '';
+    document.body.classList.remove('playing-game'); // 退出游戏时恢复显示语音房悬浮按钮
     fsFrame.src = 'about:blank';
   }
 

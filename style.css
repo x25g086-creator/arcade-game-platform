@@ -674,3 +674,9 @@ label { display: block; margin-bottom: 6px; font-size: 0.82rem; color: #cbd5e1; 
     font-size: 0.9rem !important;
   }
 }
+
+/* 游戏进行中自动隐藏语音房悬浮图标与面板（不中断语音连接） */
+body.playing-game #vr-fab,
+body.playing-game #vr-panel {
+  display: none !important;
+}
