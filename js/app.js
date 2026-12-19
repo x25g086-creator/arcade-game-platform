@@ -1,184 +1,172 @@
-let currentUser = null;
+(function () {
+  const { uiI18n, gameConfigs, renderAvatarHtml } = window.ArcadeAssets;
+  let currentSelectedGame = 'td';
+  let currentLang = localStorage.getItem('arcade_lang') || 'zh';
+  let cloudSyncInterval = null;
+  let isImmersiveMode = false;
 
-const lobbyView = document.getElementById('view-lobby');
-const profileView = document.getElementById('view-profile');
-const aboutView = document.getElementById('view-about');
-const authView = document.getElementById('auth-view');
-const navBtns = document.querySelectorAll('.nav-btn[data-view]');
-const authMessage = document.getElementById('auth-message');
+  const fsFrame = document.getElementById('fs-game-frame');
+  const overlay = document.getElementById('fullscreen-game-overlay');
+  const fsTopBar = document.getElementById('fs-top-bar');
+  const fsRestoreBarBtn = document.getElementById('fs-restore-bar-btn');
+  const mobileGamepad = document.getElementById('mobile-gamepad');
 
-// 1. 独立视图切换（大厅 / 独立登录页 / 个人中心 / 系统概要）
-function switchView(viewName) {
-  lobbyView.classList.toggle('hidden', viewName !== 'lobby');
-  profileView.classList.toggle('hidden', viewName !== 'profile');
-  aboutView.classList.toggle('hidden', viewName !== 'about');
-  authView.classList.toggle('hidden', viewName !== 'auth');
+  function applyLanguage(lang) {
+    currentLang = lang;
+    localStorage.setItem('arcade_lang', lang);
+    const dict = uiI18n[lang] || uiI18n.zh;
+    document.documentElement.lang = lang;
 
-  navBtns.forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.view === viewName);
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n;
+      if (dict[key]) el.textContent = dict[key];
+    });
+
+    document.getElementById('lang-toggle-btn').textContent = dict.toggle_label;
+    document.getElementById('comment-input').placeholder =
+      lang === 'zh' ? '写下你的攻略或感想...' : '攻略や感想を投稿...';
+
+    const cfg = gameConfigs[currentSelectedGame];
+    if (cfg) {
+      document.getElementById('fs-game-title').textContent = (cfg[lang] || cfg.zh).logo;
+    }
+
+    window.ArcadeCloud.switchAuthTab('login');
+    window.ArcadeCloud.updateAuthUI();
+    window.ArcadeCloud.loadLeaderboard();
+    window.ArcadeCloud.loadComments();
+    window.ArcadeLive.loadLiveRooms();
+  }
+
+  document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+    applyLanguage(currentLang === 'ja' ? 'zh' : 'ja');
   });
 
-  if (viewName === 'profile') refreshProfileStats();
-}
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+      const view = this.dataset.view;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === this));
+      document.getElementById('view-lobby').classList.toggle('hidden', view !== 'lobby');
+      document.getElementById('view-about').classList.toggle('hidden', view === 'lobby');
+    });
+  });
 
-navBtns.forEach(btn => {
-  btn.addEventListener('click', () => switchView(btn.dataset.view));
-});
+  // 点击游戏卡片启动游戏（动态预览已分离至 js/preview.js）
+  document.querySelectorAll('.game-tile').forEach(tile => {
+    tile.addEventListener('click', () => {
+      window.startGameByKey(tile.dataset.game, false);
+    });
+  });
 
-// 2. 登录 / 注册页面切换与 Supabase 认证
-document.getElementById('auth-toggle-btn').addEventListener('click', () => {
-  authMessage.textContent = '';
-  switchView('auth');
-});
+  window.startGameByKey = function (gameKey, autoGoLive) {
+    currentSelectedGame = gameKey;
+    const cfg = gameConfigs[gameKey];
+    if (cfg) {
+      document.getElementById('fs-game-title').textContent = (cfg[currentLang] || cfg.zh).logo;
+    }
+    launchGame(autoGoLive);
+  };
 
-document.getElementById('close-auth-btn').addEventListener('click', () => {
-  switchView('lobby');
-});
-
-document.getElementById('login-submit').addEventListener('click', async () => {
-  const email = document.getElementById('email-input').value.trim();
-  const password = document.getElementById('password-input').value;
-  if (!email || !password) {
-    authMessage.textContent = 'メールアドレスとパスワードを入力してください。';
-    return;
+  function enableImmersiveFallback(enable) {
+    isImmersiveMode = enable;
+    fsTopBar.classList.toggle('hidden', enable);
+    fsRestoreBarBtn.classList.toggle('hidden', !enable);
+    if (enable && screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock('landscape').catch(() => {});
+    }
   }
-  authMessage.textContent = 'ログイン中...';
-  const { error } = await window.sbClient.auth.signInWithPassword({ email, password });
-  if (error) {
-    authMessage.textContent = 'ログイン失敗: ' + error.message;
-  } else {
-    switchView('lobby');
-    checkSession();
-  }
-});
 
-document.getElementById('signup-submit').addEventListener('click', async () => {
-  const email = document.getElementById('email-input').value.trim();
-  const password = document.getElementById('password-input').value;
-  if (!email || password.length < 6) {
-    authMessage.textContent = '有効なメールアドレスと6文字以上のパスワードを入力してください。';
-    return;
-  }
-  authMessage.textContent = '新規登録中...';
-  const { error } = await window.sbClient.auth.signUp({ email, password });
-  if (error) {
-    authMessage.textContent = '登録失敗: ' + error.message;
-  } else {
-    authMessage.textContent = '登録完了！そのまま「ログイン」を押してください。';
-  }
-});
-
-document.getElementById('logout-btn').addEventListener('click', async () => {
-  await window.sbClient.auth.signOut();
-  checkSession();
-});
-
-async function checkSession() {
-  const { data: { session } } = await window.sbClient.auth.getSession();
-  currentUser = session ? session.user : null;
-
-  const greeting = document.getElementById('user-greeting');
-  const authBtn = document.getElementById('auth-toggle-btn');
-  const logoutBtn = document.getElementById('logout-btn');
-
-  if (currentUser) {
-    greeting.textContent = `ようこそ、${currentUser.email.split('@')[0]} さん`;
-    authBtn.classList.add('hidden');
-    logoutBtn.classList.remove('hidden');
-  } else {
-    greeting.textContent = 'ゲストモード';
-    authBtn.classList.remove('hidden');
-    logoutBtn.classList.add('hidden');
-  }
-  loadLeaderboard();
-}
-
-// 3. 俄罗斯方块控制与分数提交
-document.getElementById('start-game-btn').addEventListener('click', () => {
-  document.getElementById('score-val').textContent = '0';
-  window.ArcadeGames.tetris.start({
-    onScoreUpdate(score) {
-      document.getElementById('score-val').textContent = score;
-    },
-    async onGameOver(finalScore) {
-      alert(`ゲームオーバー！最終スコア: ${finalScore}`);
-      if (currentUser && finalScore > 0) {
-        await window.sbClient.from('tetris_scores').insert({
-          user_id: currentUser.id,
-          username: currentUser.email.split('@')[0],
-          score: finalScore
-        });
-        loadLeaderboard();
-      }
+  document.getElementById('fs-native-btn').addEventListener('click', () => {
+    const reqFs = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
+    if (reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) {
+      reqFs.call(overlay).catch(() => enableImmersiveFallback(true));
+    } else if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document).catch(() => {});
+      enableImmersiveFallback(false);
+    } else {
+      enableImmersiveFallback(!isImmersiveMode);
     }
   });
-});
+  fsRestoreBarBtn.addEventListener('click', () => enableImmersiveFallback(false));
 
-document.getElementById('fullscreen-btn').addEventListener('click', () => {
-  const stage = document.querySelector('.game-stage');
-  if (!document.fullscreenElement) stage.requestFullscreen().catch(() => {});
-  else document.exitFullscreen();
-});
+  async function launchGame(autoGoLive = false) {
+    const cfg = gameConfigs[currentSelectedGame];
+    if (!cfg) return;
+    if (window.ArcadeCloud.getUser()) await window.ArcadeCloud.pullCloudSave();
+    mobileGamepad.classList.toggle('active', currentSelectedGame === 'mario');
+    enableImmersiveFallback(false);
 
-// 4. 全服排行榜与个人战绩
-async function loadLeaderboard() {
-  const listEl = document.getElementById('leaderboard-list');
-  listEl.innerHTML = '<li class="rank-item"><span>読み込み中...</span></li>';
+    overlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    fsFrame.src = cfg.src;
+    fsFrame.onload = () => {
+      try { fsFrame.contentWindow.focus(); } catch (e) {}
+      if (autoGoLive) setTimeout(() => window.ArcadeLive.toggleBroadcast(), 600);
+    };
 
-  const { data, error } = await window.sbClient
-    .from('tetris_scores')
-    .select('username, score')
-    .order('score', { ascending: false })
-    .limit(10);
-
-  if (error || !data || data.length === 0) {
-    listEl.innerHTML = '<li class="rank-item"><span>まだ記録がありません</span></li>';
-    return;
+    if (cloudSyncInterval) clearInterval(cloudSyncInterval);
+    cloudSyncInterval = setInterval(() => {
+      if (window.ArcadeCloud.getUser()) window.ArcadeCloud.pushCloudSave(false);
+    }, 5000);
   }
 
-  listEl.innerHTML = data.map((row, idx) => {
-    const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-    return `
-      <li class="rank-item">
-        <span>${medal} ${row.username}</span>
-        <strong>${row.score}</strong>
-      </li>
-    `;
-  }).join('');
-
-  if (currentUser) {
-    const myName = currentUser.email.split('@')[0];
-    const myScores = data.filter(d => d.username === myName).map(d => d.score);
-    document.getElementById('best-val').textContent = myScores.length ? Math.max(...myScores) : 0;
-  }
-}
-
-document.getElementById('refresh-lb-btn').addEventListener('click', loadLeaderboard);
-
-async function refreshProfileStats() {
-  const guestBox = document.getElementById('profile-guest-notice');
-  const detailBox = document.getElementById('profile-details');
-
-  if (!currentUser) {
-    guestBox.classList.remove('hidden');
-    detailBox.classList.add('hidden');
-    return;
+  async function closeGame() {
+    await window.ArcadeLive.stopBroadcast();
+    enableImmersiveFallback(false);
+    if (window.ArcadeCloud.getUser()) {
+      await window.ArcadeCloud.pushCloudSave(true);
+      window.ArcadeCloud.updateAuthUI();
+      window.ArcadeCloud.loadLeaderboard();
+    }
+    if (cloudSyncInterval) { clearInterval(cloudSyncInterval); cloudSyncInterval = null; }
+    mobileGamepad.classList.remove('active');
+    overlay.style.display = 'none';
+    document.body.style.overflow = '';
+    fsFrame.src = 'about:blank';
   }
 
-  guestBox.classList.add('hidden');
-  detailBox.classList.remove('hidden');
-  document.getElementById('prof-email').textContent = currentUser.email;
+  document.getElementById('fs-close-btn').addEventListener('click', closeGame);
+  document.getElementById('fs-reload-btn').addEventListener('click', () => {
+    const s = fsFrame.src;
+    if (s && s !== 'about:blank') { fsFrame.src = 'about:blank'; setTimeout(() => { fsFrame.src = s; }, 50); }
+  });
 
-  const { data } = await window.sbClient
-    .from('tetris_scores')
-    .select('score')
-    .eq('user_id', currentUser.id)
-    .order('score', { ascending: false })
-    .limit(1);
+  // 主播端虚拟手柄事件转发
+  mobileGamepad.querySelectorAll('.v-btn').forEach(btn => {
+    const send = (type) => {
+      try {
+        const win = fsFrame.contentWindow;
+        const doc = fsFrame.contentDocument || win.document;
+        const kc = Number(btn.dataset.keycode);
+        const evt = new KeyboardEvent(type, { key: btn.dataset.key, code: btn.dataset.code, keyCode: kc, which: kc, bubbles: true });
+        Object.defineProperty(evt, 'keyCode', { get: () => kc });
+        doc.dispatchEvent(evt);
+        win.dispatchEvent(evt);
+      } catch (e) {}
+    };
+    btn.addEventListener('touchstart', (e) => { e.preventDefault(); btn.classList.add('pressed'); send('keydown'); }, { passive: false });
+    const rel = (e) => { e.preventDefault(); btn.classList.remove('pressed'); send('keyup'); };
+    btn.addEventListener('touchend', rel, { passive: false });
+    btn.addEventListener('touchcancel', rel, { passive: false });
+  });
 
-  document.getElementById('prof-tetris-best').textContent = (data && data[0]) ? data[0].score : 0;
-}
-
-// 启动初始化
-window.ArcadeGames.tetris.initIdle();
-checkSession();
+  // 启动所有独立模块
+  (async function bootstrap() {
+    await window.ArcadeCloud.init(() => currentLang);
+    window.ArcadeLive.init({
+      supabase: window.ArcadeCloud.sb,
+      renderAvatar: renderAvatarHtml,
+      getState: () => ({
+        user: window.ArcadeCloud.getUser(),
+        username: window.ArcadeCloud.getUsername(),
+        avatar: window.ArcadeCloud.getAvatar(),
+        lang: currentLang,
+        gameKey: currentSelectedGame,
+        gameTitle: gameConfigs[currentSelectedGame][currentLang].logo,
+        frameEl: fsFrame
+      })
+    });
+    applyLanguage(currentLang);
+    if (window.ArcadeCategory) await window.ArcadeCategory.init();
+  })();
+})();

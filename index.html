@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Arcade Cloud</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="preview.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -15,7 +16,6 @@
       <nav class="nav-links">
         <button class="nav-btn active" data-view="lobby" data-i18n="nav_lobby">游戏大厅</button>
         <button class="nav-btn" data-view="about" data-i18n="nav_about">系统概要</button>
-        <a href="https://x25g086-creator.github.io/calendar-app/" class="calendar-link-btn" style="text-decoration:none;" data-i18n="nav_calendar">返回日历</a>
       </nav>
     </div>
 
@@ -35,35 +35,21 @@
   <!-- 主视图：左侧纯图片压字动态卡片墙 + 右侧排行榜与留言板 -->
   <main id="view-lobby" class="main-layout">
     <section class="card" id="game-stage-container">
-      <div class="game-grid" id="game-showcase-grid">
-        <!-- 游戏卡片 1：星陨战略塔防 -->
-        <div class="game-tile" data-game="td">
-          <img
-            class="game-tile-img"
-            src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'%3E%3Cdefs%3E%3CradialGradient id='g1' cx='50%25' cy='45%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%231e3a8a'/%3E%3Cstop offset='60%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%23050814'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='640' height='400' fill='url(%23g1)'/%3E%3Cpath d='M0 240 Q180 120 320 220 T640 160' fill='none' stroke='%2338bdf8' stroke-width='26' stroke-opacity='0.22'/%3E%3Cpath d='M0 240 Q180 120 320 220 T640 160' fill='none' stroke='%235eead4' stroke-width='3' stroke-dasharray='12 10'/%3E%3Ccircle cx='210' cy='165' r='34' fill='%230ea5e9' fill-opacity='0.2' stroke='%2338bdf8' stroke-width='3'/%3E%3Cpolygon points='210,145 227,175 193,175' fill='%235eead4'/%3E%3Ccircle cx='420' cy='215' r='42' fill='%23a855f7' fill-opacity='0.22' stroke='%23c084fc' stroke-width='3'/%3E%3Ccircle cx='420' cy='215' r='14' fill='%23f472b6'/%3E%3Cline x1='210' y1='165' x2='330' y2='218' stroke='%23fde047' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"
-            alt="星陨战略塔防"
-          />
-          <div class="game-tile-live" data-preview-src="./shardstorm-main/index.html"></div>
-          <div class="game-tile-overlay">
-            <span class="game-tile-name" data-i18n="menu_td">⚡ 星陨战略塔防</span>
-            <button type="button" class="tile-live-btn" onclick="event.stopPropagation(); window.startGameByKey('td', true);">📡 LIVE</button>
-          </div>
-        </div>
-
-        <!-- 游戏卡片 2：超级马里奥 -->
-        <div class="game-tile" data-game="mario">
-          <img
-            class="game-tile-img"
-            src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%2360a5fa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='400' fill='url(%23sky)'/%3E%3Crect y='315' width='640' height='85' fill='%23b45309'/%3E%3Crect y='315' width='640' height='16' fill='%2322c55e'/%3E%3Crect x='220' y='175' width='44' height='44' rx='6' fill='%23f59e0b' stroke='%23fef08a' stroke-width='3'/%3E%3Ctext x='242' y='206' font-size='26' font-weight='bold' text-anchor='middle' fill='%23fff'%3E%3F%3C/text%3E%3Crect x='264' y='175' width='44' height='44' rx='6' fill='%23d97706' stroke='%23fde68a' stroke-width='2'/%3E%3Crect x='460' y='245' width='64' height='70' fill='%2316a34a' stroke='%234ade80' stroke-width='3'/%3E%3Crect x='452' y='230' width='80' height='20' rx='4' fill='%2322c55e' stroke='%2386efac' stroke-width='3'/%3E%3Ccircle cx='150' cy='285' r='22' fill='%23ef4444'/%3E%3Crect x='134' y='262' width='32' height='10' rx='4' fill='%23dc2626'/%3E%3C/svg%3E"
-            alt="超级马里奥"
-          />
-          <div class="game-tile-live" data-preview-src="./mario/main.html"></div>
-          <div class="game-tile-overlay">
-            <span class="game-tile-name" data-i18n="menu_mario">🔥 超级马里奥</span>
-            <button type="button" class="tile-live-btn" onclick="event.stopPropagation(); window.startGameByKey('mario', true);">📡 LIVE</button>
-          </div>
-        </div>
+      <!-- 分类筛选导航栏 -->
+      <div class="category-bar" id="category-bar">
+        <button type="button" class="cat-btn active" data-category="featured">🔥 推荐</button>
+        <button type="button" class="cat-btn" data-category="all">全部</button>
+        <button type="button" class="cat-btn" data-category="tower-defense">塔防游戏</button>
+        <button type="button" class="cat-btn" data-category="battle">对战游戏</button>
+        <button type="button" class="cat-btn" data-category="multiplayer">联机游戏</button>
+        <button type="button" class="cat-btn" data-category="voice-room">语音房/开黑</button>
       </div>
+
+      <!-- 动态推荐位（每个分类只展示 1 个带视频的游戏） -->
+      <div id="featured-game-slot"></div>
+
+      <!-- 其余游戏：小图封面网格（保持空着，由 js/category.js 自动填充） -->
+      <div class="game-mini-grid" id="game-showcase-grid"></div>
 
       <div class="live-rooms-section">
         <div class="live-section-header">
@@ -238,203 +224,11 @@
   <script src="./js/i18n-assets.js"></script>
   <script src="./js/cloud-data.js"></script>
   <script src="./js/live-coop.js"></script>
-
-  <!-- 轻量总控脚本 -->
-  <script>
-    (function () {
-      const { uiI18n, gameConfigs, renderAvatarHtml } = window.ArcadeAssets;
-      let currentSelectedGame = 'td';
-      let currentLang = localStorage.getItem('arcade_lang') || 'zh';
-      let cloudSyncInterval = null;
-      let isImmersiveMode = false;
-
-      const fsFrame = document.getElementById('fs-game-frame');
-      const overlay = document.getElementById('fullscreen-game-overlay');
-      const fsTopBar = document.getElementById('fs-top-bar');
-      const fsRestoreBarBtn = document.getElementById('fs-restore-bar-btn');
-      const mobileGamepad = document.getElementById('mobile-gamepad');
-
-      function applyLanguage(lang) {
-        currentLang = lang;
-        localStorage.setItem('arcade_lang', lang);
-        const dict = uiI18n[lang] || uiI18n.zh;
-        document.documentElement.lang = lang;
-
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-          const key = el.dataset.i18n;
-          if (dict[key]) el.textContent = dict[key];
-        });
-
-        document.getElementById('lang-toggle-btn').textContent = dict.toggle_label;
-        document.getElementById('comment-input').placeholder =
-          lang === 'zh' ? '写下你的攻略或感想...' : '攻略や感想を投稿...';
-
-        const cfg = gameConfigs[currentSelectedGame];
-        if (cfg) {
-          document.getElementById('fs-game-title').textContent = (cfg[lang] || cfg.zh).logo;
-        }
-
-        window.ArcadeCloud.switchAuthTab('login');
-        window.ArcadeCloud.updateAuthUI();
-        window.ArcadeCloud.loadLeaderboard();
-        window.ArcadeCloud.loadComments();
-        window.ArcadeLive.loadLiveRooms();
-      }
-
-      document.getElementById('lang-toggle-btn').addEventListener('click', () => {
-        applyLanguage(currentLang === 'ja' ? 'zh' : 'ja');
-      });
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', function () {
-          const view = this.dataset.view;
-          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === this));
-          document.getElementById('view-lobby').classList.toggle('hidden', view !== 'lobby');
-          document.getElementById('view-about').classList.toggle('hidden', view === 'lobby');
-        });
-      });
-
-      // 鼠标移入游戏图片卡片 -> 动态播放真实游戏画面；移开 -> 立即释放内存
-      document.querySelectorAll('.game-tile').forEach(tile => {
-        let hoverTimer = null;
-        const liveLayer = tile.querySelector('.game-tile-live');
-        const src = liveLayer.dataset.previewSrc;
-
-        tile.addEventListener('mouseenter', () => {
-          currentSelectedGame = tile.dataset.game;
-          hoverTimer = setTimeout(() => {
-            tile.classList.add('is-previewing');
-            if (!liveLayer.querySelector('iframe')) {
-              const ifr = document.createElement('iframe');
-              ifr.src = src;
-              ifr.muted = true;
-              liveLayer.appendChild(ifr);
-            }
-          }, 160);
-        });
-
-        tile.addEventListener('mouseleave', () => {
-          clearTimeout(hoverTimer);
-          tile.classList.remove('is-previewing');
-          liveLayer.innerHTML = '';
-        });
-
-        tile.addEventListener('click', () => {
-          window.startGameByKey(tile.dataset.game, false);
-        });
-      });
-
-      window.startGameByKey = function (gameKey, autoGoLive) {
-        currentSelectedGame = gameKey;
-        const cfg = gameConfigs[gameKey];
-        if (cfg) {
-          document.getElementById('fs-game-title').textContent = (cfg[currentLang] || cfg.zh).logo;
-        }
-        launchGame(autoGoLive);
-      };
-
-      function enableImmersiveFallback(enable) {
-        isImmersiveMode = enable;
-        fsTopBar.classList.toggle('hidden', enable);
-        fsRestoreBarBtn.classList.toggle('hidden', !enable);
-        if (enable && screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock('landscape').catch(() => {});
-        }
-      }
-
-      document.getElementById('fs-native-btn').addEventListener('click', () => {
-        const reqFs = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
-        if (reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) {
-          reqFs.call(overlay).catch(() => enableImmersiveFallback(true));
-        } else if (document.fullscreenElement || document.webkitFullscreenElement) {
-          (document.exitFullscreen || document.webkitExitFullscreen).call(document).catch(() => {});
-          enableImmersiveFallback(false);
-        } else {
-          enableImmersiveFallback(!isImmersiveMode);
-        }
-      });
-      fsRestoreBarBtn.addEventListener('click', () => enableImmersiveFallback(false));
-
-      async function launchGame(autoGoLive = false) {
-        const cfg = gameConfigs[currentSelectedGame];
-        if (!cfg) return;
-        if (window.ArcadeCloud.getUser()) await window.ArcadeCloud.pullCloudSave();
-        mobileGamepad.classList.toggle('active', currentSelectedGame === 'mario');
-        enableImmersiveFallback(false);
-
-        overlay.style.display = 'flex';
-        document.body.style.overflow = 'hidden';
-        fsFrame.src = cfg.src;
-        fsFrame.onload = () => {
-          try { fsFrame.contentWindow.focus(); } catch (e) {}
-          if (autoGoLive) setTimeout(() => window.ArcadeLive.toggleBroadcast(), 600);
-        };
-
-        if (cloudSyncInterval) clearInterval(cloudSyncInterval);
-        cloudSyncInterval = setInterval(() => {
-          if (window.ArcadeCloud.getUser()) window.ArcadeCloud.pushCloudSave(false);
-        }, 5000);
-      }
-
-      async function closeGame() {
-        await window.ArcadeLive.stopBroadcast();
-        enableImmersiveFallback(false);
-        if (window.ArcadeCloud.getUser()) {
-          await window.ArcadeCloud.pushCloudSave(true);
-          window.ArcadeCloud.updateAuthUI();
-          window.ArcadeCloud.loadLeaderboard();
-        }
-        if (cloudSyncInterval) { clearInterval(cloudSyncInterval); cloudSyncInterval = null; }
-        mobileGamepad.classList.remove('active');
-        overlay.style.display = 'none';
-        document.body.style.overflow = '';
-        fsFrame.src = 'about:blank';
-      }
-
-      document.getElementById('fs-close-btn').addEventListener('click', closeGame);
-      document.getElementById('fs-reload-btn').addEventListener('click', () => {
-        const s = fsFrame.src;
-        if (s && s !== 'about:blank') { fsFrame.src = 'about:blank'; setTimeout(() => { fsFrame.src = s; }, 50); }
-      });
-
-      // 主播端虚拟手柄事件转发
-      mobileGamepad.querySelectorAll('.v-btn').forEach(btn => {
-        const send = (type) => {
-          try {
-            const win = fsFrame.contentWindow;
-            const doc = fsFrame.contentDocument || win.document;
-            const kc = Number(btn.dataset.keycode);
-            const evt = new KeyboardEvent(type, { key: btn.dataset.key, code: btn.dataset.code, keyCode: kc, which: kc, bubbles: true });
-            Object.defineProperty(evt, 'keyCode', { get: () => kc });
-            doc.dispatchEvent(evt);
-            win.dispatchEvent(evt);
-          } catch (e) {}
-        };
-        btn.addEventListener('touchstart', (e) => { e.preventDefault(); btn.classList.add('pressed'); send('keydown'); }, { passive: false });
-        const rel = (e) => { e.preventDefault(); btn.classList.remove('pressed'); send('keyup'); };
-        btn.addEventListener('touchend', rel, { passive: false });
-        btn.addEventListener('touchcancel', rel, { passive: false });
-      });
-
-      // 启动所有独立模块
-      (async function bootstrap() {
-        await window.ArcadeCloud.init(() => currentLang);
-        window.ArcadeLive.init({
-          supabase: window.ArcadeCloud.sb,
-          renderAvatar: renderAvatarHtml,
-          getState: () => ({
-            user: window.ArcadeCloud.getUser(),
-            username: window.ArcadeCloud.getUsername(),
-            avatar: window.ArcadeCloud.getAvatar(),
-            lang: currentLang,
-            gameKey: currentSelectedGame,
-            gameTitle: gameConfigs[currentSelectedGame][currentLang].logo,
-            frameEl: fsFrame
-          })
-        });
-        applyLanguage(currentLang);
-      })();
-    })();
-  </script>
+  <script src="./js/preview.js"></script>
+  <script src="./js/category.js"></script>
+  <script src="./js/app.js"></script>
+  <script src="./js/profile-badge.js"></script>
+  <script src="./js/social-hub.js"></script>
+  <script src="./js/voice-room.js"></script>
 </body>
 </html>

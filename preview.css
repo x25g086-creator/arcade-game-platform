@@ -1,0 +1,30 @@
+/* 游戏封面与预览视频的共同容器 */
+.game-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  background: #0f1115;
+}
+
+.game-cover,
+.game-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 视频默认透明隐藏 */
+.game-preview {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+/* 播放时平滑显示视频 */
+.game-card-media.is-playing .game-preview {
+  opacity: 1;
+}
