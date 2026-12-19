@@ -152,14 +152,14 @@ window.ArcadeCloud = (function () {
 
   async function loadLeaderboard() {
     const listEl = document.getElementById('leaderboard-list');
-    const { data, error } = await sb.from('arcade_leaderboard').select('username, nickname, avatar, best_wave');
+    const { data, error } = await sb.from('arcade_leaderboard').select('user_id, username, nickname, avatar, best_wave');
     if (error || !data || data.length === 0) {
       listEl.innerHTML = `<li class="rank-item"><span>${getLang() === 'zh' ? '暂无记录' : '記録なし'}</span></li>`;
       return;
     }
     listEl.innerHTML = data.map((row, idx) => `
       <li class="rank-item ${idx === 0 ? 'top-1' : ''}">
-        <span class="player-cell">${renderRankCrest(idx)}${renderAvatarHtml(row.avatar)}${getSafeDisplayName(row, row.username)}</span>
+        <span class="player-cell player-avatar-trigger" data-user-id="${row.user_id || ''}" style="cursor:pointer;" title="点击查看玩家资料">${renderRankCrest(idx)}${renderAvatarHtml(row.avatar)}${getSafeDisplayName(row, row.username)}</span>
         <strong>WAVE ${row.best_wave}</strong>
       </li>
     `).join('');
@@ -191,7 +191,7 @@ window.ArcadeCloud = (function () {
       return `
         <li class="comment-item">
           <div class="comment-meta">
-            <span style="display:inline-flex; align-items:center;"><strong style="color:#e2e8f0; display:inline-flex; align-items:center;">${renderAvatarHtml(item.avatar)}${displayName}</strong>${waveTag}</span>
+            <span style="display:inline-flex; align-items:center;"><strong class="player-avatar-trigger" data-user-id="${item.user_id || ''}" style="color:#e2e8f0; display:inline-flex; align-items:center; cursor:pointer;" title="点击查看玩家资料">${renderAvatarHtml(item.avatar)}${displayName}</strong>${waveTag}</span>
             <span>${timeLabel} ${delBtn}</span>
           </div>
           <div style="color:#cbd5e1; line-height:1.45; word-break:break-word;">${safeText}</div>

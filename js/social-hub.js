@@ -94,7 +94,7 @@
       <div class="comment-meta" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
         <span>
           <span class="chat-tag-pill">${esc(row.tag)}</span>
-          <strong style="color:#e2e8f0;">${esc(row.username)}</strong>
+          <strong class="player-avatar-trigger" data-user-id="${esc(row.user_id || '')}" style="color:#e2e8f0; cursor:pointer;" title="点击查看玩家资料">${esc(row.username)}</strong>
         </span>
         <span style="font-size:0.68rem; color:#64748b;">${formatTime(row.created_at)}</span>
       </div>
@@ -205,7 +205,7 @@
       if (row.is_pinned) li.style.border = '1px solid rgba(56,189,248,0.6)';
       li.innerHTML = `
         <div class="comment-meta" style="display:flex; justify-content:space-between; margin-bottom:3px;">
-          <strong style="color:#e2e8f0;">${row.is_pinned ? '📌 ' : ''}${esc(row.username)}</strong>
+          <strong class="player-avatar-trigger" data-user-id="${esc(row.user_id || '')}" style="color:#e2e8f0; cursor:pointer;" title="点击查看玩家资料">${row.is_pinned ? '📌 ' : ''}${esc(row.username)}</strong>
           <span style="font-size:0.68rem; color:#64748b;">${formatTime(row.created_at)}</span>
         </div>
         <div style="color:#cbd5e1; word-break:break-word;">${esc(row.content)}</div>
