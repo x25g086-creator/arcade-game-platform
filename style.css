@@ -1022,3 +1022,34 @@ body.playing-game .navbar {
     padding-bottom: 76px !important;
   }
 }
+
+/* ===== 修复分类楼层间距与上下区分 ===== */
+#game-showcase-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 32px !important;
+  width: 100%;
+}
+
+.cg-section {
+  width: 100%;
+  margin: 0 !important;
+  padding-top: 4px;
+}
+
+.cg-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px !important;
+  padding: 0 0 8px 10px !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+  border-left: 3px solid #38bdf8;
+}
+
+.cg-section-title {
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  color: #f8fafc !important;
+  letter-spacing: 0.4px;
+}
