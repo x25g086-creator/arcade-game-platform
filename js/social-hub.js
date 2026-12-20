@@ -23,7 +23,6 @@
     if (!box || box.dataset.upgraded) return;
     box.dataset.upgraded = '1';
 
-    // 关键修复：隐藏原有留言板节点但不删除，防止 app.js / cloud-data.js 找不到 #comment-list 而崩溃！
     Array.from(box.children).forEach(el => {
       el.style.display = 'none';
     });
@@ -32,17 +31,20 @@
     wrap.id = 'social-hub-container';
     wrap.innerHTML = `
       <div class="rank-header" style="margin-bottom:8px;">
-        <h3 style="font-size:0.95rem;">💬 互动社区</h3>
-        <button type="button" id="social-refresh-btn" class="secondary" style="padding:3px 10px; font-size:0.74rem;">刷新</button>
+        <h3 style="font-size:0.95rem;">互动社区</h3>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" id="social-refresh-btn" class="secondary" style="padding:3px 10px; font-size:0.74rem;">刷新</button>
+          <button type="button" class="mobile-drawer-close" onclick="window.closeMobileDrawer?.()">×</button>
+        </div>
       </div>
       <div class="social-tabs">
-        <button type="button" class="social-tab active" data-tab="chat">🔥 广场聊天室</button>
-        <button type="button" class="social-tab" data-tab="feedback">💡 建议意见</button>
+        <button type="button" class="social-tab active" data-tab="chat">广场聊天室</button>
+        <button type="button" class="social-tab" data-tab="feedback">建议意见</button>
       </div>
 
       <div id="panel-chat">
-        <div style="display:flex; gap:5px; margin-bottom:6px;">
-          <select id="chat-tag-select" class="sci-input" style="width:76px; padding:6px !important; font-size:0.78rem !important;">
+        <div style="display:flex; gap:5px; margin-bottom:6px; align-items:center;">
+          <select id="chat-tag-select" class="sci-select">
             <option value="聊天">聊天</option>
             <option value="组队">组队</option>
             <option value="PK">PK</option>
@@ -205,7 +207,7 @@
       if (row.is_pinned) li.style.border = '1px solid rgba(56,189,248,0.6)';
       li.innerHTML = `
         <div class="comment-meta" style="display:flex; justify-content:space-between; margin-bottom:3px;">
-          <strong class="player-avatar-trigger" data-user-id="${esc(row.user_id || '')}" style="color:#e2e8f0; cursor:pointer;" title="点击查看玩家资料">${row.is_pinned ? '📌 ' : ''}${esc(row.username)}</strong>
+          <strong class="player-avatar-trigger" data-user-id="${esc(row.user_id || '')}" style="color:#e2e8f0; cursor:pointer;" title="点击查看玩家资料">${row.is_pinned ? '[置顶] ' : ''}${esc(row.username)}</strong>
           <span style="font-size:0.68rem; color:#64748b;">${formatTime(row.created_at)}</span>
         </div>
         <div style="color:#cbd5e1; word-break:break-word;">${esc(row.content)}</div>

@@ -433,7 +433,7 @@ window.ArcadeCloud = (function () {
       if (!error) { input.value = ''; loadComments(); }
     });
 
-    document.getElementById('refresh-lb-btn').addEventListener('click', async () => {
+    document.getElementById('refresh-lb-btn')?.addEventListener('click', async () => {
       if (currentUser) await pushCloudSave(true);
       loadLeaderboard();
     });

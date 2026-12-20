@@ -14,75 +14,77 @@ window.ArcadeAssets = (function () {
       nav_lobby: 'ゲームロビー',
       nav_about: 'システム概要',
       nav_calendar: 'カレンダーへ',
-      mode_guest: '● ゲスト',
+      mode_guest: 'ゲスト',
       btn_login_reg: 'ログイン / 登録',
       btn_logout: 'ログアウト',
       catalog_title: 'ゲーム一覧',
-      menu_td: '⚡ キングダム・ディフェンス',
-      menu_mario: '🔥 スーパーマリオ',
-      btn_start_full: '▶ ゲーム開始',
-      btn_start_live: '📡 配信 & マルチ',
+      menu_td: 'キングダム・ディフェンス',
+      menu_mario: 'スーパーマリオ',
+      menu_2048: '2048 パズル',
+      btn_start_full: 'ゲーム開始',
+      btn_start_live: '配信 & マルチ',
       live_hall_title: '配信中 & マルチプレイロビー',
-      rank_title: '🏆 ランキング',
+      rank_title: 'ランキング',
       btn_refresh: '更新',
-      board_title: '💬 掲示板',
+      board_title: '掲示板',
       btn_post: '送信',
-      about_title: '📖 システム概要',
-      about_desc: 'クラウドセーブ、ランキング、リアルタイム配信、カメラ通話、リモート協力プレイに対応したブラウザゲームプラットフォーム。',
-      auth_title: '✨ アカウント',
+      about_title: 'システム概要',
+      about_desc: 'クラウドセーブ、リアルタイム配信、カメラ通話、リモート協力プレイに対応したブラウザゲームプラットフォーム。',
+      auth_title: 'アカウント',
       tab_login: 'ログイン',
       tab_register: '新規登録',
       label_avatar: 'アバター設定（写真アップロード対応）',
-      btn_upload_avatar: '📷 端末の写真をアップロード',
+      btn_upload_avatar: '端末の写真をアップロード',
       avatar_upload_hint: '自動で正方形に最適化しクラウドへ同期',
       label_username: 'ユーザー名（メール不要）',
       label_password: 'パスワード（6文字以上）',
-      btn_do_login: '▶ ログイン',
-      btn_update_avatar: '✨ アバター保存',
-      btn_quick_gen: '🎲 ワンクリックID発行',
-      fs_native: '⛶ 全画面',
-      fs_reload: '🔄 リセット',
-      fs_close: '✕ 退出',
+      btn_do_login: 'ログイン',
+      btn_update_avatar: 'アバター保存',
+      btn_quick_gen: 'ワンクリックID発行',
+      fs_native: '全画面',
+      fs_reload: 'リセット',
+      fs_close: '退出',
       pad_a: 'ダッシュ',
       pad_s: 'ジャンプ',
-      toggle_label: '🌐 中文'
+      toggle_label: '中文'
     },
     zh: {
       nav_lobby: '游戏大厅',
       nav_about: '系统概要',
       nav_calendar: '返回日历',
-      mode_guest: '● 游客',
+      mode_guest: '游客',
       btn_login_reg: '登录 / 注册',
       btn_logout: '退出',
       catalog_title: '游戏目录',
-      menu_td: '⚡ 星陨战略塔防',
-      menu_mario: '🔥 超级马里奥',
-      btn_start_full: '▶ 开始游戏',
-      btn_start_live: '📡 开播 & 联机',
+      menu_td: '星陨战略塔防',
+      menu_mario: '超级马里奥',
+      menu_2048: '2048 数字合成',
+      btn_start_full: '开始游戏',
+      btn_start_live: '开播 & 联机',
       live_hall_title: '正在直播 & 联机大厅',
-      rank_title: '🏆 全服排行榜',
+      rank_title: '全服排行榜',
       btn_refresh: '刷新',
-      board_title: '💬 玩家留言板',
+      board_title: '玩家留言板',
       btn_post: '发送',
-      about_title: '📖 系统概要',
-      about_desc: '集云端存档、全服排行榜、实时游戏直播、摄像头连麦与多人远程联机于一体的浏览器互动游戏平台。',
-      auth_title: '✨ 玩家账号',
+      about_title: '系统概要',
+      about_desc: '集云端存档、实时游戏直播、摄像头连麦与多人远程联机于一体的浏览器互动游戏平台。',
+      auth_title: '玩家账号',
       tab_login: '账号登录',
       tab_register: '免费注册',
       label_avatar: '设置头像（支持上传本地相册照片）',
-      btn_upload_avatar: '📷 上传本地照片头像',
-      avatar_upload_hint: '自动压缩同步至全服排行榜与留言板',
+      btn_upload_avatar: '上传本地照片头像',
+      avatar_upload_hint: '自动压缩同步至账号资料与留言板',
       label_username: '用户名（无需邮箱）',
       label_password: '密码（至少 6 位）',
-      btn_do_login: '▶ 登录',
-      btn_update_avatar: '✨ 保存头像',
-      btn_quick_gen: '🎲 一键生成随机账号',
-      fs_native: '⛶ 全屏',
-      fs_reload: '🔄 重置',
-      fs_close: '✕ 退出',
+      btn_do_login: '登录',
+      btn_update_avatar: '保存头像',
+      btn_quick_gen: '一键生成随机账号',
+      fs_native: '全屏',
+      fs_reload: '重置',
+      fs_close: '退出',
       pad_a: '加速/火',
       pad_s: '跳跃/开始',
-      toggle_label: '🌐 日本語'
+      toggle_label: '日本語'
     }
   };
 
@@ -96,6 +98,11 @@ window.ArcadeAssets = (function () {
       src: './mario/main.html',
       ja: { logo: 'スーパーマリオ', sub: 'クラシック・アクションステージ', hint: 'S ジャンプ / ← → 移動 / A ダッシュ' },
       zh: { logo: '超级马里奥', sub: '经典横版闯关冒险', hint: 'S 开始·跳跃 / ← → 移动 / A 冲刺·火球' }
+    },
+    '2048': {
+      src: './2048/index.html',
+      ja: { logo: '2048 パズル', sub: '同じ数字を合わせて2048を目指そう', hint: '矢印キー / スワイプで移動' },
+      zh: { logo: '2048 数字合成', sub: '滑动合并相同数字，挑战合成 2048！', hint: '方向键 / 手机滑动屏幕移动方块' }
     }
   };
 
@@ -110,14 +117,6 @@ window.ArcadeAssets = (function () {
   }
 
   function renderRankCrest(idx) {
-    const trophySvgs = [
-      `<svg viewBox="0 0 24 24" width="22" height="22"><defs><linearGradient id="tGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient></defs><path d="M6 3h12v5a6 6 0 0 1-12 0V3z" fill="url(#tGold)" stroke="#FDE047" stroke-width="1"/><path d="M6 5H3v2a3 3 0 0 0 3 3M18 5h3v2a3 3 0 0 1-3 3" fill="none" stroke="#FBBF24" stroke-width="1.5"/><path d="M10 14h4v4h-4zM7 18h10v2.5H7z" fill="url(#tGold)"/></svg>`,
-      `<svg viewBox="0 0 24 24" width="22" height="22"><defs><linearGradient id="tSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs><path d="M6 3h12v5a6 6 0 0 1-12 0V3z" fill="url(#tSilver)" stroke="#E2E8F0" stroke-width="1"/><path d="M6 5H3v2a3 3 0 0 0 3 3M18 5h3v2a3 3 0 0 1-3 3" fill="none" stroke="#CBD5E1" stroke-width="1.5"/><path d="M10 14h4v4h-4zM7 18h10v2.5H7z" fill="url(#tSilver)"/></svg>`,
-      `<svg viewBox="0 0 24 24" width="22" height="22"><defs><linearGradient id="tBronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FED7AA"/><stop offset="55%" stop-color="#D97706"/><stop offset="100%" stop-color="#78350F"/></linearGradient></defs><path d="M6 3h12v5a6 6 0 0 1-12 0V3z" fill="url(#tBronze)" stroke="#FDBA74" stroke-width="1"/><path d="M6 5H3v2a3 3 0 0 0 3 3M18 5h3v2a3 3 0 0 1-3 3" fill="none" stroke="#F59E0B" stroke-width="1.5"/><path d="M10 14h4v4h-4zM7 18h10v2.5H7z" fill="url(#tBronze)"/></svg>`
-    ];
-    if (idx < 3) {
-      return `<span style="display:inline-flex; align-items:center; justify-content:center; margin-right:6px; filter:drop-shadow(0 0 6px rgba(250,204,21,0.45));">${trophySvgs[idx]}</span>`;
-    }
     return `<span class="rank-crest normal">${idx + 1}</span>`;
   }
 

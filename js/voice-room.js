@@ -25,16 +25,13 @@
   }
 
   function getMyDisplayName() {
-    // 1. 优先使用全局 getDisplayName 工具函数（显示昵称）
     if (window.getDisplayName && window.currentUserProfile) {
       return window.getDisplayName(window.currentUserProfile);
     }
-    // 2. 兜底使用 ArcadeCloud 缓存的用户名
     if (window.ArcadeCloud && window.ArcadeCloud.getUsername) {
       const u = window.ArcadeCloud.getUsername();
       if (u) return u;
     }
-    // 3. 最后兜底读取按钮文本
     const btn = document.getElementById('open-profile-btn');
     if (btn) {
       const t = btn.textContent.replace(/管理员|版主|VIP/g, '').trim();
@@ -44,7 +41,6 @@
   }
 
   function renderBadgeForName(name) {
-    // 复用 profile-badge.js 的徽章样式
     if (window.ArcadeRole && window.ArcadeRole.getBadgeHtml) {
       if (name === getMyDisplayName() && window.currentUserProfile) {
         return window.ArcadeRole.getBadgeHtml(window.currentUserProfile);
@@ -63,14 +59,14 @@
         right: 16px;
         bottom: 16px;
         z-index: 10040;
-        padding: 10px 14px;
+        padding: 9px 16px;
         border-radius: 999px;
         background: linear-gradient(135deg, #0ea5e9, #6366f1);
         color: #fff;
         font-size: 0.84rem;
         font-weight: 700;
         border: none;
-        box-shadow: 0 8px 24px rgba(14,165,233,0.4);
+        box-shadow: 0 8px 24px rgba(14,165,233,0.35);
         cursor: pointer;
         display: inline-flex;
         align-items: center;
@@ -85,7 +81,7 @@
         overflow-y: auto;
         z-index: 10040;
         background: rgba(11,15,28,0.96);
-        border: 1px solid rgba(56,189,248,0.35);
+        border: 1px solid rgba(56,189,248,0.3);
         border-radius: 14px;
         padding: 12px;
         color: #e2e8f0;
@@ -113,7 +109,7 @@
         margin-bottom: 6px;
       }
       .vr-btn {
-        padding: 4px 8px;
+        padding: 4px 10px;
         font-size: 0.72rem;
         border-radius: 6px;
         border: 1px solid rgba(255,255,255,0.14);
@@ -148,7 +144,7 @@
     const fab = document.createElement('button');
     fab.id = 'vr-fab';
     fab.type = 'button';
-    fab.innerHTML = '🎤 语音房';
+    fab.textContent = '语音房';
     document.body.appendChild(fab);
 
     const panel = document.createElement('div');
@@ -156,7 +152,7 @@
     panel.className = 'hidden';
     panel.innerHTML = `
       <div class="vr-header">
-        <strong id="vr-title">🎤 语音开黑大厅</strong>
+        <strong id="vr-title">语音开黑大厅</strong>
         <button type="button" class="vr-btn" id="vr-collapse-btn">收起</button>
       </div>
       <div id="vr-lobby-view">
@@ -172,7 +168,7 @@
         <div style="font-size:0.74rem; color:#7dd3fc; margin-bottom:6px;">麦上成员：</div>
         <div id="vr-member-list"></div>
         <div class="vr-controls">
-          <button type="button" class="vr-btn vr-btn-primary" id="vr-mute-btn">🔊 静音</button>
+          <button type="button" class="vr-btn vr-btn-primary" id="vr-mute-btn">静音</button>
           <button type="button" class="vr-btn vr-btn-danger" id="vr-leave-btn">挂断退出</button>
         </div>
       </div>
@@ -188,14 +184,6 @@
     document.getElementById('vr-create-btn').onclick = createRoom;
     document.getElementById('vr-mute-btn').onclick = toggleMute;
     document.getElementById('vr-leave-btn').onclick = leaveRoom;
-
-    // 绑定分类栏里的「语音房/开黑」按钮直接展开面板
-    document.querySelectorAll('.cat-btn[data-category="voice-room"]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        panel.classList.remove('hidden');
-        if (!currentRoom) loadRooms();
-      });
-    });
   }
 
   async function ensureUser() {
@@ -293,16 +281,15 @@
       is_on_mic: true
     });
 
-    document.getElementById('vr-title').textContent = `🔴 ${room.title}`;
+    document.getElementById('vr-title').textContent = room.title;
     document.getElementById('vr-lobby-view').classList.add('hidden');
     document.getElementById('vr-inroom-view').classList.remove('hidden');
-    document.getElementById('vr-fab').innerHTML = '🔊 语音中';
+    document.getElementById('vr-fab').textContent = '语音中';
 
     subscribeSignals(room.id);
     subscribeMembers(room.id);
     await loadMembers(room.id);
 
-    // 广播自己加入，让房内其他人建立 WebRTC 连接
     signalChannel.send({
       type: 'broadcast',
       event: 'signal',
@@ -328,10 +315,10 @@
     }
 
     currentRoom = null;
-    document.getElementById('vr-title').textContent = '🎤 语音开黑大厅';
+    document.getElementById('vr-title').textContent = '语音开黑大厅';
     document.getElementById('vr-inroom-view').classList.add('hidden');
     document.getElementById('vr-lobby-view').classList.remove('hidden');
-    document.getElementById('vr-fab').innerHTML = '🎤 语音房';
+    document.getElementById('vr-fab').textContent = '语音房';
     loadRooms();
   }
 
@@ -339,7 +326,7 @@
     if (!localStream || !currentRoom || !currentUser) return;
     isMuted = !isMuted;
     localStream.getAudioTracks().forEach(t => (t.enabled = !isMuted));
-    document.getElementById('vr-mute-btn').textContent = isMuted ? '🔇 已静音' : '🔊 静音';
+    document.getElementById('vr-mute-btn').textContent = isMuted ? '取消静音' : '静音';
 
     await getSb().from('voice_room_members')
       .update({ is_muted: isMuted })
@@ -370,7 +357,6 @@
       .eq('room_id', roomId)
       .order('joined_at', { ascending: true });
 
-    // 如果自己被房主/管理员踢出
     if (currentUser && data && !data.some(m => m.user_id === currentUser.id)) {
       alert('你已被移出语音房间');
       return leaveRoom();
@@ -386,7 +372,7 @@
       const isMe = currentUser && m.user_id === currentUser.id;
       row.innerHTML = `
         <div style="display:flex; align-items:center; gap:6px; min-width:0;">
-          <span>${m.is_muted ? '🔇' : '🎙️'}</span>
+          <span style="font-size:0.68rem; color:${m.is_muted ? '#94a3b8' : '#34d399'};">[${m.is_muted ? '静音' : '麦'}]</span>
           <strong style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.username}</strong>
           ${badge}
         </div>
