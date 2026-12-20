@@ -2,14 +2,14 @@ function KeyboardInputManager() {
   this.events = {};
 
   if (window.navigator.msPointerEnabled) {
-    //Internet Explorer 10 style
-    this.eventTouchstart    = "MSPointerDown";
-    this.eventTouchmove     = "MSPointerMove";
-    this.eventTouchend      = "MSPointerUp";
+    // Internet Explorer 10 style
+    this.eventTouchstart = "MSPointerDown";
+    this.eventTouchmove  = "MSPointerMove";
+    this.eventTouchend   = "MSPointerUp";
   } else {
-    this.eventTouchstart    = "touchstart";
-    this.eventTouchmove     = "touchmove";
-    this.eventTouchend      = "touchend";
+    this.eventTouchstart = "touchstart";
+    this.eventTouchmove  = "touchmove";
+    this.eventTouchend   = "touchend";
   }
 
   this.listen();
@@ -53,7 +53,7 @@ KeyboardInputManager.prototype.listen = function () {
   document.addEventListener("keydown", function (event) {
     var modifiers = event.altKey || event.ctrlKey || event.metaKey ||
                     event.shiftKey;
-    var mapped    = map[event.which];
+    var mapped    = map[event.which || event.keyCode];
 
     if (!modifiers) {
       if (mapped !== undefined) {
@@ -63,7 +63,7 @@ KeyboardInputManager.prototype.listen = function () {
     }
 
     // R key restarts the game
-    if (!modifiers && event.which === 82) {
+    if (!modifiers && (event.which || event.keyCode) === 82) {
       self.restart.call(self, event);
     }
   });
@@ -76,10 +76,16 @@ KeyboardInputManager.prototype.listen = function () {
   // Respond to swipe events
   var touchStartClientX, touchStartClientY;
   var gameContainer = document.getElementsByClassName("game-container")[0];
+  if (!gameContainer) return;
 
   gameContainer.addEventListener(this.eventTouchstart, function (event) {
+    // Allow tapping buttons inside game-message overlay
+    if (event.target && event.target.tagName === "A") {
+      return;
+    }
+
     if ((!window.navigator.msPointerEnabled && event.touches.length > 1) ||
-        event.targetTouches.length > 1) {
+        (event.targetTouches && event.targetTouches.length > 1)) {
       return; // Ignore if touching with more than 1 finger
     }
 
@@ -91,17 +97,29 @@ KeyboardInputManager.prototype.listen = function () {
       touchStartClientY = event.touches[0].clientY;
     }
 
-    event.preventDefault();
-  });
+    if (event.cancelable) {
+      event.preventDefault();
+    }
+  }, { passive: false });
 
   gameContainer.addEventListener(this.eventTouchmove, function (event) {
-    event.preventDefault();
-  });
+    if (event.cancelable) {
+      event.preventDefault();
+    }
+  }, { passive: false });
 
   gameContainer.addEventListener(this.eventTouchend, function (event) {
+    if (event.target && event.target.tagName === "A") {
+      return;
+    }
+
     if ((!window.navigator.msPointerEnabled && event.touches.length > 0) ||
-        event.targetTouches.length > 0) {
+        (event.targetTouches && event.targetTouches.length > 0)) {
       return; // Ignore if still touching with one or more fingers
+    }
+
+    if (touchStartClientX === undefined || touchStartClientY === undefined) {
+      return;
     }
 
     var touchEndClientX, touchEndClientY;
@@ -120,25 +138,29 @@ KeyboardInputManager.prototype.listen = function () {
     var dy = touchEndClientY - touchStartClientY;
     var absDy = Math.abs(dy);
 
-    if (Math.max(absDx, absDy) > 10) {
+    touchStartClientX = undefined;
+    touchStartClientY = undefined;
+
+    if (Math.max(absDx, absDy) > 15) {
       // (right : left) : (down : up)
       self.emit("move", absDx > absDy ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
     }
-  });
+  }, { passive: true });
 };
 
 KeyboardInputManager.prototype.restart = function (event) {
-  event.preventDefault();
+  if (event && event.cancelable) event.preventDefault();
   this.emit("restart");
 };
 
 KeyboardInputManager.prototype.keepPlaying = function (event) {
-  event.preventDefault();
+  if (event && event.cancelable) event.preventDefault();
   this.emit("keepPlaying");
 };
 
 KeyboardInputManager.prototype.bindButtonPress = function (selector, fn) {
   var button = document.querySelector(selector);
+  if (!button) return;
   button.addEventListener("click", fn.bind(this));
   button.addEventListener(this.eventTouchend, fn.bind(this));
 };
