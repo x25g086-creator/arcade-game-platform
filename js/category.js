@@ -30,7 +30,7 @@
       title_zh: 'TypeWords 背单词',
       title_ja: 'TypeWords 単語学習',
       cover_url: "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Cdefs%3E%3ClinearGradient id='g2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234c1d95'/%3E%3Cstop offset='100%25' stop-color='%230891b2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='320' height='180' fill='url(%23g2)'/%3E%3Crect x='75' y='52' width='170' height='56' rx='10' fill='rgba(255,255,255,0.16)' stroke='rgba(255,255,255,0.35)' stroke-width='2'/%3E%3Ctext x='160' y='89' font-family='system-ui,sans-serif' font-size='26' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EWORDS%3C/text%3E%3Ctext x='160' y='138' font-family='system-ui,sans-serif' font-size='15' fill='rgba(255,255,255,0.85)' text-anchor='middle'%3E%E8%B7%9F%E6%89%93%20%C2%B7%20%E5%90%AC%E5%86%99%20%C2%B7%20%E9%BB%98%E5%86%99%3C/text%3E%3C/svg%3E",
-      direct_url: './typewords/words',
+      direct_url: './typewords/words/index.html',
       desktop_only: true,
       sort_order: 2
     },
