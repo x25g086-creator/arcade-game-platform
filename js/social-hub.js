@@ -2,6 +2,10 @@
   let chatChannel = null;
   let activeTab = 'chat';
 
+  // 统一反馈汇总表配置（用于同步到桌面 feedback-admin.html）
+  const FB_SUPABASE_URL = 'https://tijekdtlvaukoftmwmip.supabase.co';
+  const FB_PUBLISHABLE_KEY = 'sb_publishable_gSiLVFW65_xnHw_u1Hv-TQ_1tF-orL0';
+
   function esc(str) {
     return String(str || '').replace(/[&<>"']/g, s => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -246,15 +250,34 @@
     const username = window.getDisplayName(window.currentUserProfile || {
       username: window.ArcadeCloud?.getUsername?.()
     });
+
+    // 1. 写入主站原有的 feedback_comments 表（用于社区弹窗展示）
     const { error } = await sb.from('feedback_comments').insert({
       user_id: user.id,
       username,
       content
     });
+
     if (!error) {
+      // 2. 同步写入统一的云端 feedback 表（用于桌面 feedback-admin.html 查看）
+      fetch(`${FB_SUPABASE_URL}/rest/v1/feedback`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: FB_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({
+          page: 'main',
+          type: `建议意见 (${username})`,
+          content
+        })
+      }).catch(err => console.warn('同步统一反馈表失败:', err));
+
       input.value = '';
       loadFeedback();
-    } else alert('提交失败：' + error.message);
+    } else {
+      alert('提交失败：' + error.message);
+    }
   }
 
   window.addEventListener('DOMContentLoaded', () => {

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Echoes of Babel: Resonance · 巴别回响 v3.0</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="hud">
+    <div class="hud-group">
+      <div><span class="stat-label">SCORE</span><span id="hud-score" class="stat-val cyan">0</span></div>
+      <div><span class="stat-label">COMBO</span><span id="hud-combo" class="stat-val amber">0</span></div>
+      <div><span class="stat-label">进度</span><span id="hud-progress" class="stat-val green">0/10</span></div>
+    </div>
+    <div class="hud-group skills">
+      <div class="skill-chip" id="skill-emp" title="按 Shift 或 1 触发子弹时间">
+        <span class="key">Shift</span> EMP <span id="hud-emp">0%</span>
+      </div>
+      <div class="skill-chip ready" id="skill-hint" title="按 2 提示下一个字母">
+        <span class="key">2</span> 提示 <span id="hud-hints">3</span>
+      </div>
+    </div>
+    <div class="hud-group">
+      <div><span class="stat-label">宿敌池</span><span id="hud-debt" class="stat-val red">0</span></div>
+      <div><span class="stat-label">SHIELD</span><span id="hud-hp" class="stat-val">5</span></div>
+    </div>
+  </div>
+
+  <canvas id="game-canvas"></canvas>
+
+  <div class="hint-bar">
+    直接打字锁定 · <b>Space</b> 重听 · <b>Shift/1</b> 子弹时间 · <b>2</b> 提示字母 · <b>ESC</b> 取消锁定
+  </div>
+
+  <div id="start-overlay" class="overlay">
+    <div class="panel">
+      <div class="badge">RESONANCE v3.0 · 音 × 词 × 境</div>
+      <h1>Echoes of Babel</h1>
+      <p class="subtitle">三阶进化声纹防御：<b>Lv.1 显影</b> → <b>Lv.2 挖空</b> → <b>Lv.3 默写毕业</b></p>
+
+      <div class="config-grid">
+        <div class="config-item">
+          <label for="cfg-mode">挑战模式</label>
+          <select id="cfg-mode">
+            <option value="chapter">CET-4 章节副本</option>
+            <option value="nemesis">宿敌池专攻</option>
+          </select>
+        </div>
+        <div class="config-item" id="cfg-chapter-wrap">
+          <label for="cfg-chapter">选择章节</label>
+          <select id="cfg-chapter">
+            <option value="1">第 1 章</option>
+          </select>
+        </div>
+        <div class="config-item">
+          <label for="cfg-goal">本局词数</label>
+          <select id="cfg-goal">
+            <option value="10" selected>10 词（快速局）</option>
+            <option value="15">15 词（标准局）</option>
+            <option value="20">20 词（满章挑战）</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="start-btn" class="btn">启动共鸣防线</button>
+      <div id="dict-status" class="dict-status">正在加载 CET-4 词库...</div>
+      <div id="voice-info" class="voice-info"></div>
+    </div>
+  </div>
+
+  <div id="end-overlay" class="overlay" style="display:none;">
+    <div class="panel">
+      <div id="end-badge" class="badge">Defense Breached</div>
+      <h1 id="end-title">译码塔失守</h1>
+      <p id="end-stats" class="subtitle"></p>
+      <div id="mistake-review" class="review-box" style="display:none;"></div>
+      <button id="restart-btn" class="btn">再来一局</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initGame } from './js/engine.js';
+    initGame();
+  </script>
+</body>
+</html>

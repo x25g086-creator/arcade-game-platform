@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  <title>汉字拼音启蒙</title>
+  <!-- 开源专业库：hanzi-writer（笔顺数据）+ pinyin-pro（精准拼音声调） -->
+  <script src="./hanzi-writer.min.js"></script>
+  <script src="./pinyin-pro.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: #0b101b;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      overscroll-behavior: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 顶部 HUD */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stats {
+      display: flex;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .pill {
+      background: #151c2c;
+      border: 1px solid #24304a;
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: #fbbf24;
+    }
+    .pill.streak { color: #34d399; }
+
+    /* 双模式切换 */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #111827;
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+    }
+    .tab {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+    }
+
+    /* 主卡片 */
+    .card {
+      background: #151c2c;
+      border: 1px solid #24304a;
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .prompt-box {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .pinyin-text {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 2px;
+    }
+    .tip-text {
+      font-size: 0.92rem;
+      color: #94a3b8;
+    }
+    .speak-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .speak-btn:active { transform: scale(0.95); }
+
+    /* 4选1 大按钮 */
+    .options {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .opt-btn {
+      background: #1e293b;
+      border: 2px solid #2b3a59;
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 20px 10px;
+      font-size: 1.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.2s, background 0.2s;
+    }
+    .opt-btn:active { transform: scale(0.96); }
+    .opt-btn.correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    .opt-btn.wrong {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: #f59e0b;
+      animation: shake 0.35s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* 田字格描红 */
+    .board-wrap {
+      width: 264px;
+      height: 264px;
+      background: #111827;
+      border: 2px solid #2b3a59;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      touch-action: none;
+    }
+    .tian-grid {
+      position: absolute;
+      inset: 12px;
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .tian-grid::before {
+      content: "";
+      position: absolute;
+      left: 50%; top: 0; bottom: 0;
+      border-left: 1.5px dashed rgba(56, 189, 248, 0.28);
+    }
+    .tian-grid::after {
+      content: "";
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      border-top: 1.5px dashed rgba(56, 189, 248, 0.28);
+    }
+    #hanzi-target {
+      width: 240px;
+      height: 240px;
+      touch-action: none;
+      z-index: 2;
+    }
+
+    .feedback {
+      min-height: 22px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      text-align: center;
+    }
+    .feedback.ok { color: #34d399; }
+    .feedback.tip { color: #fbbf24; }
+
+    .actions {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+    .act-btn {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .act-btn.primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      border: none;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hud">
+      <div class="title">汉字拼音启蒙</div>
+      <div class="stats">
+        <span class="pill" id="stars">⭐ 0</span>
+        <span class="pill streak" id="streak">🔥 0</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-mode="pinyin">🔊 拼音选字</button>
+      <button class="tab" data-mode="write">✏️ 田字格描红</button>
+    </div>
+
+    <div class="card">
+      <div class="prompt-box">
+        <div class="pinyin-text" id="pinyin-text">rì</div>
+        <div class="tip-text" id="tip-text">太阳 · 日出</div>
+        <button class="speak-btn" id="speak-btn">🔊 再听一遍</button>
+      </div>
+
+      <!-- 模式 1：拼音选字 -->
+      <div class="options" id="options-box"></div>
+
+      <!-- 模式 2：田字格描红 -->
+      <div class="board-wrap hidden" id="write-box">
+        <div class="tian-grid"></div>
+        <div id="hanzi-target"></div>
+      </div>
+
+      <div class="feedback" id="feedback">听读音，点选正确的汉字吧！</div>
+
+      <div class="actions">
+        <button class="act-btn hidden" id="anim-btn">✏️ 笔顺动画</button>
+        <button class="act-btn primary" id="next-btn">下一字 →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // 按人教版小学一年级上册识字表排序，拼音由 pinyin-pro 实时计算
+      const HANZI_LIST = [
+        { ch: '日', tip: '太阳 · 日出' },
+        { ch: '月', tip: '月亮 · 弯弯的月儿' },
+        { ch: '水', tip: '河水 · 喝水' },
+        { ch: '火', tip: '火焰 · 大火' },
+        { ch: '山', tip: '大山 · 爬山' },
+        { ch: '石', tip: '石头 · 宝石' },
+        { ch: '田', tip: '田地 · 稻田' },
+        { ch: '禾', tip: '禾苗 · 庄稼' },
+        { ch: '口', tip: '嘴巴 · 人口' },
+        { ch: '耳', tip: '耳朵 · 听声音' },
+        { ch: '目', tip: '眼睛 · 目光' },
+        { ch: '手', tip: '小手 · 拍手' },
+        { ch: '足', tip: '小脚 · 足球' },
+        { ch: '天', tip: '天空 · 今天' },
+        { ch: '地', tip: '土地 · 草地' },
+        { ch: '人', tip: '大人 · 人民' }
+      ];
+
+      const getPinyin = (ch) => {
+        if (window.pinyinPro && window.pinyinPro.pinyin) {
+          return window.pinyinPro.pinyin(ch, { toneType: 'symbol' });
+        }
+        return ch;
+      };
+
+      let mode = 'pinyin';
+      let stars = Number(localStorage.getItem('arcade_hanzi_stars') || 0);
+      let streak = 0;
+      let idx = 0;
+      let writer = null;
+      let locked = false;
+      let currentAudio = null;
+
+      const starsEl = document.getElementById('stars');
+      const streakEl = document.getElementById('streak');
+      const pinyinEl = document.getElementById('pinyin-text');
+      const tipEl = document.getElementById('tip-text');
+      const optionsBox = document.getElementById('options-box');
+      const writeBox = document.getElementById('write-box');
+      const feedbackEl = document.getElementById('feedback');
+      const animBtn = document.getElementById('anim-btn');
+
+      const updateHud = () => {
+        starsEl.textContent = `⭐ ${stars}`;
+        streakEl.textContent = `🔥 ${streak}`;
+      };
+      updateHud();
+
+      // 优先播放本地 edge-tts 生成的 ./audio/{字}.mp3，失败时兜底浏览器语音
+      function speak(ch) {
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+        }
+        const audio = new Audio(`./audio/${ch}.mp3`);
+        currentAudio = audio;
+        audio.play().catch(() => {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(ch);
+          u.lang = 'zh-CN';
+          u.rate = 0.85;
+          window.speechSynthesis.speak(u);
+        });
+      }
+
+      function addReward(msg) {
+        stars += 1;
+        streak += 1;
+        localStorage.setItem('arcade_hanzi_stars', String(stars));
+        updateHud();
+        feedbackEl.textContent = msg;
+        feedbackEl.className = 'feedback ok';
+      }
+
+      function setTip(msg) {
+        streak = 0;
+        updateHud();
+        feedbackEl.textContent = msg;
+        feedbackEl.className = 'feedback tip';
+      }
+
+      function shuffle(arr) {
+        return arr.slice().sort(() => Math.random() - 0.5);
+      }
+
+      function render() {
+        locked = false;
+        feedbackEl.className = 'feedback';
+
+        const target = HANZI_LIST[idx % HANZI_LIST.length];
+        const py = getPinyin(target.ch);
+        pinyinEl.textContent = py;
+        tipEl.textContent = target.tip;
+
+        if (mode === 'pinyin') {
+          optionsBox.classList.remove('hidden');
+          writeBox.classList.add('hidden');
+          animBtn.classList.add('hidden');
+          feedbackEl.textContent = '听读音，点选正确的汉字吧！';
+
+          const distractors = shuffle(HANZI_LIST.filter(x => x.ch !== target.ch)).slice(0, 3);
+          const choices = shuffle([target, ...distractors]);
+
+          optionsBox.innerHTML = '';
+          choices.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.textContent = item.ch;
+            btn.onclick = () => {
+              if (locked) return;
+              if (item.ch === target.ch) {
+                locked = true;
+                btn.classList.add('correct');
+                addReward(`🎉 答对啦！「${target.ch}」读 ${py}`);
+                speak(target.ch);
+                setTimeout(() => { idx++; render(); }, 1300);
+              } else {
+                btn.classList.add('wrong');
+                setTip('差一点点～再听一遍读音试试看！');
+                speak(target.ch);
+                setTimeout(() => btn.classList.remove('wrong'), 400);
+              }
+            };
+            optionsBox.appendChild(btn);
+          });
+          speak(target.ch);
+        } else {
+          optionsBox.classList.add('hidden');
+          writeBox.classList.remove('hidden');
+          animBtn.classList.remove('hidden');
+          feedbackEl.textContent = '跟着田字格，一笔一划描出来吧！';
+
+          const el = document.getElementById('hanzi-target');
+          el.innerHTML = '';
+          writer = HanziWriter.create('hanzi-target', target.ch, {
+            width: 240,
+            height: 240,
+            padding: 10,
+            showOutline: true,
+            outlineColor: '#334155',
+            strokeColor: '#38bdf8',
+            highlightColor: '#fbbf24',
+            drawingColor: '#f8fafc',
+            drawingWidth: 18,
+            showHintAfterMisses: 2
+          });
+          startQuiz(target, py);
+          speak(target.ch);
+        }
+      }
+
+      function startQuiz(target, py) {
+        writer.quiz({
+          onCorrectStroke: () => {
+            feedbackEl.textContent = '这一笔写得很棒！👍';
+            feedbackEl.className = 'feedback ok';
+          },
+          onMistake: () => {
+            setTip('再试一次，跟着提示的笔画哦～');
+          },
+          onComplete: () => {
+            addReward(`🎉 「${target.ch}」(${py}) 写完啦！获得 1 颗星星`);
+            speak(target.ch);
+            setTimeout(() => { idx++; render(); }, 1500);
+          }
+        });
+      }
+
+      document.querySelectorAll('.tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          mode = btn.dataset.mode;
+          render();
+        });
+      });
+
+      document.getElementById('speak-btn').addEventListener('click', () => {
+        speak(HANZI_LIST[idx % HANZI_LIST.length].ch);
+      });
+
+      animBtn.addEventListener('click', () => {
+        if (!writer) return;
+        const target = HANZI_LIST[idx % HANZI_LIST.length];
+        const py = getPinyin(target.ch);
+        feedbackEl.textContent = '看仔细笔顺动画哦...';
+        writer.animateCharacter({
+          onComplete: () => {
+            feedbackEl.textContent = '轮到你来写啦！';
+            startQuiz(target, py);
+          }
+        });
+      });
+
+      document.getElementById('next-btn').addEventListener('click', () => {
+        idx++;
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

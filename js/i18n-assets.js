@@ -103,6 +103,11 @@ window.ArcadeAssets = (function () {
       src: './2048/index.html',
       ja: { logo: '2048 パズル', sub: '同じ数字を合わせて2048を目指そう', hint: '矢印キー / スワイプで移動' },
       zh: { logo: '2048 数字合成', sub: '滑动合并相同数字，挑战合成 2048！', hint: '方向键 / 手机滑动屏幕移动方块' }
+    },
+    phonetics: {
+      src: './phonetics/index.html',
+      ja: { logo: '48 英語発音記号メモリー', sub: 'タップして発音・お気に入り登録対応', hint: 'カードをクリックして発音を聞く' },
+      zh: { logo: '48 英语音标专项记忆', sub: '点卡片听发声 · 点 ★ 收藏难记音标', hint: '点击音标卡片发声练习' }
     }
   };
 

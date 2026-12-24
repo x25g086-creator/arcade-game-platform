@@ -1053,3 +1053,8 @@ body.playing-game .navbar {
   color: #f8fafc !important;
   letter-spacing: 0.4px;
 }
+
+/* 只要全屏覆盖层（游戏或学习工具）打开，就自动隐藏语音房悬浮球 */
+body:has(#fullscreen-game-overlay[style*="display: flex"]) #vr-fab {
+  display: none !important;
+}

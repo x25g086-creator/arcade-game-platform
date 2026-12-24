@@ -1,3 +1,2 @@
-UPDATE games
-SET cover_url = './2048/cover.png'
-WHERE game_key = '2048';
+SELECT game_key, title_zh, category, cover_url, preview_video_url
+FROM games;

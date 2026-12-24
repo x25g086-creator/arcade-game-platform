@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>48 英语音标专项记忆练习</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>48 英语音标专项记忆</h1>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔤</text></svg>">
+        <div class="sub">点卡片听发声 · 点 ★ 收藏难记音标 · 手机触屏友好</div>
+      </div>
+      <div class="mode-tabs">
+        <button id="tab-learn" class="tab-btn active">点读记忆</button>
+        <button id="tab-quiz" class="tab-btn">听音辨音</button>
+      </div>
+    </header>
+
+    <div id="filters" class="filters"></div>
+
+    <main>
+      <section id="learn-view">
+        <div id="card-grid" class="grid"></div>
+      </section>
+
+      <section id="quiz-view" style="display:none;">
+        <div class="quiz-box">
+          <div class="quiz-topbar">
+            <button id="q-back" class="back-btn">← 返回总菜单</button>
+            <div class="quiz-stats">
+              <span>连对 <b id="q-streak">0</b></span>
+              <span>正确率 <b id="q-acc">0%</b></span>
+              <span>题量 <b id="q-total">0</b></span>
+            </div>
+          </div>
+
+          <button id="q-play" class="play-btn">🔊 播放发音</button>
+          <div id="q-hint" class="quiz-hint">听例词发音，选出它包含的音标</div>
+          <div id="q-options" class="options"></div>
+          <div id="q-feedback" class="quiz-feedback"></div>
+          <button id="q-next" class="next-btn" style="display:none;">下一题 →</button>
+          <div id="voice-note" class="voice-note"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
