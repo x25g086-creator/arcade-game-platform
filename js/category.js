@@ -186,7 +186,8 @@
     if (!container) return;
 
     const lang = localStorage.getItem('arcade_lang') || 'zh';
-    const combinedList = [...allGames, ...LOCAL_ITEMS];
+    const mobile = isMobileDevice();
+    const combinedList = [...allGames, ...LOCAL_ITEMS].filter(g => !(mobile && g.desktop_only));
 
     if (!combinedList.length) {
       container.innerHTML = '<div style="color:#64748b; font-size:0.85rem; padding:18px 0;">暂时还没有游戏</div>';
